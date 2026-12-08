@@ -14,16 +14,33 @@ const IN_PROGRESS_TOKENS = new Set(["IP", "FT", "PL", "PR", "INP"]);
 
 export function normalizeApasTerm(rawTerm: string): string {
   const compact = rawTerm.trim().toUpperCase().replace(/\s+/g, "");
-  const m = compact.match(/^(SP|SPR|SPRING|FA|FALL|F|SU|SUM|SUMMER)(\d{2,4})$/);
+  const m = compact.match(
+    /^(SP|SPR|SPRING|FA|FALL|SU|SUM|SUMMER|SI|SII|SM|SS|WI|WIN|WINTER|F|S|M|W)(\d{2,4})$/,
+  );
   if (!m) return rawTerm.trim();
 
   const prefix = m[1];
   const yrRaw = m[2];
   const year = yrRaw.length === 2 ? `20${yrRaw}` : yrRaw;
 
-  if (prefix.startsWith("SP") || prefix === "S") return `Spring ${year}`;
-  if (prefix.startsWith("F")) return `Fall ${year}`;
-  if (prefix.startsWith("SU")) return `Summer ${year}`;
+  if (prefix === "SP" || prefix === "SPR" || prefix === "SPRING") return `Spring ${year}`;
+  if (prefix === "F" || prefix === "FA" || prefix === "FALL") return `Fall ${year}`;
+  if (
+    prefix === "SI" ||
+    prefix === "SII" ||
+    prefix === "SM" ||
+    prefix === "SS" ||
+    prefix === "SU" ||
+    prefix === "SUM" ||
+    prefix === "SUMMER" ||
+    prefix === "S" ||
+    prefix === "M"
+  ) {
+    return `Summer ${year}`;
+  }
+  if (prefix === "W" || prefix === "WI" || prefix === "WIN" || prefix === "WINTER") {
+    return `Spring ${year}`;
+  }
   return `${prefix} ${year}`;
 }
 
@@ -178,11 +195,15 @@ export function parseApasPages(pages: ExtractedPdfPage[]): ParsedApasAudit {
     catalogYear = metaRowMatch[3].trim();
     expectedGradTerm = normalizeApasTerm(metaRowMatch[4].trim());
   } else {
-    const catMatch = redactedText.match(/Catalog Year\s+((?:Fall|Spring|Summer)\s+\d{4})/i);
-    if (catMatch) catalogYear = catMatch[1];
-    const gradMatch = redactedText.match(/Expected Grad Term\s+((?:Spr|Spring|Fall|Sum|Summer)\s+\d{4})/i);
+    const catMatch = redactedText.match(
+      /Catalog Year:?\s+((?:Fall|Spring|Summer|FA|SP|SU|SI|F|S)\s*\d{2,4})/i,
+    );
+    if (catMatch) catalogYear = normalizeApasTerm(catMatch[1]);
+    const gradMatch = redactedText.match(
+      /Expected Grad Term:?\s+((?:Spr|Spring|Fall|Sum|Summer|FA|SP|SU|SI|F|S)\s*\d{2,4})/i,
+    );
     if (gradMatch) expectedGradTerm = normalizeApasTerm(gradMatch[1]);
-    const codeMatch = redactedText.match(/Program Code\s+(\d{6,12})/i);
+    const codeMatch = redactedText.match(/Program Code:?\s+(\d{6,12})/i);
     if (codeMatch) programCode = codeMatch[1];
   }
 
@@ -267,7 +288,7 @@ export function parseApasPages(pages: ExtractedPdfPage[]): ParsedApasAudit {
   };
 
   const courseRowRegex = new RegExp(
-    `^(SP|SPR|FA|FALL|SU|SUM|F|S)\\s*(\\d{2})\\s+(${courseCodeToken})\\s+(\\d+(?:\\.\\d+)?)\\s+([A-Z0-9+\\-\\/]+)(?:\\s+(IP|FT|PL))?\\s+(.+)$`,
+    `^(SP|SPR|SPRING|FA|FALL|SU|SUM|SUMMER|SI|SII|SM|SS|WI|WIN|WINTER|F|S|M|W)\\s*(\\d{2}|\\d{4})\\s+(${courseCodeToken})\\s+(\\d+(?:\\.\\d+)?)\\s+([A-Z0-9+\\-\\/>]+)(?:\\s+(IP|FT|PL|PR|INP))?\\s+(.+)$`,
     "i",
   );
 
@@ -433,7 +454,7 @@ export function parseApasPages(pages: ExtractedPdfPage[]): ParsedApasAudit {
         const normTerm = normalizeApasTerm(`${termPrefix}${termYr}`);
         const normCode = normalizeCourseCode(rawCode);
         const credits = Number(rawCredits);
-        const gradeUpper = rawGradeOrBasis.toUpperCase();
+        const gradeUpper = rawGradeOrBasis.replace(/^>/, "").toUpperCase();
         const statusUpper = statusTok?.toUpperCase() ?? "";
 
         const isInProgress =

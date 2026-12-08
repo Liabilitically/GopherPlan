@@ -914,6 +914,139 @@ export function generateGraduationPlan(
   const dedupedNotes = collectFeasibilityNotes(postEval, feasibilityNotes);
   const isFeasible = dedupedNotes.length === 0;
 
+  // Balance credit loads evenly across regular (Fall/Spring) planning semesters
+  // without violating prerequisites, seasonal offerings, locked terms, or max credits.
+  const regularIndices = buckets
+    .map((b, idx) => (b.season !== "Summer" ? idx : -1))
+    .filter((idx) => idx >= 0);
+
+  if (regularIndices.length >= 2) {
+    const initiallyPrereqValid = new Map<string, boolean>();
+    for (let k = 0; k < buckets.length; k++) {
+      const prior = getCompletedBefore(k);
+      const currentSet = new Set(buckets[k].codes);
+      for (const code of buckets[k].codes) {
+        const reason = buckets[k].reasons[code];
+        const met =
+          Boolean(reason?.isPlaceholder) ||
+          arePrerequisitesMet(code, prior, currentSet).met;
+        initiallyPrereqValid.set(code, met);
+      }
+    }
+
+    const canKeepAllValidPrereqs = (movedCode: string): boolean => {
+      for (let k = 0; k < buckets.length; k++) {
+        const prior = getCompletedBefore(k);
+        const currentSet = new Set(buckets[k].codes);
+        for (const code of buckets[k].codes) {
+          const reason = buckets[k].reasons[code];
+          if (reason?.isPlaceholder) continue;
+          const mustBeMet =
+            code === movedCode || initiallyPrereqValid.get(code) === true;
+          if (mustBeMet && !arePrerequisitesMet(code, prior, currentSet).met) {
+            return false;
+          }
+        }
+      }
+      return true;
+    };
+
+    const getBucketCourseCredits = (code: string): number => {
+      const cat = getCatalogCourse(code);
+      return cat ? (cat.credits_min > 0 ? cat.credits_min : 3) : 3;
+    };
+
+    const requiredEeSet = new Set(
+      spec.requiredEeCourses.requiredSlots.flatMap((g) => g.acceptedCodes),
+    );
+    const movePriorityWeight = (code: string, isPlaceholder?: boolean): number => {
+      if (isPlaceholder) return 3;
+      const cat = getCatalogCourse(code);
+      if (!cat) return 2;
+      if (!requiredEeSet.has(code)) return 1;
+      return 0;
+    };
+
+    for (let step = 0; step < 64; step++) {
+      let bestMove: {
+        srcIdx: number;
+        dstIdx: number;
+        code: string;
+        cr: number;
+        gain: number;
+        tieWeight: number;
+      } | null = null;
+
+      for (const srcIdx of regularIndices) {
+        const srcBucket = buckets[srcIdx];
+        for (const code of [...srcBucket.codes]) {
+          const reason = srcBucket.reasons[code];
+          if (!reason || reason.locked || reason.alreadyEnrolled) continue;
+
+          const cr = getBucketCourseCredits(code);
+          const cat = reason.isPlaceholder ? undefined : getCatalogCourse(code);
+
+          for (const dstIdx of regularIndices) {
+            if (dstIdx === srcIdx) continue;
+            if (dstIdx < srcIdx && code === spec.technicalElectives.seniorDesignCourse) {
+              continue;
+            }
+            const dstBucket = buckets[dstIdx];
+            if (dstBucket.codes.includes(code)) continue;
+            if (!reason.isPlaceholder && !isOfferedInSeason(cat, dstBucket.season)) {
+              continue;
+            }
+            if (dstBucket.credits + cr > prefs.maxCreditsPerSemester) {
+              continue;
+            }
+
+            // Strictly reduce sum of squared credit loads (variance) to avoid oscillation
+            const gain = Number((srcBucket.credits - dstBucket.credits - cr).toFixed(2));
+            if (gain <= 0.01) continue;
+
+            const srcPos = srcBucket.codes.indexOf(code);
+            srcBucket.codes.splice(srcPos, 1);
+            delete srcBucket.reasons[code];
+            dstBucket.codes.push(code);
+            dstBucket.reasons[code] = reason;
+
+            const valid = canKeepAllValidPrereqs(code);
+
+            dstBucket.codes.pop();
+            delete dstBucket.reasons[code];
+            srcBucket.codes.splice(srcPos, 0, code);
+            srcBucket.reasons[code] = reason;
+
+            if (!valid) continue;
+
+            const tieWeight = movePriorityWeight(code, reason.isPlaceholder);
+            if (
+              !bestMove ||
+              gain > bestMove.gain + 0.01 ||
+              (Math.abs(gain - bestMove.gain) <= 0.01 && tieWeight > bestMove.tieWeight)
+            ) {
+              bestMove = { srcIdx, dstIdx, code, cr, gain, tieWeight };
+            }
+          }
+        }
+      }
+
+      if (!bestMove) break;
+
+      const srcBucket = buckets[bestMove.srcIdx];
+      const dstBucket = buckets[bestMove.dstIdx];
+      const reason = srcBucket.reasons[bestMove.code];
+      const pos = srcBucket.codes.indexOf(bestMove.code);
+      srcBucket.codes.splice(pos, 1);
+      delete srcBucket.reasons[bestMove.code];
+      srcBucket.credits = Number((srcBucket.credits - bestMove.cr).toFixed(2));
+
+      dstBucket.codes.push(bestMove.code);
+      dstBucket.reasons[bestMove.code] = reason;
+      dstBucket.credits = Number((dstBucket.credits + bestMove.cr).toFixed(2));
+    }
+  }
+
   // Format output semesters cleanly
   const semesters: PlannedSemester[] = buckets.map((b, idx) => {
     const prior = getCompletedBefore(idx);

@@ -106,4 +106,25 @@ describe("Course catalog & GopherGrades data integrity", () => {
       else process.env.SUPABASE_SECRET_KEY = prevSec;
     }
   });
+
+  it("does not allow CSCI 1133 to satisfy EE 4301 or AEM 4601 and enforces fixed EE/CSCI prereq ASTs", () => {
+    // EE 4301 requires EE 2301 AND [EE 1301 or CSCI 1113 or CSCI 1901] — NOT CSCI 1133
+    expect(arePrerequisitesMet("EE 4301", new Set(["EE 2301", "CSCI 1133"]), new Set()).met).toBe(false);
+    expect(arePrerequisitesMet("EE 4301", new Set(["EE 2301", "CSCI 1113"]), new Set()).met).toBe(true);
+    expect(arePrerequisitesMet("EE 4301", new Set(["EE 2301", "EE 1301"]), new Set()).met).toBe(true);
+    expect(arePrerequisitesMet("EE 4301", new Set(["EE 2301", "CSCI 1901"]), new Set()).met).toBe(true);
+
+    // AEM 4601 requires CSCI 1113, EE 3005, EE 3006
+    expect(arePrerequisitesMet("AEM 4601", new Set(["CSCI 1133", "EE 2015"]), new Set()).met).toBe(false);
+    expect(arePrerequisitesMet("AEM 4601", new Set(["CSCI 1113", "EE 3005", "EE 3006"]), new Set()).met).toBe(true);
+
+    // Previously missing/partial ASTs must reject missing clauses
+    expect(arePrerequisitesMet("EE 4161", new Set(), new Set()).met).toBe(false);
+    expect(arePrerequisitesMet("EE 5121", new Set(["EE 3115"]), new Set()).met).toBe(false);
+    expect(arePrerequisitesMet("EE 4607", new Set(["EE 3601"]), new Set()).met).toBe(false);
+    expect(arePrerequisitesMet("EE 5607", new Set(["EE 3601"]), new Set()).met).toBe(false);
+    expect(arePrerequisitesMet("EE 4541", new Set(["EE 3015"]), new Set()).met).toBe(false);
+    expect(arePrerequisitesMet("EE 4521", new Set(["EE 3025"]), new Set()).met).toBe(false);
+    expect(arePrerequisitesMet("CSCI 3081W", new Set(["CSCI 1133"]), new Set()).met).toBe(false);
+  });
 });

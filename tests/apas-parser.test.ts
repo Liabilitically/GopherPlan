@@ -233,4 +233,76 @@ SP24 1CSCI1001 4.0 T4 AP COMPUTER SCIENCE PRINCIPLES`,
     const audit = parseApasPages(extracted.pages);
     expect(audit.completed_courses.some((c) => c.course_code === "EE 2015")).toBe(true);
   });
+
+  it("parses Summer Session (SI25/SII25), Winter, Catalog Year F 2027, and recognizes CHEM 2301 and all 86+37 APAS credits", () => {
+    const p1Lines = [
+      "PROGRAM CODE: 1026400217 Catalog Year: F 2027",
+      "Earned:   86.00 credits",
+      "In progress:   37.00 credits",
+      "SP23   1CSCI1001   4.0   T4   COMPUTER SCIENCE PRINCIPLES",
+      "SP24   1BIOL1009   4.0   T4   BIOLOGY",
+      "SP24   1CHEM1061   3.0   T5   CHEMISTRY",
+      "SP24   1CHEM1062   3.0   T5   CHEMISTRY",
+      "SP24   1CHEM1065   1.0   T5   CHEMISTRY",
+      "SP24   1CHEM1066   1.0   T5   CHEMISTRY",
+      "SP24   1CSCI1103   4.0   T4   COMPUTER SCIENCE A",
+      "SP24   1HIST1031   3.0   T4   EUROPEAN HISTORY",
+      "SP24   1HIST1032   3.0   T4   EUROPEAN HISTORY",
+      "SP24   1HIST1999   3.0   T4   WORLD HISTORY",
+      "SP25   1ECON1101   4.0   T5   ECONOMICS: MICROECONOMICS",
+      "SP25   1ECON1102   4.0   T5   ECONOMICS: MACROECONOMICS",
+      "SP25   1MATH1271   4.0   T5   CALCULUS BC",
+      "SP25   1MATH1272   4.0   T5   CALCULUS BC",
+      "SP25   1PHYS1301W  4.0   T4   PHYSICS C: MECHANICS",
+      "SI25   1CHEM2301   3.0   A    Organic Chemistry I",
+      "F 25   1BIOL1805   1.0   S    Nature of Life",
+      "F 25   1BIOL1951   4.0   B    Foundations of Biology I",
+      "F 25   1CHEN2001   4.0   B+   Material and Energy Balances",
+      "F 25   1MATH2263   4.0   A    Multivariable Calc",
+      "F 25   1PHYS1302W  4.0   A-   Physics for Sci and Engr II",
+      "SP26   1BIOL1806   1.0   S    Nature of Life, Part Two",
+      "SP26   1BIOL1961   2.0   A    Foundations of Biology Lab I",
+      "SP26   1CHEM2302   3.0   A-   Org Chem II",
+      "SP26   1CHEM4501   3.0   A-   Intro to Thermo, Kin, Stat Mec",
+      "SP26   1CHEN3101   4.0   A-   Chemical Engineering Thermodyn",
+      "SP26   1MATH2243   4.0   A    Lin Alg & Diff Eqs",
+      "F 26   1CHEM2311   4.0   AF   IP Organic Lab",
+      "F 26   1CHEN3005   4.0   AF   IP Transport Phenomena",
+      "F 26   1CHEN3102   4.0   AF   IP Reaction & Reactor",
+      "F 26   1CHEN3201   3.0   AF   IP Numerical methods in ChEn",
+      "F 26   1WRIT1301   4.0   AF   IP University Writing",
+    ];
+    const p2Lines = [
+      "SP27   1CHEN3006   4.0   AF   FT Mass Trans and Sepn",
+      "SP27   1CHEN3401W  3.0   AF   FT Jr Chemical Engineering Lab",
+      "SP27   1CHEN3701   3.0   AF   FT Intro Biomolecular Eng",
+      "SP27   1CSCI1133   4.0   AF   FT Intro to Programming Concepts",
+      "SP27   1EE   2015  4.0   AF   FT Signals Circuits & Electronics",
+      "Earned:   86.00 credits",
+      "In progress:   37.00 credits",
+      "SI25   1CHEM2301   3.0   A    Organic Chemistry I",
+      "F 26   1CHEM2311   4.0   AF   IP Organic Lab",
+    ];
+    const p1Text = p1Lines.join("\n");
+    const p2Text = p2Lines.join("\n");
+    const samplePages = [
+      { pageNumber: 1, text: p1Text, lines: p1Lines, charCount: p1Text.length },
+      { pageNumber: 2, text: p2Text, lines: p2Lines, charCount: p2Text.length },
+    ];
+
+    const audit = parseApasPages(samplePages);
+    expect(audit.catalog_year).toBe("Fall 2027");
+
+    const chem2301 = audit.completed_courses.find((c) => c.course_code === "CHEM 2301");
+    expect(chem2301).toBeDefined();
+    expect(chem2301?.term).toBe("Summer 2025");
+    expect(chem2301?.credits).toBe(3);
+    expect(chem2301?.grade).toBe("A");
+
+    const earnedSum = audit.completed_courses.reduce((s, c) => s + c.credits, 0);
+    const ipSum = audit.in_progress_courses.reduce((s, c) => s + c.credits, 0);
+    expect(earnedSum).toBe(86);
+    expect(ipSum).toBe(37);
+    expect(audit.warnings).toEqual([]);
+  });
 });

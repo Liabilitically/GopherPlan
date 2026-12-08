@@ -596,4 +596,84 @@ describe("Deterministic Graduation Plan Solver", () => {
     expect(unlockedItems.every((c) => !c.locked)).toBe(true);
     expect(Object.keys(unlockRes.lockedAssignments).length).toBe(0);
   });
+
+  it("balances regular semester credit loads, credits CHEM 2301, and never suggests EE 4301 or AEM 4601 with only CSCI 1133", () => {
+    const chEToEeCourses: StudentCourseInput[] = [
+      { course_code: "CSCI 1001", title: "Computer Science Principles", credits: 4, grade: "T4", term: "Spring 2023", status: "completed", credit_source: "ap_exam" },
+      { course_code: "BIOL 1009", title: "Biology", credits: 4, grade: "T4", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "CHEM 1061", title: "Chemical Principles I", credits: 3, grade: "T5", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "CHEM 1062", title: "Chemical Principles II", credits: 3, grade: "T5", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "CHEM 1065", title: "Chem Principles Lab I", credits: 1, grade: "T5", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "CHEM 1066", title: "Chem Principles Lab II", credits: 1, grade: "T5", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "CSCI 1103", title: "Computer Science A", credits: 4, grade: "T4", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "HIST 1031", title: "European History", credits: 3, grade: "T4", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "HIST 1032", title: "European History", credits: 3, grade: "T4", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "HIST 1999", title: "World History", credits: 3, grade: "T4", term: "Spring 2024", status: "completed", credit_source: "ap_exam" },
+      { course_code: "ECON 1101", title: "Microeconomics", credits: 4, grade: "T5", term: "Spring 2025", status: "completed", credit_source: "ap_exam" },
+      { course_code: "ECON 1102", title: "Macroeconomics", credits: 4, grade: "T5", term: "Spring 2025", status: "completed", credit_source: "ap_exam" },
+      { course_code: "MATH 1271", title: "Calculus I", credits: 4, grade: "T5", term: "Spring 2025", status: "completed", credit_source: "ap_exam" },
+      { course_code: "MATH 1272", title: "Calculus II", credits: 4, grade: "T5", term: "Spring 2025", status: "completed", credit_source: "ap_exam" },
+      { course_code: "PHYS 1301W", title: "Physics I", credits: 4, grade: "T4", term: "Spring 2025", status: "completed", credit_source: "ap_exam" },
+      { course_code: "CHEM 2301", title: "Organic Chemistry I", credits: 3, grade: "A", term: "Summer 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "BIOL 1805", title: "Nature of Life", credits: 1, grade: "S", term: "Fall 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "BIOL 1951", title: "Foundations of Biology I", credits: 4, grade: "B", term: "Fall 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEN 2001", title: "Material and Energy Balances", credits: 4, grade: "B+", term: "Fall 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "MATH 2263", title: "Multivariable Calc", credits: 4, grade: "A", term: "Fall 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "PHYS 1302W", title: "Physics II", credits: 4, grade: "A-", term: "Fall 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "BIOL 1806", title: "Nature of Life II", credits: 1, grade: "S", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "BIOL 1961", title: "Biology Lab I", credits: 2, grade: "A", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEM 2302", title: "Org Chem II", credits: 3, grade: "A-", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEM 4501", title: "Physical Chemistry I", credits: 3, grade: "A-", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEN 3101", title: "ChEn Thermodynamics", credits: 4, grade: "A-", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "MATH 2243", title: "Lin Alg & Diff Eqs", credits: 4, grade: "A", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEM 2311", title: "Organic Lab", credits: 4, grade: "IP", term: "Fall 2026", status: "in_progress", credit_source: "institutional" },
+      { course_code: "CHEN 3005", title: "Transport Phenomena", credits: 4, grade: "IP", term: "Fall 2026", status: "in_progress", credit_source: "institutional" },
+      { course_code: "CHEN 3102", title: "Reaction & Reactor", credits: 4, grade: "IP", term: "Fall 2026", status: "in_progress", credit_source: "institutional" },
+      { course_code: "CHEN 3201", title: "Numerical Methods in ChEn", credits: 3, grade: "IP", term: "Fall 2026", status: "in_progress", credit_source: "institutional" },
+      { course_code: "WRIT 1301", title: "University Writing", credits: 4, grade: "IP", term: "Fall 2026", status: "in_progress", credit_source: "institutional" },
+      { course_code: "CHEN 3006", title: "Mass Trans and Sepn", credits: 4, grade: "IP", term: "Spring 2027", status: "in_progress", credit_source: "institutional" },
+      { course_code: "CHEN 3401W", title: "Jr Chemical Engineering Lab", credits: 3, grade: "IP", term: "Spring 2027", status: "in_progress", credit_source: "institutional" },
+      { course_code: "CHEN 3701", title: "Intro Biomolecular Eng", credits: 3, grade: "IP", term: "Spring 2027", status: "in_progress", credit_source: "institutional" },
+      { course_code: "CSCI 1133", title: "Intro to Programming Concepts", credits: 4, grade: "IP", term: "Spring 2027", status: "in_progress", credit_source: "institutional" },
+      { course_code: "EE 2015", title: "Signals, Circuits & Electronics", credits: 4, grade: "IP", term: "Spring 2027", status: "in_progress", credit_source: "institutional" },
+    ];
+
+    const plan = generateGraduationPlan(chEToEeCourses, {
+      catalogYear: "Fall 2027",
+      targetGradTerm: "Spring 2029",
+      maxCreditsPerSemester: 20,
+      strategy: "balanced",
+      careerInterests: [],
+      favoriteSubjects: [],
+      dislikedSubjects: [],
+      excludedCourses: [],
+      lockedAssignments: {},
+      startAfterTerm: "Spring 2027",
+    });
+
+    expect(plan.isFeasible).toBe(true);
+
+    const regularSemesters = plan.semesters.filter((s) => s.season !== "Summer");
+    const regularCredits = regularSemesters.map((s) => s.totalCredits);
+    const maxCr = Math.max(...regularCredits);
+    const minCr = Math.min(...regularCredits);
+
+    // No 20 vs 7 credit spikes — semesters should stay evenly balanced
+    expect(maxCr - minCr).toBeLessThanOrEqual(4);
+
+    // Check totalCredits matches summed course credits and no unfulfilled prereqs or EE 4301 / AEM 4601
+    for (const sem of plan.semesters) {
+      const summed = Number(sem.courses.reduce((s, c) => s + c.credits, 0).toFixed(2));
+      expect(sem.totalCredits).toBe(summed);
+      for (const c of sem.courses) {
+        expect(c.prerequisitesMet).toBe(true);
+        expect(c.courseCode).not.toBe("EE 4301");
+        expect(c.courseCode).not.toBe("AEM 4601");
+      }
+    }
+
+    // CHEM 2301 + 2302 + 4501 (9 earned) + CHEM 2311 (3/4 IP) must fill the 12-credit additional cap
+    expect(plan.prePlanEvaluation.outstandingSummary.remainingTechElectiveCreditsNeeded).toBe(22);
+    expect(plan.prePlanEvaluation.outstandingSummary.remainingAdditionalTechElectiveCap).toBe(0);
+  });
 });

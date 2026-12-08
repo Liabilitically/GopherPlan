@@ -5,10 +5,29 @@
     "course_number": "2011",
     "title": "Statics",
     "description": "Force/moment vectors, resultants. Principles of statics and free-body diagrams. Applications to simple trusses, frames, and machines. Distributed loads. Internal forces in beams. Properties of areas, second moments. Laws of friction.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[PHYS 1301W or Phys 1201W or Phys 1401V or 1501V] , &Math 2374 or &Math 2263 or &Math 2573H], CSE Student or Pre-Bioprod & Biosys Engn (PRE)",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "PHYS 1301W",
+          "PHYS 1201W",
+          "PHYS 1401V",
+          "PHYS 1501V",
+          "PHYS 1221"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2374",
+          "MATH 2263",
+          "MATH 2573H"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -60,10 +79,25 @@
     "course_number": "2012",
     "title": "Dynamics",
     "description": "Kinematics/kinetics of particles. Newton's laws. Energy/momentum methods. Systems of particles. Kinematics/kinetics of planar motions of rigid bodies. Plane motion of rigid bodies. Mechanical vibrations.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "2011, [concurrent registration is required (or allowed) in  Math 2373 or equiv], CSE student",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "AEM 2011"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2373",
+          "MATH 2243",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -114,10 +148,27 @@
     "course_number": "2021",
     "title": "Statics and Dynamics",
     "description": "Force/moment vectors, resultants. Principles of statics and free-body diagrams. Applications to simple trusses, frames, and machines. Properties of areas, second moments. Internal forces in beams. Laws of friction. Principles of particle dynamics. Mechanical systems and rigid-body dynamics. Kinematics/dynamics of plane systems. Energy/momentum of 2-D bodies/systems.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Phys 1301W, [concurrent registration is required (or allowed) in Math 2374 or equiv], CSE",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2374",
+          "MATH 2263",
+          "MATH 2573H"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -168,10 +219,35 @@
     "course_number": "3031",
     "title": "Deformable Body Mechanics",
     "description": "Uniaxial loading/deformation. Stress/strain at point, Mohr's circle. Internal forces in beams. Material behavior, linear elasticity. Torsion of circular shafts. Bending of beams of symmetrical section. Column buckling. Statically indeterminate structures.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[2011 or 2021 or [BMEN 3011, BMEN major]], [Math 2374 or equiv], [concurrent registration is required (or allowed) in Math 2373 or equiv], CSE",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "AEM 2011",
+          "AEM 2021",
+          "BMEN 3011"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2374",
+          "MATH 2263",
+          "MATH 2573H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2373",
+          "MATH 2243",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -221,10 +297,29 @@
     "course_number": "4601",
     "title": "Instrumentation Laboratory",
     "description": "Introduction to lab instrumentation. Computerized data acquisition. Statistical analysis of data. Time series data, spectral analysis. Transducers for measurement of solid, fluid, and dynamical quantities. Design of experiments.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSci 1113, EE 3005, EE 3006, [upper div BAEM]",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CSCI 1113"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3005"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3006"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -329,10 +424,27 @@
     "course_number": "2001",
     "title": "Fundamental Astrophysics",
     "description": "Physical principles and study of solar system, stars, galaxy, and universe. How observations/conclusions are made.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[One yr calculus, PHYS 1302] or instr consent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "MATH 1272",
+          "MATH 1372",
+          "MATH 1572H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -439,10 +551,36 @@
     "course_number": "3013",
     "title": "Engineering Principles of Molecular and Cellular Processes",
     "description": "Applied engineering principles in biological processes. Classification of microbes of industrial importance. Parameters for cellular control. Modeling of cell growth/metabolism, enzymatic catalysis, bioreactor design, product recovery operations design. Case studies.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "BIOL 1009 or BIOL 2003; and CHEM 1062/CHEM 1066 or equivalent or CHEM 1082; MATH 1372 or MATH 1282",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "BIOL 1009",
+          "BIOL 2003"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1062",
+          "CHEM 1072",
+          "CHEM 1072H",
+          "CHEM 1082"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 1372",
+          "MATH 1282",
+          "MATH 1272",
+          "MATH 1572H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall"
     ],
@@ -491,8 +629,8 @@
     "course_number": "5401",
     "title": "Bioproducts Separation and Purification Processes",
     "description": "Unit operations of bioproducts engineering/manufacture. Project required.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Grad student or instr consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -514,8 +652,8 @@
     "course_number": "3021",
     "title": "Biochemistry",
     "description": "Fundamentals of biochemistry. Structure/function of nucleic acids, proteins, lipids, carbohydrates. Enzymes. Metabolism. DNA replication and repair, transcription, protein synthesis.\nRecommended prerequisites: Introductory biology (BIOL 1009 or BIOL 2003 or equivalent), organic chemistry (CHEM 2301 or CHEM 2081/2085 or equivalent).\nNote: CBS students should take BIOC 3022, not 3021.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -622,9 +760,9 @@
     "department": "BLAW",
     "course_number": "3061",
     "title": "Business Law Basics",
-    "description": "This course provides a broad background in the fundamentals of many business law topics that are important to any businessperson.  NOTE: This course is designed for students who do not have knowledge or experience with any aspect of business law.  There is no prerequisite for this course.  The goal is to provide basic concepts that can be used throughout your career to spot legal issues, identify potential concerns, and with the aid of counsel, solve or avoid problems. General topics include:  various legal entities in which business can be conducted, tort law (with emphasis on negligence), real estate law, the law of agency, intellectual property (patents, copyrights, trade secrets and trademarks), warranty law, product liability, employment law, certain discrimination laws (including Minnesota\u2019s fairly recent protections for women in the workplace), alternative dispute resolution and administrative law.  Throughout the course, we will examine the impact of the Supreme Court on American business.\nNOTE: Students who previously took BLAW 3058 (4 credit course) should NOT take this course.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "description": "This course provides a broad background in the fundamentals of many business law topics that are important to any businessperson.  NOTE: This course is designed for students who do not have knowledge or experience with any aspect of business law.  There is no prerequisite for this course.  The goal is to provide basic concepts that can be used throughout your career to spot legal issues, identify potential concerns, and with the aid of counsel, solve or avoid problems. General topics include:  various legal entities in which business can be conducted, tort law (with emphasis on negligence), real estate law, the law of agency, intellectual property (patents, copyrights, trade secrets and trademarks), warranty law, product liability, employment law, certain discrimination laws (including Minnesota’s fairly recent protections for women in the workplace), alternative dispute resolution and administrative law.  Throughout the course, we will examine the impact of the Supreme Court on American business.\nNOTE: Students who previously took BLAW 3058 (4 credit course) should NOT take this course.",
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -674,9 +812,9 @@
     "department": "BLAW",
     "course_number": "3062",
     "title": "Contract Law and Corporate Regulation",
-    "description": "This course highlights topics that are important to any business major, with particular emphasis on publicly-traded companies. NOTE: This course is designed for students who do not have knowledge or experience with any aspect of business law.  There is no prerequisite for this course.  General topics include:  (1) the law of contracts and transactions involving the sale of goods, (2) secured transactions (how creditors can use a debtor\u2019s assets as collateral to secure indebtedness), and (3) the basics of bankruptcy law.  Public company subjects include:  pros and cons of going public, the IPO process, federal securities laws and SEC regulations regarding public company reporting requirements, insider trading, the Sarbanes-Oxley Act of 2002 and its impact on corporate governance, trends in shareholder democracy rights and shareholder activism, and the role of boards and audit committees.  Throughout the course, we will examine the impact of the Supreme Court on American business.   NOTE: Students who previously took BLAW 3058 (4 credit course) should NOT take this course.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "description": "This course highlights topics that are important to any business major, with particular emphasis on publicly-traded companies. NOTE: This course is designed for students who do not have knowledge or experience with any aspect of business law.  There is no prerequisite for this course.  General topics include:  (1) the law of contracts and transactions involving the sale of goods, (2) secured transactions (how creditors can use a debtor’s assets as collateral to secure indebtedness), and (3) the basics of bankruptcy law.  Public company subjects include:  pros and cons of going public, the IPO process, federal securities laws and SEC regulations regarding public company reporting requirements, insider trading, the Sarbanes-Oxley Act of 2002 and its impact on corporate governance, trends in shareholder democracy rights and shareholder activism, and the role of boards and audit committees.  Throughout the course, we will examine the impact of the Supreme Court on American business.   NOTE: Students who previously took BLAW 3058 (4 credit course) should NOT take this course.",
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -727,10 +865,17 @@
     "course_number": "5101",
     "title": "Advanced Bioelectricity and Instrumentation",
     "description": "Instrumentation, computer systems, and processing requirements for clinical physiological signals. Electrode characteristics, signal processing, and interpretation of physiological events by ECG, EEG, and EMG. Measurement of respiration and blood volume/flow.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "(BmEn 3211 or equivalent and CSE upper division) or CSE grad student",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "BMEN 3211"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -777,8 +922,8 @@
     "course_number": "5111",
     "title": "Biomedical Ultrasound",
     "description": "Introduction to biomedical ultrasound, including physics of ultrasound, transducer technology, medical ultrasound imaging, photoacoustic imaging, applications of non-linear acoustics, and high-intensity ultrasound.\nRecommended prior coursework: PHYS1302 or equivalent, MATH2374 or equivalent, familiarity with MATLAB programming",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "BME Upper Division or CSE Grad Student or Department Consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -824,8 +969,8 @@
     "course_number": "5151",
     "title": "Introduction to BioMEMS and Medical Microdevices",
     "description": "Students will become acquainted with the following topics:\nMicro- & nanofabrication of silicon & polymers.\nMicrofluidics - design, transport, and electrokinetics.\nLab, organ and body-on-a-chip systems.\nBiosensors.\nNanotransducers - Quantum dots and nanoparticles.\nMicro- & nano sensors.\nBiomedical micro- & nanorobotics.\nActuators and drug delivery.\nBiocompatibility, FDA & ISO 10993.\nPrerequisites: CSE upper division or grad student or medical student",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -919,8 +1064,8 @@
     "course_number": "5411",
     "title": "Neural Engineering",
     "description": "This course explores the theoretical foundations of neural engineering in the context of past, present, and future applications. Core topics include signal processing methods, modeling the nervous system, and understanding neural responses to stimulation. These topics will be taught to build a strong theoretical and practical understanding of neural engineering applications.  Classical neural engineering applications covered in this course will include electrode design, neural modeling, cochlear implants, spinal cord stimulation, and deep brain stimulation. The course will also explore developing applications including prosthetic limbs, prosthetic vision, seizure predictions, and novel treatments for psychiatric disorders.\nRecommended prior coursework: BMEn 3411 or experience programming with Matlab or Python.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE student, upper division or grad student",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -969,8 +1114,8 @@
     "course_number": "5421",
     "title": "Introduction to Biomedical Optics",
     "description": "The objective of this course is to develop knowledge in biomedical optics. Topics include theory and computer simulations of light-tissue interactions, tissue optical properties, properties of light, optical imaging/sensing principles, microscopy, spectroscopy, interferometry, and optical coherence tomography.\nPrerequisites: CSE upper division or grad student",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -1016,10 +1161,45 @@
     "course_number": "3501",
     "title": "Introduction to Environmental Engineering",
     "description": "A quantitative approach to environmental problems, including the development of mass and energy balances and the application of fundamental principles of environmental chemistry and microbiology. Meets the University of Minnesota's liberal education environment theme through the incorporation of environmental function, problems, and solutions throughout the course.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Chem 1071 or equivalent,  CHEM 1072 or equivalent, Phys 1302W or equivalent, Math 1372 or equivalent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1071",
+          "CHEM 1061",
+          "CHEM 1071H",
+          "CHEM 1081"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1072",
+          "CHEM 1062",
+          "CHEM 1072H",
+          "CHEM 1082"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 1372",
+          "MATH 1272",
+          "MATH 1572H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -1071,10 +1251,32 @@
     "course_number": "3502",
     "title": "Fluid Mechanics",
     "description": "Course covers fluid statics/dynamics. Kinematics of fluid flow, equations of motion, pressure-velocity relationships, viscous effects, boundary layers. Momentum/energy equations. Lift/drag. Flow in pipes and pipe systems. Hydraulic machinery. Fluid measurements.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[AEM 2012 or AEM 3031], Math 2373 or equivalent, CEGE 3101",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "AEM 2012",
+          "AEM 3031"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2373",
+          "MATH 2243",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CEGE 3101"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -1124,8 +1326,8 @@
     "course_number": "1061",
     "title": "Chemical Principles I",
     "description": "Atomic theory, periodic properties of elements. Thermochemistry, reaction stoichiometry. Behavior of gases, liquids, and solids. Molecular/ionic structure/bonding. Organic chemistry and polymers, energy sources, environmental issues related to energy use.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Math placement of MATH 1151 or grade of at least C- in MATH 1031 or 1051 or CI 1806\nConcurrent registration is required in 1065; registration for 1065 must precede registration for 1061",
     "prerequisites_ast": [
       {
@@ -1188,8 +1390,8 @@
     "course_number": "1062",
     "title": "Chemical Principles II",
     "description": "Chemical kinetics. Radioactive decay. Chemical equilibrium. Solutions. Acids/bases. Solubility. Second law of thermodynamics. Electrochemistry/corrosion. Descriptive chemistry of elements. Coordination chemistry. Biochemistry.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Grade of at least C- in 1061 or equiv, concurrent registration is required (or allowed) in 1066; registration for 1066 must precede registration for 1062",
     "prerequisites_ast": [
       {
@@ -1259,8 +1461,8 @@
     "course_number": "1065",
     "title": "Chemical Principles I Laboratory",
     "description": "Basic laboratory skills while investigating physical and chemical phenomena closely linked to the lecture material. Experimental design, data collection and treatment, discussion of errors, and proper treatment of hazardous wastes.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "concurrent registration is required (or allowed) in 1061, 1071, 1071H, 1081",
     "prerequisites_ast": [
       {
@@ -1322,8 +1524,8 @@
     "course_number": "1066",
     "title": "Chemical Principles II Laboratory",
     "description": "Basic laboratory skills while investigating physical and chemical phenomena closely linked to lecture material. Experimental design, data collection and treatment, discussion of errors, and proper treatment of hazardous wastes.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "concurrent registration is required (or allowed) in 1062, 1072, 1072H",
     "prerequisites_ast": [
       {
@@ -1383,10 +1585,17 @@
     "course_number": "1071",
     "title": "General Chemistry I for Physical Scientists and Engineers",
     "description": "Gas laws and kinetic molecular theory; thermochemistry and energy flow in chemical reactions; quantum theory, atomic electronic structure and periodic properties of the elements; models of ionic and covalent bonding, molecular shape and polarity; intermolecular forces and properties of liquids and solids; introduction to organic compounds. Mathematical analysis of atomic and molecular phenomena.  Intended to provide a strong background for students pursuing majors in chemistry, materials science, chemical engineering, and other physical science and engineering fields.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "A strong understanding of College Algebra or Precalculus is recommended. Prerequisite: Concurrent registration is required (or allowed in) CHEM 1065; registration for 1065 must precede registration for 1071.",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1065"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -1436,8 +1645,8 @@
     "course_number": "1071H",
     "title": "Honors Chemistry I",
     "description": "Gas laws and kinetic molecular theory; thermochemistry and energy flow in chemical reactions; quantum theory, atomic electronic structure and periodic properties of the elements; models of ionic and covalent bonding, molecular shape and polarity; intermolecular forces and properties of liquids and solids; introduction to organic compounds. Mathematical analysis of atomic and molecular phenomena. Intended to provide a strong background for students pursuing majors in chemistry, materials science, chemical engineering, and other physical science and engineering fields.\nPrerequisite: Honors student or permission of University Honors Program. A strong understanding of College Algebra or Precalculus is recommended. Prerequisite: Concurrent registration is required (or allowed in) CHEM 1065; registration for 1065 must precede registration for 1071H.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -1487,10 +1696,26 @@
     "course_number": "1072",
     "title": "General Chemistry II for Physical Scientists and Engineers",
     "description": "Advanced introduction. Chemical kinetics/reaction mechanisms, chemical/physical equilibria, acids/bases, entropy/second law of thermodynamics, electrochemistry/corrosion; descriptive chemistry of elements; coordination chemistry; biochemistry.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Grade of at least C- in 1071 or equivalent, concurrent registration is required in 1066; registration for 1066 must precede registration for 1072",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1071",
+          "CHEM 1061",
+          "CHEM 1071H",
+          "CHEM 1081"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1066"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -1538,10 +1763,23 @@
     "course_number": "1072H",
     "title": "Honors Chemistry II",
     "description": "Advanced introduction. Chemical kinetics/reaction mechanisms, chemical/physical equilibria, acids/bases, entropy/second law of thermodynamics, electrochemistry/corrosion; descriptive chemistry of elements; coordination chemistry; biochemistry.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Honors student or permission of University Honors Program.\nGrade of at least C- in 1071H or equivalent, concurrent registration is required in 1066; registration for 1066 must precede registration for 1072H",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1071H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1066"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -1588,10 +1826,17 @@
     "course_number": "1081",
     "title": "Chemistry for the Life Sciences I",
     "description": "The topics of atomic theory, molecular structure, bonding and shape, energy and enthalpy, gases, properties of solutions, and equilibrium will be presented along with their application to biological systems. Intended to provide a strong chemistry background for students pursuing life science related majors or careers in life science-related fields.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Math placement of MATH 1151 or grade of at least C- in MATH 1031 or 1051 or CI 1806\nConcurrent registration is required in 1065; registration for 1065 must precede registration for 1081.",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1065"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -1644,8 +1889,8 @@
     "course_number": "1082",
     "title": "Chemistry for the Life Sciences II",
     "description": "The topics of acids, bases and equilibrium, kinetics, nucleophilic substitution and elimination reactions, free radicals, electrochemistry, and alkene addition reactions will be presented along with their application to biological systems. Intended to provide a strong chemistry background for students pursuing life science related majors or careers in life science related fields. prereq: grade of a C- or better in CHEM 1081 (lecture) and CHEM 1065 (lab); concurrent registration is required (or allowed) in 1086; registration for 1086 must precede registration for 1082. This course is recommended for CBS majors.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -1696,10 +1941,31 @@
     "course_number": "1086",
     "title": "Chemistry for the Life Sciences II Laboratory",
     "description": "Experimental techniques and instrumentation applied to the study of chemical reactions. Techniques include computational chemistry, isolation of natural products, chromatography, acid-base titrations, preparation of buffers, study of reaction kinetics, and examination of polymer degration.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "grade of a C- or better in CHEM 1081 or 1061 or 1071H and CHEM 1065 (lab). Concurrent registration in CHEM 1082 is required.",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1081",
+          "CHEM 1061",
+          "CHEM 1071H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1065"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1082"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Summer"
@@ -1749,10 +2015,20 @@
     "course_number": "2301",
     "title": "Organic Chemistry I",
     "description": "Organic compounds, constitutions, configurations, conformations, reactions. Molecular structure. Chemical reactivity/properties. Spectroscopic characterization of organic molecules.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "C- or better in CHEM 1062/1072/1072H or equivalent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1062",
+          "CHEM 1072",
+          "CHEM 1072H",
+          "CHEM 1082"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -1802,10 +2078,17 @@
     "course_number": "2302",
     "title": "Organic Chemistry II",
     "description": "Reactions, synthesis, and spectroscopic characterization of organic compounds, organic polymers, and biologically important classes of organic compounds such as lipids, carbohydrates, amino acids, peptides, proteins, and nucleic acids.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Grade of at least C- in 2301",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 2301"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -1857,10 +2140,17 @@
     "course_number": "2311",
     "title": "Organic Lab",
     "description": "Laboratory techniques in synthesis, purification and characterization of organic compounds with an emphasis on green chemistry methodologies.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Grade of at least C- in [2302] or [concurrent registration is required (or allowed) in 2302",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 2302"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -1910,10 +2200,18 @@
     "course_number": "2312H",
     "title": "Honors Organic Lab",
     "description": "Honors organic chemistry lab.",
-    "credits_min": 5.0,
-    "credits_max": 5.0,
+    "credits_min": 5,
+    "credits_max": 5,
     "prerequisites_raw": "[completion of or current registration in 2301 or 2331H], [Chem or ChemE or BioC major]; instructor welcomes inquiries",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 2301",
+          "CHEM 2331H"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall"
     ],
@@ -1952,10 +2250,17 @@
     "course_number": "2331H",
     "title": "Honors Elementary Organic Chemistry I",
     "description": "Important classes of organic compounds, their constitutions, configurations, conformations, reactions. Relationships between molecular structure/chemical properties/reactivities. Spectroscopic methods/characterization of organic molecules.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "At least B+ in 1072H, honors student or instructor consent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1072H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall"
     ],
@@ -1999,10 +2304,17 @@
     "course_number": "2332H",
     "title": "Honors Elementary Organic Chemistry II",
     "description": "Continuation of 2331H. Reactions, synthesis, and spectroscopic characterization of organic compounds, organic polymers, and their role in biologically important classes of organic molecules such as lipids, carbohydrates, amino acids, peptides, proteins, and nucleic acids.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "At least C- in 2331H, honors student, or instructor consent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 2331H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -2046,10 +2358,37 @@
     "course_number": "4501",
     "title": "Introduction to Thermodynamics, Kinetics, and Statistical Mechanics",
     "description": "Physical chemistry as it relates to macroscopic descriptions of chemical systems. Chemical thermodynamics, phase equilibria, chemical equilibria. Statistical mechanics. Phenomenological reaction kinetics. Kinetic theory\nof gases. Collision, statistical theories of reaction rates.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[1062/1066 or 1071H/1075H], [MATH 2263 or concurrent registration is required (or allowed) in MATH 2263 or MATH 2374 or concurrent registration is required (or allowed) in MATH 2374], [PHYS 1302 or PHYS 1402V or PHYS 1502V]",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1062",
+          "CHEM 1071H",
+          "CHEM 1072",
+          "CHEM 1072H",
+          "CHEM 1082"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H"
+        ],
+        "allowConcurrent": true
+      },
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -2098,10 +2437,39 @@
     "course_number": "4502",
     "title": "Introduction to Quantum Mechanics and Spectroscopy",
     "description": "Microscopic descriptions of chemical systems. Quantum theory. Applications to atomic/molecular structure. Molecular spectroscopy. Quantum statistical mechanics. Discussion of solutions to several differential equations.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[1062/1066 or 1072H/1076H of 1082/1086], [MATH 2263 or concurrent registration is required (or allowed) in MATH 2263 or MATH 2374 or concurrent registration is required (or allowed) in MATH 2374 or MATH 2243 or concurrent registration is required (or allowed) in MATH 2243 or MATH 2373 or concurrent registration is required (or allowed) in MATH 2373], [PHYS 1302 or PHYS 1402V or PHYS 1502V]",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1062",
+          "CHEM 1072H",
+          "CHEM 1082",
+          "CHEM 1072"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2573H",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": true
+      },
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -2201,10 +2569,19 @@
     "course_number": "1113",
     "title": "Introduction to C/C++ Programming for Scientists and Engineers",
     "description": "Programming for scientists/engineers. C/C++ programming constructs, object-oriented programming, software development, fundamental numerical techniques. Exercises/examples from various scientific fields.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Math 1271 or Math 1371 or Math 1571H or instr consent.",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "MATH 1271",
+          "MATH 1371",
+          "MATH 1571H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -2254,8 +2631,8 @@
     "course_number": "1133",
     "title": "Introduction to Computing and Programming Concepts",
     "description": "Fundamental programming concepts using Python language. Problem solving skills, recursion, object-oriented programming. Algorithm development techniques. Use of abstractions/modularity. Data structures/abstract data types. Develop programs to solve real-world problems.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "none",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -2309,8 +2686,8 @@
     "course_number": "1133H",
     "title": "Honors Introduction to Computing and Programming Concepts",
     "description": "Programming concepts using Python language. Real world problem solving, recursion, object-oriented programming. Algorithm development techniques. Abstractions/modularity. Optional honors topics: programming robots, programming paradigms, artificial intelligence.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[concurrent registration is required (or allowed) in MATH 1271 or concurrent registration is required (or allowed) in MATH 1371 or concurrent registration is required (or allowed) in MATH 1571H], CSci majors, pre-majors in CSE/CLA, honors student",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -2355,10 +2732,23 @@
     "course_number": "3081W",
     "title": "Program Design and Development",
     "description": "Introduction to the principles and practices of designing and developing larger software\nprograms.\nTopics include software design, testing, debugging, refactoring, documentation, version control, build automation, and software maintenance, with attention to coding standards and professional practice. The course is structured around a multi-iteration team programming project that introduces students to the software development lifecycle, including project management, group programming, and code review.\nAs a Writing Intensive course, students also develop technical writing skills used to communicate about software with varied\naudiences.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "(CSci 2021, CSCI 2041, CSci upper div) or CSci grad or department consent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CSCI 2021"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CSCI 2041"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -2411,8 +2801,8 @@
     "course_number": "4203",
     "title": "Computer Architecture",
     "description": "Introduction to computer architecture. Aspects of computer systems, such as pipelining, memory hierarchy, and input/output systems. Performance metrics. Examins each component of a complicated computer system.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "CSCI 2021",
     "prerequisites_ast": [
       {
@@ -2471,8 +2861,8 @@
     "course_number": "5204",
     "title": "Advanced Computer Architecture",
     "description": "Instruction set architecture, processor microarchitecture, memory, I/O systems. Interactions between computer software and hardware. Methodologies of computer design.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSCI 4203 or EE 4363 or graduate standing",
     "prerequisites_ast": [
       {
@@ -2573,8 +2963,8 @@
     "course_number": "4896",
     "title": "Cooperative Industrial Assignment I",
     "description": "This course accompanies an industrial work assignment in engineering and applied science. It includes analysis of technical problems that require developing criteria, evaluating alternatives, and completing a final analysis. A final technical design report emphasizes design communication and describes the technical decision process, analysis, and final recommendations. This course is intended for any College of Science and Engineering student who has been admitted to their major and is participating in the co-op program. There are no specific prerequisites for this course, though it is expected that students taking this course have a background in science or engineering appropriate for their industrial co-op position. Registration is by permission only. Please submit your application to the Co-op Program via Handshake to initiate the course access process. Detailed instructions can be found on the co-op website (https://cse.umn.edu/coop/application-process). This is the first course in a two-semester sequence. CSE 4896 is offered in the summer and spring semesters. CSE 4996 is offered in the Summer and fall semesters. It is expected that students complete a co-op experience back-to-back (i.e. summer/fall or spring/summer). If your co-op plan differs from that, please email co-op@umn.edu to receive permission to take the courses in reverse order.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -2620,8 +3010,8 @@
     "course_number": "4996",
     "title": "Cooperative Industrial Assignment II",
     "description": "This course accompanies an industrial work assignment in engineering and applied science. The course includes generation of a novel idea requiring developing criteria, evaluating alternatives, and completing a final analysis. A final invention disclosure report emphasizes innovation and communication and includes the technical creation process, hypothesis testing, analysis, and final recommendations. This is the second course in a two course series. While some content is similar between the courses, the first course focuses more on the design and problem solving in an industrial context, this course focuses on the idea creation process and intellectual property protection. This course also includes a section on diversity, equity and inclusion in corporate settings. This course is intended for any College of Science and Engineering student who has been admitted to their major and is participating in the CSE Co-op Program. There are no specific prerequisites for this course, though it is expected that students taking this course have a background in science or engineering appropriate for their industrial co-op position. Registration is by permission only. Please submit your application to the Co-op Program via Handshake to initiate the course access process. Detailed instructions can be found on the co-op website (https://cse.umn.edu/coop/application-process). This is the second course in a two semester sequence. CSE 4896 is offered in the summer and spring semesters. CSE 4996 is offered in the summer and fall semesters. It is expected that students complete a co-op experience back-to-back (ie. summer/fall or spring/summer). If your co-op plan differs from that, please email co-op@umn.edu to receive permission to take the courses in reverse order.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -2726,7 +3116,14 @@
     "credits_min": 4,
     "credits_max": 4,
     "prerequisites_raw": "[1101 or equiv], knowledge of plane geometry and advanced algebra",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "ECON 1101"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -2814,8 +3211,8 @@
     "course_number": "1301",
     "title": "Introduction to Computing Systems",
     "description": "C/C++ programming constructs, binary arithmetic and bit manipulation, data representation and abstraction, data types/structures, arrays, pointer addressing, control flow, iteration, recursion, file I/O, basics of object-oriented programming. An Internet-of-Things lab is integral to the course.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -2927,7 +3324,14 @@
     "credits_min": 1,
     "credits_max": 1,
     "prerequisites_raw": "EE 1701 or concurrent registration is required (or allowed) in EE 1701",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 1701"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -2977,7 +3381,24 @@
     "credits_min": 3,
     "credits_max": 3,
     "prerequisites_raw": "concurrent registration is required (or allowed) in PHYS 1302, concurrent registration is required (or allowed) in (MATH 2243 or MATH 2373 or MATH 2573)",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
+        ],
+        "allowConcurrent": true
+      },
+      {
+        "anyOf": [
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -3031,7 +3452,14 @@
     "credits_min": 1,
     "credits_max": 1,
     "prerequisites_raw": "2001 or concurrent registration is required (or allowed) in  2001",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 2001"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -3083,7 +3511,14 @@
     "credits_min": 3,
     "credits_max": 3,
     "prerequisites_raw": "2001",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 2001"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -3133,9 +3568,9 @@
     "department": "EE",
     "course_number": "2015",
     "title": "Signals, Circuits and Electronics",
-    "description": "Introduction to analog electrical systems with particular emphasis on audio circuits and signals. Time and frequency domain representations. Kirchhoff\u2019s laws. Power. Inductance and Capacitance. Introduction to op-amp circuits and their audio applications. Complex numbers and phasors. Introduction to Fourier Series. RLC circuits and basic filter networks. Laboratory experiments on audio amplifiers, distortion, intermodulation products, low-level differential amplifiers, bass/treble filters.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "description": "Introduction to analog electrical systems with particular emphasis on audio circuits and signals. Time and frequency domain representations. Kirchhoff’s laws. Power. Inductance and Capacitance. Introduction to op-amp circuits and their audio applications. Complex numbers and phasors. Introduction to Fourier Series. RLC circuits and basic filter networks. Laboratory experiments on audio amplifiers, distortion, intermodulation products, low-level differential amplifiers, bass/treble filters.",
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "concurrent registration is required (or allowed) in PHYS 1302, concurrent registration is required (or allowed) in (MATH 2243 or MATH 2373 or MATH 2573)",
     "prerequisites_ast": [
       {
@@ -3208,8 +3643,8 @@
     "course_number": "2115",
     "title": "Analog and Digital Electronics",
     "description": "An introduction to electronic circuits with emphasis on switching speed and analog mixed signal models. Transient analysis of RC, RL and RLC circuits. Gate delays and limitations on CMOS digital circuit switching. Transient response of lumped 1st and 2nd order ladder networks. Laplace transform and applications. Introduction to analog filters. Elementary sampled data filters. A/D and D/A circuit technologies. Laboratory experiments on AM modulation and superheterodyne receivers with focus on electronic implementation.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "2015",
     "prerequisites_ast": [
       {
@@ -3271,8 +3706,8 @@
     "course_number": "2301",
     "title": "Introduction to Digital System Design",
     "description": "Boolean algebra, logic gates, combinational logic, logic simplification, sequential logic, design of synchronous sequential logic, Verilog modeling, design of logic circuits. Integral lab.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[EE 1301 (preferred) or CSCI 1113 or CSCI 1103 or CSci 1133]",
     "prerequisites_ast": [
       {
@@ -3334,8 +3769,8 @@
     "course_number": "2361",
     "title": "Introduction to Microcontrollers",
     "description": "Basic computer organization, opcodes, assembly language programming, logical operations and bit manipulation in C, stack structure, timers, parallel/serial input/output, buffers, input pulse-width and period measurements, PWM output, interrupts and multi-tasking, using special-purpose features such as A/D converters. Integral lab.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "EE 2301",
     "prerequisites_ast": [
       {
@@ -3446,7 +3881,24 @@
     "credits_min": 4,
     "credits_max": 4,
     "prerequisites_raw": "Math 2243, Phys 1302; not for EE majors",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -3552,8 +4004,8 @@
     "course_number": "3015",
     "title": "Signals and Systems",
     "description": "Basic techniques for analysis/design of signal processing, communications, and control systems. Time/frequency models, Fourier-domain representations, modulation. Discrete-time/digital signal/system analysis. Z transform. State models, stability, feedback. Suggest taking EE 3101 concurrently.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[EE 2115] and [EE or CompE major, upper or lower division] or dept consent",
     "prerequisites_ast": [
       {
@@ -3614,8 +4066,8 @@
     "course_number": "3025",
     "title": "Statistical Methods in Electrical and Computer Engineering",
     "description": "Notions of probability. Elementary statistical data analysis. Random variables, densities, expectation, correlation. Random processes, linear system response to random waveforms. Spectral analysis. Computer experiments for analysis and design in random environment.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3015, CSE upper division] or instr approval",
     "prerequisites_ast": [
       {
@@ -3717,8 +4169,8 @@
     "course_number": "3101",
     "title": "Signals, Circuits and Electronics Laboratory",
     "description": "Experiments in electronic systems for information processing; modulation, demodulation, and filtering using analog and digital electronics; sampling, quantization, and digital filtering; feedback and phase lock loops.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "[EE 2115, EE or CompE major, upper or lower division, concurrent registration in EE 3015 and EE 3115] or dept consent.",
     "prerequisites_ast": [
       {
@@ -3792,7 +4244,14 @@
     "credits_min": 2,
     "credits_max": 2,
     "prerequisites_raw": "[3101 or CSE or dept consent], attendance first day of class.",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 3101"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -3838,8 +4297,8 @@
     "course_number": "3115",
     "title": "Analog Electronics",
     "description": "Basic differential amplifiers using FETs and BJTs. Current sources for differential amplifiers. Op- amp-based differential amplifiers. IC op amps as multi-stage amplifiers. Ideal (dc) feedback. Stability and compensation of negative feedback amplifiers. Sinusoidal oscillators. Waveshaping circuits. Power amplifiers. Use of circuit simulators. EE 3015 should be taken before or concurrently with EE 3115. It is recommended to take EE 3101 concurrently with EE 3115.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[EE 2115, EE or CompE major, upper or lower division, concurrent registration in EE 3015] or dept consent.",
     "prerequisites_ast": [
       {
@@ -3909,8 +4368,8 @@
     "course_number": "3161",
     "title": "Semiconductor Devices",
     "description": "Elementary semiconductor physics; physical description of pn junction diodes, bipolar junction transistors, field-effect transistors.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[EE or CompE major, upper or lower division, EE 2115, Phys 1302, concurrent registration in Phys 2503 or Chem 1072/1066], or dept consent.",
     "prerequisites_ast": [
       {
@@ -3988,8 +4447,8 @@
     "course_number": "3601",
     "title": "Transmission Lines, Fields, and Waves",
     "description": "Properties of transmission lines, electrostatics, magnetostatics, and electromagnetic waves in unbounded space. Guides, cavities, radiation theory, antennas.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[EE 2015, [Math 2374 or Math 2263 or Math 2574H or Math 3584H], [Phys 1302 or Phys 1402],  [EE or CompE major, upper or lower division] or dept consent.",
     "prerequisites_ast": [
       {
@@ -4089,7 +4548,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.9474,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.947,
       "observed_seasons": [
         "Summer"
@@ -4102,8 +4561,8 @@
     "course_number": "3951W",
     "title": "Junior Design Project",
     "description": "Prereq - EE 3101.Team participation in formulating/solving a structured common design problem emphasizing instrumentation systems. Oral/written presentations.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -4191,7 +4650,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.9,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.847,
       "observed_seasons": [
         "Fall",
@@ -4205,8 +4664,8 @@
     "course_number": "4111",
     "title": "Advanced Analog Electronics Design",
     "description": "Basic integrated circuit building blocks of differential amplifiers, high bandwidth, instrumentation amplifiers. Current/voltage references. Feedback, stability, and noise in electronic circuits. Integral lab.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "3015, 3115",
     "prerequisites_ast": [
       {
@@ -4267,10 +4726,17 @@
     "course_number": "4161",
     "title": "Energy Conversion and Storage",
     "description": "This course is designed to provide students with a comprehensive understanding of the physics and applications of key devices used in clean energy environments. The course focuses on the principles and technologies behind solar cells (PVs), energy storage systems, electric vehicles, and the integration of renewable energy sources like wind turbines into the electric grid.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "3161 or instr consent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 3161"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -4366,8 +4832,8 @@
     "course_number": "4163",
     "title": "Energy Conversion and Storage Laboratory",
     "description": "Provides laboratory experiences with the topics of 4161W, including the fundamental physics and chemistry of selected energy conversion and energy storage devices, their application, and their connection strategies in electric power applications.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "concurrent registration is required (or allowed) in 4161W",
     "prerequisites_ast": [
       {
@@ -4399,7 +4865,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.9,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.9,
       "observed_seasons": [
         "Spring"
@@ -4412,8 +4878,8 @@
     "course_number": "4231",
     "title": "Linear Control Systems: Designed by Input/Output Methods",
     "description": "Modeling, characteristics, performance of feedback control systems. Stability, root locus, frequency response methods. Digital implementation, hardware considerations.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3015, [upper div CSE or grad student in CSE major]] or instr consent",
     "prerequisites_ast": [
       {
@@ -4469,8 +4935,8 @@
     "course_number": "4233",
     "title": "State Space Control System Design",
     "description": "State space models, performance evaluation, numerical issues for feedback control. Stability, state estimation, quadratic performance.  Implementation, computational issues.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3015, upper div CSE] or instr consent",
     "prerequisites_ast": [
       {
@@ -4527,8 +4993,8 @@
     "course_number": "4235",
     "title": "Linear Control Systems Laboratory",
     "description": "Lab to accompany 4231.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "4231 or concurrent registration is required (or allowed) in 4231",
     "prerequisites_ast": [
       {
@@ -4575,8 +5041,8 @@
     "course_number": "4237",
     "title": "State Space Control Laboratory",
     "description": "Lab to accompany 4233.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "4233 or concurrent registration is required (or allowed) in  4233; no cr for [EE or CompE] grad students",
     "prerequisites_ast": [
       {
@@ -4607,8 +5073,8 @@
     "course_number": "4301",
     "title": "Digital Design With Programmable Logic",
     "description": "Introduction to system design/simulation. Design using Verilog code/synthesis. Emulation using Verilog code.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "2301, [1301 or CSCI 1113 or CSCI 1901]",
     "prerequisites_ast": [
       {
@@ -4621,8 +5087,7 @@
         "anyOf": [
           "EE 1301",
           "CSCI 1113",
-          "CSCI 1133",
-          "CSCI 1133H"
+          "CSCI 1901"
         ],
         "allowConcurrent": false
       }
@@ -4675,8 +5140,8 @@
     "course_number": "4341",
     "title": "Embedded System Design",
     "description": "Microcontroller interfacing for embedded system design. Exception handling/interrupts. Memory Interfacing. Parallel/serial input/output methods. System Buses and protocols. Serial Buses and component interfaces. Microcontroller Networks. Real-Time Operating Systems. Integral lab.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "2301, 2361, upper div CSE",
     "prerequisites_ast": [
       {
@@ -4740,8 +5205,8 @@
     "course_number": "4363",
     "title": "Computer Architecture and Machine Organization",
     "description": "Introduction to computer architecture. Aspects of computer systems, such as pipelining, memory hierarchy, and input/output systems. Performance metrics. Examines each component of a complicated computer system.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "EE 2361",
     "prerequisites_ast": [
       {
@@ -4802,13 +5267,14 @@
     "course_number": "4389W",
     "title": "Introduction to Predictive Learning",
     "description": "Empirical inference and statistical learning. Classical statistical framework, model complexity control, Vapnik-Chervonenkis (VC) theoretical framework, philosophical perspective. Nonlinear methods. New types of inference. Application studies.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3025, ECE student] or STAT 3022; computer programming or MATLAB or similar environment is recommended for ECE students",
     "prerequisites_ast": [
       {
         "anyOf": [
-          "EE 3025"
+          "EE 3025",
+          "STAT 3022"
         ],
         "allowConcurrent": false
       }
@@ -4859,8 +5325,8 @@
     "course_number": "4501",
     "title": "Communications Systems",
     "description": "Systems for transmission/reception of digital/analog information. Characteristics/design of wired/wireless communication systems. Baseband, digital, and carrier-based techniques. Modulation. Coding. Electronic noise and its effects on design/performance.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "3025",
     "prerequisites_ast": [
       {
@@ -4925,8 +5391,8 @@
     "course_number": "4505",
     "title": "Communications Systems Laboratory",
     "description": "Experiments in analysis/design of wired/wireless communication systems. Lab to accompany 4501.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "4501 or  concurrent registration is required (or allowed) in 4501",
     "prerequisites_ast": [
       {
@@ -4957,13 +5423,31 @@
     "course_number": "4521",
     "title": "Introduction to Machine Learning and Data Science for Electrical and Computer Engineers",
     "description": "Computational techniques for analysis and inference from data. Python language programming. Elementary numerical optimization and statistical data analysis. Computational methods for clustering, dimensionality reduction, classification, regression, and time series analysis. Construction, training, and utilization of deep neural networks. Application case studies using datasets arising in Electrical and Computer Engineering.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "EE 3025; Math 2263 or 2374; Math 2142, 2243, 2373 or CSci 2033",
     "prerequisites_ast": [
       {
         "anyOf": [
           "EE 3025"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2142",
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H",
+          "CSCI 2033"
         ],
         "allowConcurrent": false
       }
@@ -5013,13 +5497,19 @@
     "course_number": "4541",
     "title": "Digital Signal Processing",
     "description": "Review of linear discrete time systems and sampled/digital signals. Fourier analysis, discrete/fast Fourier transforms. Interpolation/decimation. Design of analog, infinite-impulse response, and finite impulse response filters. Quantization effects.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3015, 3025] or instr consent\nprereq: [3015, 3025] or instr consent",
     "prerequisites_ast": [
       {
         "anyOf": [
           "EE 3015"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3025"
         ],
         "allowConcurrent": false
       }
@@ -5071,8 +5561,8 @@
     "course_number": "4545",
     "title": "Real-time Signal Processing Laboratory",
     "description": "(1 credit; EE 3015 & EE 3101; Design and implementation of real-time digital signal processing architectures.)\nReal-time implementation of digital information processing algorithms, including multirate filtering, and FFT-based spectral analysis; implementation on a modern DSP Platform; arithmetic operations and dynamic range; real-time processing requirements; processor architectures and limitations. Laboratory experience covers real-life applications in audio, communications, robotics and medical devices.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -5105,10 +5595,22 @@
     "course_number": "4607",
     "title": "Wireless Hardware System Design",
     "description": "Random processes, noise, modulation, error probabilities. Antenna opertaion, power transfer between antennas, rf propagation phenomena, transmitters/receivers, transmission lines, effect of antenna performance on system performance, rf/microwave device technologies, small-signal amplifiers, mixers, power amplifiers, rf oscillators.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3015, 3115, 3601, CSE student] or dept consent",
     "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 3015"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3115"
+        ],
+        "allowConcurrent": false
+      },
       {
         "anyOf": [
           "EE 3601"
@@ -5164,8 +5666,8 @@
     "course_number": "4616",
     "title": "Antennas: Theory, Analysis, and Design",
     "description": "With the widespread use of cell phones autonomous vehicles, and the coming of the Internet of Things, there is an increasing need to understand wireless communications and radar sensors. A key component of these systems is the antenna. The purpose of this course is to help the student develop knowledge in the area of antennas. This involves understanding the parameters that are used to characterize antennas and how these effect system performance. An important aspect of the course is to provide the student with an understanding of the operating principles behind the most commonly used antennas. This is followed with exposure to basic design principles. These can be used to perform antenna design or can be used as starting points for design using an electromagnetic simulator. As part of the course, students will be exposed to simulator use through homework assignments and course project work. [EE 3601 or equivalent]",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -5221,13 +5723,23 @@
     "course_number": "4623",
     "title": "Introduction to Modern Optics",
     "description": "Modern optics broadly defined as geometrical, physical, and quantum optics, including interference and diffraction, optical polarization, Fourier optics, cavity optics, optical propagation, optical coherence, lasers, optical detection, and optical instruments.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[Phys 2503 or Phys 2303] and [Math 2374 or MATH 2263 or MATH 2573H]; instr consent.",
     "prerequisites_ast": [
       {
         "anyOf": [
-          "EE 3601"
+          "PHYS 2503",
+          "PHYS 2503H",
+          "PHYS 2303"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2374",
+          "MATH 2263",
+          "MATH 2573H"
         ],
         "allowConcurrent": false
       }
@@ -5276,8 +5788,8 @@
     "course_number": "4701",
     "title": "Electric Drives",
     "description": "AC/DC electric-machine drives for speed/position control. Integrated discussion of electric machines, power electronics, and control systems. Computer simulations. Applications in electric transportation, robotics, process control, and energy conservation.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "3015",
     "prerequisites_ast": [
       {
@@ -5335,8 +5847,8 @@
     "course_number": "4703",
     "title": "Electric Drives Laboratory",
     "description": "Laboratory to accompany 4701. Simulink-based simulations of electric machines/drives in applications such as energy conservation and motion control in robotics.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "4701 or concurrent registration is required (or allowed) in  4701",
     "prerequisites_ast": [
       {
@@ -5385,8 +5897,8 @@
     "course_number": "4721",
     "title": "Introduction to Power System Analysis",
     "description": "AC power systems. Large power system networks. Mathematics/techniques of power flow analysis. Short-circuit analysis, transient stability analysis. Use of power system simulation program for design.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "2011",
     "prerequisites_ast": [
       {
@@ -5442,8 +5954,8 @@
     "course_number": "4722",
     "title": "Power System Analysis Laboratory",
     "description": "Lab analysis of AC power systems, power system networks, power flow, short circuit, transient stability.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "4721 or concurrent registration is required (or allowed) in 4721",
     "prerequisites_ast": [
       {
@@ -5491,8 +6003,8 @@
     "course_number": "4741",
     "title": "Power Electronics",
     "description": "Switch-mode power electronics. Switch-mode DC power supplies. Switch-mode converters for DC and AC motor drives, wind/photovoltaic inverters, interfacing power electronics equipment with utility system. Power semiconductor devices, magnetic design, electro-magnetic interference (EMI).",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "3015, 3115",
     "prerequisites_ast": [
       {
@@ -5556,8 +6068,8 @@
     "course_number": "4743",
     "title": "Switch-Mode Power Electronics Laboratory",
     "description": "Laboratory to accompany 4741. PSpice-/Simulink-based simulations of converters, topologies, and control in switch-mode dc power supplies, motor drives for motion control, and inverters for interfacing renewable energy sources to utility grid.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "4741 or concurrent registration is required (or allowed) in  4741",
     "prerequisites_ast": [
       {
@@ -5592,7 +6104,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.9808,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.923,
       "observed_seasons": [
         "Fall"
@@ -5605,8 +6117,8 @@
     "course_number": "4930",
     "title": "Special Topics in Electrical and Computer Engineering Laboratory",
     "description": "Lab work not available in regular courses. Topics vary.",
-    "credits_min": 1.0,
-    "credits_max": 2.0,
+    "credits_min": 1,
+    "credits_max": 2,
     "prerequisites_raw": "CSE sr or grad student or instr consent",
     "prerequisites_ast": [
       {
@@ -5637,8 +6149,8 @@
     "course_number": "4940",
     "title": "Special Topics in Electrical and Computer Engineering",
     "description": "Topics that are not available in regular courses. Topics vary.",
-    "credits_min": 1.0,
-    "credits_max": 4.0,
+    "credits_min": 1,
+    "credits_max": 4,
     "prerequisites_raw": "CSE or instr consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -5683,8 +6195,8 @@
     "course_number": "4951W",
     "title": "Senior Design Project",
     "description": "Team participation in formulating/solving open-ended design problems. Oral/written presentations.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "3015, 3115, 3102, attendance first day of class",
     "prerequisites_ast": [
       {
@@ -5786,8 +6298,8 @@
     "course_number": "4981H",
     "title": "Senior Honors Project I",
     "description": "Experience in research/design for electrical/computer engineering. Oral/written reports.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "ECE honors, sr, instr consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -5827,10 +6339,17 @@
     "course_number": "4982V",
     "title": "Senior Honors Project II",
     "description": "Experience in research/design for electrical/computer engineering. Oral/written reports.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "4981",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 4981H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -5855,7 +6374,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.9206,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.905,
       "observed_seasons": [
         "Spring"
@@ -5909,10 +6428,23 @@
     "course_number": "5121",
     "title": "Transistor Device Modeling for Circuit Simulation",
     "description": "Basics of MOS, bipolar theory. Evolution of popular device models from early SPICE models to current industry standards.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3115, 3161, CSE grad student] or dept consent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 3115"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3161"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -5936,13 +6468,19 @@
     "course_number": "5141",
     "title": "Introduction to Microsystem Technology",
     "description": "Microelectromechanical systems composed of microsensors, microactuators, and electronics integrated onto common substrate. Design, fabrication, and operation principles. Labs on micromachining, photolithography, etching, thin film deposition, metallization, packaging, and device characterization.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[3161, 3601, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
         "anyOf": [
           "EE 3161"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3601"
         ],
         "allowConcurrent": false
       }
@@ -5968,13 +6506,19 @@
     "course_number": "5163",
     "title": "Semiconductor Properties and Devices I",
     "description": "Principles/properties of semiconductor devices. Selected topics in semiconductor materials, statistics, and transport. Aspects of transport in p-n junctions, heterojunctions.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3161, 3601, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
         "anyOf": [
           "EE 3161"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3601"
         ],
         "allowConcurrent": false
       }
@@ -6022,8 +6566,8 @@
     "course_number": "5164",
     "title": "Semiconductor Properties and Devices II",
     "description": "Principles/properties of semiconductor devices. Charge control in different FETs, transport, modeling. Bipolar transistor models (Ebers-Moll, Gummel-Poon), heterostructure bipolar transistors. Special devices.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "5163 or instr consent",
     "prerequisites_ast": [
       {
@@ -6078,8 +6622,8 @@
     "course_number": "5171",
     "title": "Microelectronic Fabrication",
     "description": "Fabrication of microelectronic devices. Silicon integrated circuits, GaAs devices. Lithography, oxidation, diffusion. Process integration of various technologies, including CMOS, double poly bipolar, and GaAs MESFET.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE grad student or dept consent",
     "prerequisites_ast": [
       {
@@ -6132,8 +6676,8 @@
     "course_number": "5173",
     "title": "Basic Microelectronic Fabrication Laboratory",
     "description": "This course offers an opportunity to learn the basic fabrication process of microelectronic devices. The students will have hands-on experience with key fabrication processes, including wafer cleaning and characterization, lithography, oxidation, metallization, wet/dry etching, atomic layer deposition, I-V and C-V characterizations, etc. The course is structured into three modules, leading to three different types of devices, from traditional MOSCAP, p-n diodes, toward modern device concepts such as RRAM crossbar arrays.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "[5171 or concurrent registration is required (or allowed) in 5171], CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -6165,13 +6709,21 @@
     "course_number": "5181",
     "title": "Micro and Nanotechnology by Self Assembly",
     "description": "Self-assembly process of micro and nano  structures for realization of 1-, 2-, 3-dimensional micro- and nano-devices. Micro and nanoscale fabrication by electrostatic, magnetic, surface tension, Capillary, intrinsic and extrinsic forces. Nanoscale lithographic patterning. Devices packaging, Self-healing process.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "EE 3161, Phys 1302",
     "prerequisites_ast": [
       {
         "anyOf": [
           "EE 3161"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -6198,8 +6750,8 @@
     "course_number": "5231",
     "title": "Linear Systems and Control",
     "description": "The course studies finite-dimensional linear systems in continuous and discrete time. Such systems are described by ordinary differential and difference equations. Input-output and state-space descriptions are provided and analyzed. Introductory methods for controlling such systems are developed.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3015, CSE grad student] or instr consent",
     "prerequisites_ast": [
       {
@@ -6251,8 +6803,8 @@
     "course_number": "5235",
     "title": "Robust Control System Design",
     "description": "Development of control system design ideas; frequency response techniques in design of single-input/single-output (and MI/MO) systems. Robust control concepts.  CAD tools.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE grad, 3015, 5231 or instr consent",
     "prerequisites_ast": [
       {
@@ -6313,8 +6865,8 @@
     "course_number": "5239",
     "title": "Intro to Nonlinear Optimization with Applications in Machine Learning and Artificial Intelligence",
     "description": "This course introduces the fundamental theory of nonlinear optimization, classical algorithms, and how they are applied to modern applications. The focus of this course will be on the computational aspects, emphasizing how theory and algorithms can be customized to analyze and solve problems arising in signal processing, data science, and machine learning. Throughout the class, a few machine learning applications, including pre-training and fine tuning of large language models, will be\nthoroughly discussed.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -6369,8 +6921,8 @@
     "course_number": "5241",
     "title": "Optimal Control and Reinforcement Learning",
     "description": "(Prereq-CSE grad student or instructor consent) A wide variety of control problems such as \"walk from home to school via the shortest path\" or \"maintain a constant temperature\" can be modeled using optimization. This course will survey a variety of methods for modeling and solving optimal control problems. In particular, we will cover numerical optimal control, model predictive control, system identification, dynamic programming, and reinforcement learning. Examples from robotics and aerospace systems will be given.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -6420,8 +6972,8 @@
     "course_number": "5251",
     "title": "Optimal Filtering and Estimation",
     "description": "Basic probability theory, stochastic processes. Gauss-Markov model. Batch/recursive least squares estimation. Filtering of linear/nonlinear systems. Continuous-time Kalman-Bucy filter. Unscented Kalman filter, particle filters. Applications.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[[[MATH 2243, STAT 3021] or equiv], CSE grad student] or dept consent; 3025, 4231 recommended",
     "prerequisites_ast": [
       {
@@ -6429,6 +6981,13 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "STAT 3021",
+          "EE 3025"
         ],
         "allowConcurrent": false
       }
@@ -6479,8 +7038,8 @@
     "course_number": "5271",
     "title": "Robot Vision",
     "description": "Modern visual perception for robotics that includes position and orientation, camera model and calibration, feature detection, multiple images, pose estimation, vision-based control, convolutional neural networks, reinforcement learning, deep Q-network, and visuomotor policy learning. [Math 2373 or equivalent; EE 1301 or equivalent basic programming course]",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -6539,8 +7098,8 @@
     "course_number": "5301",
     "title": "VLSI Design Automation I",
     "description": "Basic graph/numerical algorithms. Algorithms for logic/high-level synthesis. Simulation algorithms at logic/circuit level. Physical-design algorithms.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[2301, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -6595,8 +7154,8 @@
     "course_number": "5302",
     "title": "VLSI Design Automation II",
     "description": "Basic algorithms, computational complexity. High-level synthesis. Test generation. Power estimation. Timing optimization. Current topics.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[5301, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -6649,8 +7208,8 @@
     "course_number": "5323",
     "title": "VLSI Design I",
     "description": "Combinational static CMOS circuits. Transmission gate networks. Clocking strategies, sequential circuits. CMOS process flows, design rules, structured layout techniques. Dynamic circuits, including Domino CMOS and DCVS. Performance analysis, design optimization, device sizing.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[2301, 3115, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -6713,8 +7272,8 @@
     "course_number": "5324",
     "title": "VLSI Design II",
     "description": "CMOS arithmetic logic units, high-speed carry chains, fast CMOS multipliers. High-speed performance parallel shifters. CMOS memory cells, array structures, read/write circuits. Design for testability, including scan design and built-in self test. VLSI case studies.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[5323, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -6768,8 +7327,8 @@
     "course_number": "5327",
     "title": "VLSI Design Laboratory",
     "description": "Complete design of an integrated circuit. Designs evaluated by computer simulation.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4301, [5323 or concurrent registration is required (or allowed) in 5323], CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -6828,8 +7387,8 @@
     "course_number": "5329",
     "title": "VLSI Digital Signal Processing Systems",
     "description": "Programmable architectures for signal/media processing. Data-flow representation. Architecture transformations. Low-power design. Architectures for two's complement/redundant representation, carry-save, and canonic signed digit. Scheduling/allocation for high-level synthesis.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[[5323 or concurrent registration is required (or allowed) in 5323], CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -6882,8 +7441,8 @@
     "course_number": "5333",
     "title": "Analog Integrated Circuit Design",
     "description": "Fundamental circuits for analog signal processing. Design issues associated with MOS/BJT devices. Design/testing of circuits. Selected topics (e.g., modeling of basic IC components, design of operational amplifier or comparator or analog sampled-data circuit filter).",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3115, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -6938,8 +7497,8 @@
     "course_number": "5334",
     "title": "CMOS VLSI Data Converter Design",
     "description": "This course covers the design of modern CMOS VLSI data converters. After a brief introduction to sampling theory and quantization noise, the course will focus on various Nyquist rate and oversampled converters. In particular, we will discuss flash, pipelined, successive approximation and sigma-delta converters. The\ncourse will involve a design project that will require the use of the Cadence design tools or equivalent analog/digital VLSI design software.\nPre-req: EE5333, EE4111, or an equivalent course.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -6972,8 +7531,8 @@
     "course_number": "5340",
     "title": "Introduction to Quantum Computing and Physical Basics of Computing",
     "description": "Physics of computation will explore how physical principles and limits have been shaping paradigms of computing. A key goal of this course is to understand how (and to what extent) a paradigm shift in computing can help with emerging energy problems. Topics include physical limits of computing, coding and information theoretical foundations, computing with beyond-CMOS devices, reversible computing, quantum computing, stochastic computing.\nA previous course in computer architecture is suggested but not required.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -7023,8 +7582,8 @@
     "course_number": "5351",
     "title": "Applied Parallel Programming",
     "description": "Parallel programming/architecture. Application development for many-core processors. Computational thinking, types of parallelism, programming models, mapping computations effectively to parallel hardware, efficient data structures, paradigms for efficient parallel algorithms, application case studies.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4363 or equivalent], programming experience (C/C++ preferred)",
     "prerequisites_ast": [
       {
@@ -7082,8 +7641,8 @@
     "course_number": "5355",
     "title": "Algorithmic Techniques for Scalable Many-core Computing",
     "description": "Algorithm techniques for enhancing the scalability of parallel software: scatter-to-gather, problem decomposition, binning, privatization, tiling, regularization, compaction, double-buffering, and data layout. These techniques address the most challenging problems in building scalable parallel software: limited parallelism, data contention, insufficient memory bandwidth, load balance, and communication latency. Programming assignments will be given to reinforce the understanding of the techniques.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "basic knowledge of CUDA, experience working in a Unix environment, and experience developing and running scientific codes written in C or C++. Completion of EE 5351 is not required but highly recommended.",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -7112,7 +7671,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.5,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.5,
       "observed_seasons": [
         "Spring"
@@ -7125,8 +7684,8 @@
     "course_number": "5364",
     "title": "Advanced Computer Architecture",
     "description": "Instruction set architecture, processor microarchitecture. Memory and I/O systems. Interactions between computer software and hardware. Methodologies of computer design.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[[4363 or CSci 4203], CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7179,8 +7738,8 @@
     "course_number": "5371",
     "title": "Computer Systems Performance Measurement and Evaluation",
     "description": "Tools/techniques for analyzing computer hardware, software, system performance. Benchmark programs, measurement tools, performance metrics. Deterministic/probabilistic simulation techniques, random number generation/testing. Bottleneck analysis.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4363 or 5361 or CSci 4203 or 5201], [CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7233,8 +7792,8 @@
     "course_number": "5373",
     "title": "Data Modeling Using R",
     "description": "Introduction to data modeling and the R language programming. Multi-factor linear regression modeling.\nResidual analysis and model quality evaluation. Response prediction. Training and testing. Integral lab.\nAn introductory course in probability and statistics is suggested but not required; basic programming skills in some high-level programming language, such as C/C++, Java, Fortran, etc also suggested.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -7281,8 +7840,8 @@
     "course_number": "5393",
     "title": "Circuits, Computation, and Biology",
     "description": "Connections between digital circuit design and synthetic/computational biology. Probabilistic, discrete-event simulation. Timing analysis. Information-Theoretic Analysis. Feedback in digital circuits/genetic regulatory systems. Synthesizing stochastic logic and probabilistic biochemistry.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -7331,8 +7890,8 @@
     "course_number": "5501",
     "title": "Digital Communication",
     "description": "Theory/techniques of modern digital communications. Communication limits. Modulation/detection. Data transmission over channels with intersymbol interference. Optimal/suboptimal sequence detection. Equalization. Error correction coding. Trellis-coded modulation. Multiple access.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3025, 4501, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7370,8 +7929,8 @@
     "course_number": "5505",
     "title": "Wireless Communication",
     "description": "Introduction to wireless communication systems. Propagation modeling, digital communication over fading channels, diversity and spread spectrum techniques, radio mobile cellular systems design, performance evaluation. Current European, North American, and Japanese wireless networks.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4501, CSE grad student] or dept consent; 5501 recommended",
     "prerequisites_ast": [
       {
@@ -7403,13 +7962,31 @@
     "course_number": "5521",
     "title": "Intro to Machine Learning and Data Science for Electrical and Computer Engineers &amp; Roboticists",
     "description": "Computational techniques for analysis and inference from data. Python language programming. Elementary numerical optimization and statistical data analysis. Computational methods for clustering, dimensionality reduction, classification, regression, and time series analysis. Construction, training, and utilization of deep neural networks. Application case studies using datasets arising in Electrical and Computer Engineering and Robotics.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[EE3025; MATH 2263 or 2374; MATH 2142, 2243, 2373 or CSCI 2033] or instructor consent.",
     "prerequisites_ast": [
       {
         "anyOf": [
           "EE 3025"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2142",
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H",
+          "CSCI 2033"
         ],
         "allowConcurrent": false
       }
@@ -7456,8 +8033,8 @@
     "course_number": "5531",
     "title": "Probability and Stochastic Processes",
     "description": "Probability, random variables and random processes. System response to random inputs. Gaussian, Markov and other processes for modeling and engineering applications. Correlation and spectral analysis. Estimation principles. Examples from digital communications and computer\nnetworks.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3025, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7510,8 +8087,8 @@
     "course_number": "5542",
     "title": "Adaptive Digital Signal Processing",
     "description": "Design, application, and implementation of optimum/adaptive discrete-time FIR/IIR filters. Wiener, Kalman, and Least-Squares. Linear prediction. Lattice structure. LMS, RLS, and Levinson-Durbin algorithms. Channel equalization, system identification, biomedical/sensor array processing, spectrum estimation. Noise cancellation applications.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4541, 5531, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7556,7 +8133,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.5,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.483,
       "observed_seasons": [
         "Spring"
@@ -7569,8 +8146,8 @@
     "course_number": "5545",
     "title": "Digital Signal Processing Design",
     "description": "Real-time implementation of digital signal processing (DSP) algorithms, including filtering, sample-rate conversion, and FFT-based spectral analysis. Implementation on a modern DSP Platform. Processor architecture. Arithmetic operations. Real-time processing issues. Processor limitations. Integral laboratory.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4541, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7603,8 +8180,8 @@
     "course_number": "5549",
     "title": "Digital Signal Processing Structures for VLSI",
     "description": "Pipelining. Parallel processing. Fast convolution. FIR, rank-order, IIR, lattice, adaptive digital filters. Scaling and roundoff noise. DCT. Viterbi coders. Lossless coders, video compression.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4541, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7655,13 +8232,19 @@
     "course_number": "5561",
     "title": "Image Processing and Applications: From linear filters to artificial intelligence",
     "description": "Image enhancement, denoising, segmentation, registration, and computational imaging. Sampling, quantization, morphological processing, 2D image transforms, linear filtering, sparsity and compression, statistical modeling, optimization methods, multiresolution techniques, artificial intelligence concepts, neural networks and their applications in classification and regression tasks in image processing. Emphasis is on the principles of image processing. Implementation of algorithms in Matlab/Python and using deep learning frameworks.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4541, 5581, CSE grad student] or instr consent",
     "prerequisites_ast": [
       {
         "anyOf": [
           "EE 4541"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 5581"
         ],
         "allowConcurrent": false
       }
@@ -7711,8 +8294,8 @@
     "course_number": "5571",
     "title": "Statistical Learning and Inference",
     "description": "Deterministic and random approaches to learning and inference from data, with applications to statistical models for estimation, detection, and classification. Algorithms and their performance include minimum-variance unbiased estimators, sufficient statistics, fundamental bounds, (non)linear least-squares, maximum-likelihood, expectation-maximization, nonparametric density estimators, mean-square error and Bayesian estimators, importance sampling, Kalman and particle filtering, sequential probability ratio test, bootstrap, Monte Carlo Markov Chains, and graphical models.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "courses in Stochastic Processes (EE 5531) and Digital Signal Processing (EE 4541)",
     "prerequisites_ast": [
       {
@@ -7751,8 +8334,8 @@
     "course_number": "5581",
     "title": "Information Theory and Coding",
     "description": "Source/channel models, codes for sources/channels. Entropy, mutual information, capacity, rate-distortion functions. Coding theorems.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[5531, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7801,8 +8384,8 @@
     "course_number": "5585",
     "title": "Data Compression",
     "description": "Source coding in digital communications and recording. Codes for lossless compression. Universal lossless codes. Lossless image compression. Scalar and vector quantizer design. Loss source coding theory. Differential coding, trellis codes, transform/subband coding. Analysis/synthesis schemes.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE grad student or dept consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -7827,8 +8410,8 @@
     "course_number": "5601",
     "title": "Introduction to RF/Microwave Engineering",
     "description": "Fundamentals of EM theory and transmission lines concepts. Transmission lines and network analysis. CAD tool. Lumped circuit component designs. Passive circuit components. Connectivity to central communication theme.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3601, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7884,8 +8467,8 @@
     "course_number": "5602",
     "title": "RF/Microwave Circuit Design",
     "description": "Transmission lines, network analysis concepts. CAD tools for passive/active designs. Diode based circuit designs (detectors, frequency multipliers, mixers). Transistor based circuit design (amplifiers, oscillators, mixer/doubler).",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[5601 or equiv], [CSE grad student or instr consent]",
     "prerequisites_ast": [
       {
@@ -7939,10 +8522,29 @@
     "course_number": "5607",
     "title": "Wireless Hardware System Design",
     "description": "Review of random processes, noise, modulation, and error probabilities. Basis antenna operation, power transfer between antennas, rf propagation phenomena, transmitters/receivers, transmission lines, effect of antenna performance on system performance, rf/microwave device technologies, small-signal amplifiers, mixers, power amplifiers, rf oscillators.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "EE 3015"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3115"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "EE 3601"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -7966,8 +8568,8 @@
     "course_number": "5613",
     "title": "RF/Microwave Circuit Design Laboratory",
     "description": "Scattering parameters, planar lumped circuits, transmission lines, RF/microwave substrate materials, matching networks/tuning elements, resonators, filters, combiners/dividers, couplers. Integral lab.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "[[5601 or concurrent registration is required (or allowed) in 5601], CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -7998,8 +8600,8 @@
     "course_number": "5616",
     "title": "Antennas: Theory, Analysis, and Design",
     "description": "With the widespread use of cell phones autonomous vehicles, and the coming of the Internet of Things, there is an increasing need to understand wireless communications and radar sensors. A key component of these systems is the antenna. The purpose of this course is to help the student develop knowledge in the area of antennas. This involves understanding the parameters that are used to characterize antennas and how these effect system performance. An important aspect of the course is to provide the student with an understanding of the operating principles behind the most commonly used antennas. This is followed with exposure to basic design principles. These can be used to perform antenna design or can be used as starting points for design using an electromagnetic simulator. As part of the course, students will be exposed to simulator use through homework assignments, and possibly, course project work.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "EE 3601 or equivalent",
     "prerequisites_ast": [
       {
@@ -8051,8 +8653,8 @@
     "course_number": "5621",
     "title": "Physical Optics",
     "description": "Physical optics principles, including Fourier analysis of optical systems/images, scalar diffraction theory, interferometry, and coherence theory. Diffractive optical elements, holography, astronomical imaging, optical information processing, microoptics.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3015, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -8107,8 +8709,8 @@
     "course_number": "5622",
     "title": "Physical Optics Laboratory",
     "description": "Fundamental optical techniques. Diffraction and optical pattern recognition. Spatial/temporal coherence.  Interferometry. Speckle. Coherent/incoherent imaging.  Coherent image processing. Fiber Optics.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "[[5621 or concurrent registration is required (or allowed) in 5621], CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -8141,8 +8743,8 @@
     "course_number": "5624",
     "title": "Optical Electronics",
     "description": "Fundamentals of lasers, including propagation of Gaussian beams, optical resonators, and theory of laser oscillation.  Polarization optics, electro-optic, acousto-optic modulation, nonlinear optics, and phase conjugation.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[[3601 or Phys 3002], CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -8193,8 +8795,8 @@
     "course_number": "5627",
     "title": "Optical Fiber Communication",
     "description": "Components/systems aspects of optical fiber communication. Modes of optical fibers. Signal degradation/dispersion. Optical sources/detectors. Digital/analog transmissions systems. Direct/coherent detection. Optical amplifiers. Optical soliton propagation.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[3015, 3601, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -8233,8 +8835,8 @@
     "course_number": "5640",
     "title": "Introduction to Nano-Optics",
     "description": "This course will cover the physics and technology of nano-optics and plasmonics and their potential applications in biochemical sensing, super-resolution imaging, optical trapping, light emission, and spectroscopy. The following topics will be covered:\n- Maxwell's equations, E&M of metals\n- Fresnel's equations, light propagation in periodic media\n- Physics of surface plasmon waves\n- Metallic waveguides: metal-insulator-metal vs. insulator-metal-insulator\n- Optical antennas\n- Noble metal nanoparticles: Synthesis, optical properties, and applications\n- Optical biosensors based on surface plasmon resonance (SPR)\n- Surface enhanced Raman scattering (SERS)\n- Surface enhanced Infrared Absorption (SEIRA)\n- Super-resolution imaging and near-field optical microscopy\n- Light transmission through nano-apertures (extraordinary optical transmission)\n- Plasmonics at long wavelengths (infrared and terahertz)\n- Plasmonics in atomically thick materials\nKnowledge of Maxwell's equations, Matlab, or Mathematica coding is suggested but not required.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8277,8 +8879,8 @@
     "course_number": "5649",
     "title": "Infrared Devices and Technology",
     "description": "One of the most economically and scientifically important but relatively unknown device technologies is infrared detection, sensing and imaging. Today the application space is much larger than traditional military applications and includes weather and climate satellites, industrial process control, petrochemical analysis, pollution sensing, astronomy, and biomedical clinical diagnostics. This class covers the basic physics of infrared emission and absorption in solid-state materials, molecules, and the atmosphere. It also discusses detector technology (with particular emphasis on types of semiconductor and quantum-dot photon detectors, microbolometers, and thermoelectric detectors) and the infrared spectroscopy of molecules to show why the infrared is so important in the study of chemical, biological, and atmospheric systems. The class will also examine types of commonly used spectrometers: cavity, dispersive, and FTIR and sampling of important applications: passive and active standoff detection, satellite climate and atmospheric monitoring, industrial and petrochemical analysis, and LIDAR. Other topics will be introduced as time allows.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8306,8 +8908,8 @@
     "course_number": "5653",
     "title": "Physical Principles of Magnetic Materials",
     "description": "Physics of diamagnetism, paramagnetism, ferromagnetism, antiferromagnetism, ferrimagnetism. Ferromagnetic phenomena. Static/dynamic theory of micromagnetics, magneto-optics, and magnetization dynamics. Magnetic material applications.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE grad student or dept consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8352,8 +8954,8 @@
     "course_number": "5655",
     "title": "Magnetic Recording",
     "description": "Magnetic fundamentals, recording materials, idealized models of magnetic records/reproduction, analytic models of magnetic record heads, sinusoidal magnetic recording, digital magnetic recording, magnetic recording heads/media, digital recording systems.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE grad student or dept consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8377,8 +8979,8 @@
     "course_number": "5657",
     "title": "Physical Principles of Thin Film Technology",
     "description": "Fabrication, characterization, and application of thin film and nanostructured materials and devices. Focuses on vacuum deposition. Materials science.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8421,8 +9023,8 @@
     "course_number": "5670",
     "title": "Spintronic Devices",
     "description": "Basic concepts and physical principles underlying spintronic devices; engineering designs and basic features of matured spintronic devices: GMR and MTJ sensor, MRAM, etc; new opportunities and engineering designs and challenges of spintronic devices: STT-RAM, spin torque oscillator and all spin logic, etc.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8450,7 +9052,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.5294,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.549,
       "observed_seasons": [
         "Spring"
@@ -8463,8 +9065,8 @@
     "course_number": "5705",
     "title": "Electric Drives in Sustainable Energy Systems",
     "description": "Role of electric drives in wind-electric systems, inertial storage, elec/hybrid vehicles. AC machines for energy-efficient operation using d-q axis modeling. Vector-/direct-torque-controlled induction motor drives. Permanent-magnet and interior-permanent magnet ac motor drives. Sensorless drives. Voltage space-vector modulation technology.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4701, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -8517,8 +9119,8 @@
     "course_number": "5707",
     "title": "Electric Drives in Sustainable Energy Systems Laboratory",
     "description": "Lab to accompany 5705.",
-    "credits_min": 1.0,
-    "credits_max": 1.0,
+    "credits_min": 1,
+    "credits_max": 1,
     "prerequisites_raw": "5705 or concurrent registration is required (or allowed) in 5705",
     "prerequisites_ast": [
       {
@@ -8549,8 +9151,8 @@
     "course_number": "5721",
     "title": "Power Generation Operation and Control",
     "description": "Engineering aspects of power system operation. Economic analysis of generation plants & scheduling to minimize total cost of operation. Scheduling of hydro resources and thermal plants with limited fuel supplies. Loss analysis, secure operation. State estimation, optimal power flow. Power system organizations.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "[4721, CSE grad student] or dept consent",
     "prerequisites_ast": [
       {
@@ -8582,8 +9184,8 @@
     "course_number": "5741",
     "title": "Advanced Power Electronics",
     "description": "Physics of solid-state power devices, passive components, magnetic optimization, advanced topologies. Unity power factor correction circuits, EMI issues, snubbers, soft switching in dc/ac converters. Practical considerations. Very low voltage output converters. Integrated computer simulations.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE grad student] or dept consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8629,8 +9231,8 @@
     "course_number": "5745",
     "title": "Wind Energy Essentials",
     "description": "Design, planning, development/operation of wind energy facilities. Wind turbine generator types, wind forecasting/assessment, wind farm project development, grid integration, wind turbine controls, blade aerodynamics/acoustics, mechanical/hydrostatic transmissions, materials/structural reliability, wind turbine foundations, radar interference, role of public policy in wind energy.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "CSE grad student or dept consent",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8658,7 +9260,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.8636,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.803,
       "observed_seasons": [
         "Fall"
@@ -8671,8 +9273,8 @@
     "course_number": "5811",
     "title": "Biological Instrumentation",
     "description": "This course will cover the physics and technology of biological instruments. The operating principles of optical, electrical, and mechanical biosensors will be discussed, followed by transport and delivery of biomolecules to the sensors. Techniques to manufacture these sensing devices, along with microfluidic packaging, will be covered. Lectures will be complemented by lab demo sessions to give students hands-on experiences in microfluidic chip fabrication, microscopy, and particle trapping experiments.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -8828,8 +9430,8 @@
     "course_number": "3011",
     "title": "Pathways to Renewable Energy",
     "description": "This interdisciplinary course will examine obstacles to energy transitions at different scales. It will explore the role of energy in society, the physics of energy, how energy systems were created and how they function, and how the markets, policies, and regulatory frameworks for energy systems in the US developed. The course will closely examine the Realpolitik of energy and the technical, legal, regulatory, and policy underpinnings of renewable energy in the US and Minnesota. Students will learn the drivers that can lead global systems to change despite powerful constraints and how local and institutional action enables broader reform. Students will put their learning into action by developing a proposal and then working on a project to accelerate the energy transition and to ensure that the energy transition benefits people in a just and equitable way. This is a Grand Challenge Curriculum course. prereq: sophomore, junior, senior",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -8979,8 +9581,8 @@
     "course_number": "5111",
     "title": "Systems Engineering I",
     "description": "Overview of systems-level thinking/techniques in context of an integrated, design-oriented framework. Elements of systems engineering process, including lifecycle, concurrent, and global engineering. Framework for engineering large-scale, complex systems. How specific techniques fit into framework.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "CSE upper div or grad student",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9024,8 +9626,8 @@
     "course_number": "5113",
     "title": "Systems Engineering II",
     "description": "Systems engineering thinking/techniques presented in 5111. Hands-on techniques applied to specific problems. Topics pertinent to effectiveness of design process. Practices and organizational/reward structure to support collaborative, globally distributed design team.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9065,8 +9667,8 @@
     "course_number": "5441",
     "title": "Financial Decision Making",
     "description": "Cash flow streams, interest rates, fixed income securities. Evaluating investment alternatives, capital budgeting, dynamic cash flow process.  Mean-variance portfolio selection, Capital Asset Pricing Model, utility maximization, risk aversion. Derivative securities, asset dynamics, basic option pricing theory.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "CSE upper div or grad student",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9114,8 +9716,8 @@
     "course_number": "5511",
     "title": "Human Factors and Work Analysis",
     "description": "Human factors engineering (ergonomics), methods engineering, and work measurement.  Human-machine interface:  displays, controls, instrument layout, and supervisory control.  Anthropometry, work physiology and biomechanics.  Work environmental factors:  noise, illumination, toxicology.  Methods engineering, including operations analysis, motion study, and time standards.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Upper div CSE or grad student",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9149,7 +9751,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.8153,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.75,
       "observed_seasons": [
         "Fall"
@@ -9162,10 +9764,17 @@
     "course_number": "5522",
     "title": "Quality Engineering and Reliability",
     "description": "Quality engineering/management, economics of quality, statistical process control design of experiments, reliability, maintainability, availability.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[4521 or equiv], [upper div or grad student or CNR]",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "IE 4521"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -9212,8 +9821,8 @@
     "course_number": "5531",
     "title": "Engineering Optimization I",
     "description": "Linear programming, simplex method, duality theory, sensitivity analysis, interior point methods, integer programming, branch/bound/dynamic programming. Emphasizes applications in production/logistics, including resource allocation, transportation, facility location, networks/flows, scheduling, production planning.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Upper div or grad student or CNR",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9260,8 +9869,8 @@
     "course_number": "5541",
     "title": "Project Management",
     "description": "Introduction to engineering project management. Analytical methods of selecting, organizing, budgeting, scheduling, and controlling projects, including risk management, team leadership, and program management.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Upper div or grad student",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9313,8 +9922,8 @@
     "course_number": "5551",
     "title": "Production and Inventory Systems",
     "description": "Inventory control, supply chain management, demand forecasting, capacity planning, aggregate production and material requirement planning, operations scheduling, and shop floor control. Quantitative models used to support decisions. Implications of emerging information technologies and of electronic commerce for supply chain management and factory operation.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "CNR or upper div or grad student",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9360,8 +9969,8 @@
     "course_number": "5553",
     "title": "Simulation",
     "description": "Discrete event simulation. Using integrated simulation/animation environment to create, analyze, and evaluate realistic models for various industry settings, including manufacturing/service operations and systems engineering. Experimental design for simulation. Selecting input distributions, evaluating simulation output.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Upper div or grad student; familiarity with probability/statistics recommended",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9382,11 +9991,18 @@
     "department": "INET",
     "course_number": "4021",
     "title": "Dev Ops I: Foundations of Network Coding",
-    "description": "DevOps merges software development and IT operations into a unified process aimed at automating the software lifecycle, enhancing teamwork, speeding up deployments, and improving quality. It\u2019s built on continuous improvement, shortening the time from development to production without sacrificing quality. DevOps is crucial in today\u2019s technology-driven market, providing a significant edge by enabling rapid, high-quality software delivery. It breaks down barriers between teams, fosters collaboration, and speeds up problem-solving, leading to more robust products. Practices like continuous integration and deployment help organizations quickly adjust to market shifts, enhance user satisfaction, and mitigate risks. Adopting DevOps boosts efficiency and innovation, making it essential for competitiveness in the digital age. INET 4021 offers students an in-depth look at the essential coding principles underlying network operations, pivotal for refining DevOps methodologies. This course covers distributed programming and key network concepts, preparing students to enhance DevOps procedures effectively. Participants will learn about the use of sockets as an API for web communications, examining both stateless and stateful approaches to managing client/server dynamics. Through hands-on labs focused on Java application development with servlets, the course provides practical experience with TCP/IP socket programming, understanding the HTTP protocol, and applying stateless and stateful communication techniques. This base of knowledge is indispensable for diagnosing and improving network performance within a DevOps framework, involving technologies like C, Java, Sockets, TCP/IP, and RPC, in UNIX/Linux settings.\nSample textbooks: Internetworking with TCP/IP, Volume 3 by Douglas E. Comer; An Introduction to Network Programming with Java by Jan Grab",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "description": "DevOps merges software development and IT operations into a unified process aimed at automating the software lifecycle, enhancing teamwork, speeding up deployments, and improving quality. It’s built on continuous improvement, shortening the time from development to production without sacrificing quality. DevOps is crucial in today’s technology-driven market, providing a significant edge by enabling rapid, high-quality software delivery. It breaks down barriers between teams, fosters collaboration, and speeds up problem-solving, leading to more robust products. Practices like continuous integration and deployment help organizations quickly adjust to market shifts, enhance user satisfaction, and mitigate risks. Adopting DevOps boosts efficiency and innovation, making it essential for competitiveness in the digital age. INET 4021 offers students an in-depth look at the essential coding principles underlying network operations, pivotal for refining DevOps methodologies. This course covers distributed programming and key network concepts, preparing students to enhance DevOps procedures effectively. Participants will learn about the use of sockets as an API for web communications, examining both stateless and stateful approaches to managing client/server dynamics. Through hands-on labs focused on Java application development with servlets, the course provides practical experience with TCP/IP socket programming, understanding the HTTP protocol, and applying stateless and stateful communication techniques. This base of knowledge is indispensable for diagnosing and improving network performance within a DevOps framework, involving technologies like C, Java, Sockets, TCP/IP, and RPC, in UNIX/Linux settings.\nSample textbooks: Internetworking with TCP/IP, Volume 3 by Douglas E. Comer; An Introduction to Network Programming with Java by Jan Grab",
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "INet 3101 or CSci major",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "INET 3101"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -9435,8 +10051,8 @@
     "course_number": "1271",
     "title": "Calculus I",
     "description": "Differential calculus of functions of a single variable, including polynomial, rational, exponential, and trig functions. Applications, including optimization and related rates problems. Single variable integral calculus, using anti-derivatives and simple substitution. Applications may include area, volume, work problems.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Satisfactory score on placement test, or grade of at least C- in [1151 or 1155]",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9492,8 +10108,8 @@
     "course_number": "1272",
     "title": "Calculus II",
     "description": "Techniques of integration. Calculus involving transcendental functions, polar coordinates. Taylor polynomials, vectors/curves in space, cylindrical/spherical coordinates.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[1271 or equiv] with grade of at least C-",
     "prerequisites_ast": [
       {
@@ -9554,8 +10170,8 @@
     "course_number": "1371",
     "title": "CSE Calculus I",
     "description": "Differentiation of single-variable functions, basics of integration of single-variable functions. Applications: max-min, related rates, area, curve-sketching. Use of calculator, cooperative learning.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "CSE or pre-bioprod concurrent registration is required (or allowed) in biosys engn (PRE), Satisfactory score on placement test, or grade of at least C- in [1151 or 1155]",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9608,8 +10224,8 @@
     "course_number": "1372",
     "title": "CSE Calculus II",
     "description": "Techniques of integration. Calculus involving transcendental functions, polar coordinates, Taylor polynomials, vectors/curves in space, cylindrical/spherical coordinates. Use of calculators, cooperative learning.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Grade of at least C- in [1371 or equiv], CSE or pre-Bioprod/Biosys Engr",
     "prerequisites_ast": [
       {
@@ -9667,8 +10283,8 @@
     "course_number": "1571H",
     "title": "Honors Calculus I",
     "description": "Differential/integral calculus of functions of a single variable. Emphasizes hard problem-solving rather than theory.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Honors student and permission of University Honors Program",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -9716,8 +10332,8 @@
     "course_number": "1572H",
     "title": "Honors Calculus II",
     "description": "Continuation of 1571. Infinite series, differential calculus of several variables, introduction to linear algebra.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "1571H (or equivalent)  honors student",
     "prerequisites_ast": [
       {
@@ -9775,8 +10391,8 @@
     "course_number": "2243",
     "title": "Linear Algebra and Differential Equations",
     "description": "Linear algebra: basis, dimension, matrices, eigenvalues/eigenvectors. Differential equations: first-order linear, separable; second-order linear with constant coefficients; linear systems with constant coefficients.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[1272 or 1282 or 1372 or 1572] w/grade of at least C-",
     "prerequisites_ast": [
       {
@@ -9837,8 +10453,8 @@
     "course_number": "2263",
     "title": "Multivariable Calculus",
     "description": "Derivative as linear map. Differential/integral calculus of functions of several variables, including change of coordinates using Jacobians. Line/surface integrals. Gauss, Green, Stokes Theorems.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[1272 or 1372 or 1572] w/grade of at least C-",
     "prerequisites_ast": [
       {
@@ -9901,8 +10517,8 @@
     "course_number": "2373",
     "title": "CSE Linear Algebra and Differential Equations",
     "description": "Linear algebra: basis, dimension, eigenvalues/eigenvectors. Differential equations: linear equations/systems, phase space, forcing/resonance, qualitative/numerical analysis of nonlinear systems, Laplace transforms. Use of computer technology.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[1272 or 1282 or 1372 or 1572] w/grade of at least C-, CSE or pre-Bio Prod/Biosys Engr",
     "prerequisites_ast": [
       {
@@ -9961,8 +10577,8 @@
     "course_number": "2374",
     "title": "CSE Multivariable Calculus and Vector Analysis",
     "description": "Derivative as linear map. Differential/integral calculus of functions of several variables, including change of coordinates using Jacobians. Line/surface integrals. Gauss, Green, Stokes theorems. Use of computer technology.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[1272 or 1282 or 1372 or 1572] w/grade of at least C-, CSE or pre-Bioprod/Biosys Engr",
     "prerequisites_ast": [
       {
@@ -10023,8 +10639,8 @@
     "course_number": "2573H",
     "title": "Honors Calculus III",
     "description": "Integral calculus of several variables. Vector analysis, including theorems of Gauss, Green, Stokes.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Math 1572H (or equivalent), honors student",
     "prerequisites_ast": [
       {
@@ -10080,8 +10696,8 @@
     "course_number": "2574H",
     "title": "Honors Linear Algebra and Differential Equations",
     "description": "Advanced linear algebra, differential equations. Additional topics as time permits.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Math 1572H or Math 2573H, honors student and permission of University Honors Program",
     "prerequisites_ast": [
       {
@@ -10137,10 +10753,22 @@
     "course_number": "3283W",
     "title": "Sequences, Series, and Foundations: Writing Intensive",
     "description": "Introduction to reasoning used in advanced mathematics courses. Logic, mathematical induction, real number system, general/monotone/recursively defined sequences, convergence of infinite series/sequences, Taylor's series, power series with applications to differential equations, Newton's method. Writing-intensive component.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "[concurrent registration is required (or allowed) in 2243 or concurrent registration is required (or allowed) in 2263 or concurrent registration is required (or allowed) in 2373 or concurrent registration is required (or allowed) in 2374] w/grade of at least C-",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "MATH 2243",
+          "MATH 2263",
+          "MATH 2373",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -10191,10 +10819,42 @@
     "course_number": "3011",
     "title": "Introduction to Materials Science and Engineering",
     "description": "Builds progressively from electrons to atoms to bonding to crystal structures. Defects, X-ray diffraction, phase diagrams. Microstructure as basis for understanding mechanical/electrical properties. Metals, polymers, ceramics, semiconductors, composites.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CHEM 1061, CHEM 1065, [MATH 1272 or MATH 1372], PHYS 1302, CSE student",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1061",
+          "CHEM 1071",
+          "CHEM 1071H",
+          "CHEM 1081"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1065"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 1272",
+          "MATH 1372",
+          "MATH 1572H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -10244,8 +10904,8 @@
     "course_number": "3012",
     "title": "Metals and Alloys",
     "description": "Structure of metals/alloys. Crystal structure/defects (point defects, dislocations, grain boundaries). Microstructure. Properties of metals, especially mechanical properties.\nPrerequisite: MatS 3011 or equivalent",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -10293,8 +10953,8 @@
     "course_number": "3013",
     "title": "Electrical and Magnetic Properties of Materials",
     "description": "Electronic/magnetic properties of solids. Simple band theory of solids. Free electron theory of conductivity/transport. Optical/dielectric response functions. Elementary theory of magnetism. Electronic devices. Superconductivity. Computer-based problems to illustrate applications.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -10344,8 +11004,8 @@
     "course_number": "3851W",
     "title": "Materials Properties Lab",
     "description": "Characterization of properties of engineering materials. Mechanical, electrical, optical, magnetic, and thermal properties. Relationship between properties and materials structure. Specimen preparation. Data collection and analysis, including statistical analysis. Laboratory notebook and report writing.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -10398,8 +11058,8 @@
     "course_number": "4312",
     "title": "Principles and Applications of Solar Cells",
     "description": "This course begins with a discussion of current energy conversion and consumption before focusing on the working principles and applications of solar cells.  Students will understand the operation of solar cells based on optical absorption, carrier generation and recombination, and charge separation in semiconductors.  Several different materials platforms for solar cells are discussed including monocrystalline, thin film (inorganic, organic, and hybrid semiconductors), and tandem devices.  Students will also develop an understanding of associated cost and economic considerations.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -10445,8 +11105,8 @@
     "course_number": "5101",
     "title": "Introduction to Medical Device Cybersecurity",
     "description": "The course will introduce the student to all the security-specific activities needed to meet regulatory and customer expectations across the medical device lifecycle. Emphasis on security testing and post-market vulnerability management are essential goals of the course. The intended audience is graduate students, upper-class undergraduate students, and working professionals.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -10469,10 +11129,42 @@
     "course_number": "3324",
     "title": "Introduction to Thermal Science",
     "description": "Thermodynamics, heat transfer. Thermal properties of substances. First/second laws of thermodynamics. Steady/unsteady heat conduction.  Thermal resistance concept. Convection heat transfer. Radiative heat transfer between solid surfaces. Boiling/condensation heat transfer.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "Chem 1061, Chem 1065, Math 2243 or Math 2373, Phys 1301, [CSE student]",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1061",
+          "CHEM 1071",
+          "CHEM 1071H",
+          "CHEM 1081"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1065"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -10521,10 +11213,34 @@
     "course_number": "3331",
     "title": "Thermodynamics",
     "description": "Properties, equations of state, processes, cycles for reversible and irreversible thermodynamic systems. Modes of energy transfer. Equations for conservation of mass, energy, entropy balances. Application of thermodynamic principles to modern engineering systems.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE Student, Chem 1071 or  Chem 1071H or Chem 1061, Chem 1065, Phys 1301W",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1071",
+          "CHEM 1071H",
+          "CHEM 1061",
+          "CHEM 1081"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "CHEM 1065"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -10575,10 +11291,25 @@
     "course_number": "3332",
     "title": "Fluid Mechanics",
     "description": "Mass, momentum conservation principles. Fluid statics, Bernoulli equation. Control volume analysis, dimensional analysis, internal and external viscous flow. Momentum and energy considerations. Introduction to boundary layers.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "CSE student, Math 2243 or Math 2373, ME 3331",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "ME 3331"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"
@@ -10629,10 +11360,17 @@
     "course_number": "3333",
     "title": "Heat Transfer",
     "description": "Mechanisms of heat transfer. Conduction, convection, radiation. Boundary layer analysis using momentum and energy equations. Applications such as fins, heat exchangers, electronics cooling, bioheat transfer, energy conversion technologies, phase change energy storage and boiling.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "3332, ME upper division",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "ME 3332"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -10684,8 +11422,8 @@
     "course_number": "3001",
     "title": "Fundamentals of Management",
     "description": "This course is about the foundational principles of management, encompassing disciplinary and topical boundaries. We will look at these principles from the perspective of how they guide action, specifically: planning, organizing, leading and controlling. By the end of the course, students will know the basics of how to set up organizations to be effective and innovative, and not just efficient. During the course, you will engage with the material in the course and understand how management frameworks can be used to choose the right internal structures and processes that can best react to your particular industry context and general business environment.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -10739,9 +11477,9 @@
     "department": "MGMT",
     "course_number": "4085",
     "title": "Trends in Entrepreneurship",
-    "description": "This course is your gateway to understanding the game-changing business trends that are reshaping today's economy and how they open doors for new ventures. Through engaging with industry experts, analyzing real-world case studies, and discussing current events, you'll gain valuable insights into today\u2019s trends. Plus, you\u2019ll learn how to spot emerging trends, evaluate their potential impact, and craft innovative strategies to harness these trends for success at every stage of the business lifecycle.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "description": "This course is your gateway to understanding the game-changing business trends that are reshaping today's economy and how they open doors for new ventures. Through engaging with industry experts, analyzing real-world case studies, and discussing current events, you'll gain valuable insights into today’s trends. Plus, you’ll learn how to spot emerging trends, evaluate their potential impact, and craft innovative strategies to harness these trends for success at every stage of the business lifecycle.",
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -10782,8 +11520,8 @@
     "course_number": "4001",
     "title": "Leadership, Professionalism and Business Basics for Engineers",
     "description": "Elements of business, environment in which technology/business operate. Classes of 15 to 20 students.",
-    "credits_min": 2.0,
-    "credits_max": 2.0,
+    "credits_min": 2,
+    "credits_max": 2,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -10858,7 +11596,7 @@
       },
       "most_common_grade": "A",
       "a_rate": 0.8,
-      "pass_rate": 1.0,
+      "pass_rate": 1,
       "avg_gpa": 3.8,
       "observed_seasons": [
         "Spring"
@@ -10922,10 +11660,36 @@
     "course_number": "4061",
     "title": "Principles of Human Physiology",
     "description": "Human physiology with emphasis on quantitative aspects. Organ systems (circulation, respiration, gastrointestinal, renal, endocrine, muscle, peripheral, and central nervous systems), cellular transport processes, and scaling in biology.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "1 year college chem and physics and math through integral calculus",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "CHEM 1062",
+          "CHEM 1072",
+          "CHEM 1072H",
+          "CHEM 1082"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 1272",
+          "MATH 1372",
+          "MATH 1572H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall"
     ],
@@ -10947,8 +11711,8 @@
     "course_number": "1221",
     "title": "Introductory Physics for Life Science Majors I",
     "description": "The class exposes the student to physical principles and concepts, demonstrates how these principles can be applied to quantitatively describe natural phenomena, and provides the student with an opportunity to perform hands-on experiments and measurements that model how physical knowledge is obtained. The living world exists in the physical universe, and a complete understanding of biological processes is impossible without a firm foundation in the basic physical principles to which all systems, living and inorganic, must adhere. The basic principles of classical mechanics, fluid mechanics, and oscillations and waves will be examined, with particular emphasis to their application in biological systems, using mathematical analysis at the level of basic calculus.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "High School or College Calculus",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -11006,10 +11770,19 @@
     "course_number": "1222",
     "title": "Introductory Physics for Life Science Majors II",
     "description": "This is the second course in the introductory physics sequence for life science majors. The class exposes the student to physical principles and concepts, demonstrates how these principles can be applied to quantitatively describe natural phenomena, and provides the student with an opportunity to perform hands-on experiments and measurements that model how physical knowledge is obtained. The fundamental principles of thermal physics, electricity and magnetism, optics, and nuclear physics are considered.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "PHYS 1221 or equivalent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "PHYS 1221",
+          "PHYS 1301W",
+          "PHYS 1401V"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring",
@@ -11063,8 +11836,8 @@
     "course_number": "1301W",
     "title": "Introductory Physics for Science and Engineering I",
     "description": "Use of fundamental principles to solve quantitative problems. Motion, forces, conservation principles, structure of matter. Applications to mechanical systems.\nprereq or concurrent: MATH 1271/1371/1371H or equivalent",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "",
     "prerequisites_ast": [],
     "typical_offerings": [
@@ -11119,8 +11892,8 @@
     "course_number": "1302W",
     "title": "Introductory Physics for Science and Engineering II",
     "description": "Use of fundamental principles to solve quantitative problems. Motion, forces, conservation principles, fields, structure of matter. Applications to electromagnetic phenomena.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "PHYS 1301 or equivalent, Prereq or Concurrent: MATH 1272/1372/1572H or equivalent",
     "prerequisites_ast": [
       {
@@ -11194,10 +11967,19 @@
     "course_number": "1401V",
     "title": "Honors Physics I",
     "description": "Comprehensive, calculus-level general physics. Emphasizes use of fundamental principles to solve quantitative problems. Description of motion, forces, conservation principles. Structure of matter, with applications to mechanical systems.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Honors program or with permission, Prereq or Concurrent: MATH 1271/1371/1571H or equivalent",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "MATH 1271",
+          "MATH 1371",
+          "MATH 1571H"
+        ],
+        "allowConcurrent": true
+      }
+    ],
     "typical_offerings": [
       "Fall"
     ],
@@ -11245,8 +12027,8 @@
     "course_number": "1402V",
     "title": "Honors Physics II",
     "description": "Fundamental principles to solve quantitative problems. Description of motion, forces, conservation principles, fields. Structure of matter, with applications to electro-magnetic phenomena.\nHonors program or with permission, PHYS 1401V or equivalent, Prereq or CC: MATH 1272/1372/1572H or equivalent",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "",
     "prerequisites_ast": [
       {
@@ -11313,8 +12095,8 @@
     "course_number": "2503",
     "title": "Introductory Physics for Science and Engineering III",
     "description": "Physics 2503 is the third semester of a calculus-based introduction to physics principles, with emphasis on Wave Phenomena, particularly diffraction and interference, the Special Theory of Relativity and Quantum Physics. The course is intended for those students who will go on to study one of the physical sciences or an engineering discipline.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "1302W or equivalent",
     "prerequisites_ast": [
       {
@@ -11375,8 +12157,8 @@
     "course_number": "2503H",
     "title": "Honors Physics III",
     "description": "The third semester of a calculus-based introductory physics sequence. Topics include: relativistic kinematics and dynamics, mechanical and electromagnetic waves, light, interference, diffraction, wave-particle duality, and topics in modern physics. Course emphasizes the use of fundamental problems to solve quantitative problems. Intended primarily for those who have completed 1401V/1402V, although those students with outstanding performance in 1301W/1302W may be granted permission to enroll.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "Honors program or with permission, PHYS 1402V or equivalent\nprereq: 1402V or 1502V, honors student or permission of University Honors Program or instr consent",
     "prerequisites_ast": [
       {
@@ -11431,10 +12213,18 @@
     "course_number": "2601",
     "title": "Quantum Physics",
     "description": "Introduction to quantum mechanics. Applications to atomic, molecular, condensed-matter, nuclear, elementary-particle, and statistical physics.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "PHYS2503/2503H, Recommended Concurrent: Phys 3041",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "PHYS 2503",
+          "PHYS 2503H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Spring"
     ],
@@ -11480,10 +12270,23 @@
     "course_number": "4101",
     "title": "Quantum Mechanics",
     "description": "Mathematical techniques of quantum mechanics. Schrodinger Equation and simple applications. General structure of wave mechanics. Operator methods, perturbation theory, radiation from atoms.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "PHYS 3041, PHYS 2601",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "PHYS 3041"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 2601"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall"
     ],
@@ -11532,10 +12335,29 @@
     "course_number": "4201",
     "title": "Statistical and Thermal Physics",
     "description": "Principles of thermodynamics and statistical mechanics. Selected applications such as kinetic theory, transport theory, and phase transitions.",
-    "credits_min": 3.0,
-    "credits_max": 3.0,
+    "credits_min": 3,
+    "credits_max": 3,
     "prerequisites_raw": "PHYS 3041, PHYS 2201, PHYS 2601",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "PHYS 3041"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 2201"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "PHYS 2601"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall"
     ],
@@ -11687,10 +12509,29 @@
     "course_number": "5101",
     "title": "Theory of Statistics I",
     "description": "Logical development of probability, basic issues in statistics. Probability spaces. Random variables, their distributions and expected values. Law of large numbers, central limit theorem, generating functions, multivariate normal distribution.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "(MATH 2263 or MATH 2374 or MATH 2573H) & (MATH 2142 or CSCI 2033 or MATH 2373 or MATH 2243), OR (STAT, PUBH, or Data Science Graduate Student)",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H"
+        ],
+        "allowConcurrent": false
+      },
+      {
+        "anyOf": [
+          "MATH 2142",
+          "CSCI 2033",
+          "MATH 2373",
+          "MATH 2243",
+          "MATH 2574H"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall"
     ],
@@ -11741,10 +12582,18 @@
     "course_number": "5102",
     "title": "Theory of Statistics II",
     "description": "Sampling, sufficiency, estimation, test of hypotheses, size/power. Categorical data. Contingency tables. Linear models. Decision theory.",
-    "credits_min": 4.0,
-    "credits_max": 4.0,
+    "credits_min": 4,
+    "credits_max": 4,
     "prerequisites_raw": "5101 or Math 5651",
-    "prerequisites_ast": [],
+    "prerequisites_ast": [
+      {
+        "anyOf": [
+          "STAT 5101",
+          "MATH 5651"
+        ],
+        "allowConcurrent": false
+      }
+    ],
     "typical_offerings": [
       "Fall",
       "Spring"

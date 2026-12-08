@@ -214,4 +214,22 @@ describe("Deterministic UMN EE Degree Requirement Engine", () => {
     expect(leMath?.status).toBe("complete");
     expect(evalResult.outstandingSummary.missingLibEdAreas.some((a) => a.id === "le-ts")).toBe(false);
   });
+
+  it("caps Additional Approved Technical Electives at 12 credits with partial IP credit (CHEM 2301/2302/4501 + CHEM 2311)", () => {
+    const courses: StudentCourseInput[] = [
+      { course_code: "CHEM 2301", title: "Organic Chemistry I", credits: 3, grade: "A", term: "Summer 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEM 2302", title: "Organic Chemistry II", credits: 3, grade: "A-", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEM 4501", title: "Intro to Thermo, Kin, Stat Mec", credits: 3, grade: "A-", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEM 2311", title: "Organic Lab", credits: 4, grade: "IP", term: "Fall 2026", status: "in_progress", credit_source: "institutional" },
+    ];
+    const evalResult = evaluateDegreeProgress(courses, "Fall 2027");
+    const techCat = evalResult.categories.find((c) => c.category === "tech_electives");
+    const addlNode = techCat?.children?.find((n) => n.id === "tech-additional");
+
+    expect(addlNode?.earnedCredits).toBe(9);
+    expect(addlNode?.inProgressCredits).toBe(3);
+    expect(evalResult.outstandingSummary.remainingAdditionalTechElectiveCap).toBe(0);
+    expect(evalResult.outstandingSummary.remainingTechElectiveCreditsNeeded).toBe(22);
+    expect(evalResult.unappliedMajorElectives["CHEM 2311"]).toBeUndefined();
+  });
 });

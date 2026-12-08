@@ -546,15 +546,20 @@ export function evaluateDegreeProgress(
     return addl.approvedWildcardPrefixes.some((p) => code.startsWith(p));
   };
 
-  // Apply completed additional electives before in-progress/planned courses, enforcing UMN APAS whole-course
-  // limits: up to 12 credits total for Additional Tech Electives and up to 4 credits total for BUS/LAW/ENT.
+  // Apply completed additional electives before in-progress/planned courses, enforcing UMN APAS limits:
+  // up to 12 credits total for Additional Tech Electives (partial credit allowed for the boundary course, matching APAS)
+  // and up to 4 whole credits total for BUS/LAW/ENT.
   const statusPriority = (s: StudentCourseInput["status"]) =>
     s === "completed" ? 0 : s === "in_progress" ? 1 : 2;
   const candidateAddl = teEligibleCourses
     .filter((c) => isAdditionalCourse(c.course_code))
     .sort((a, b) => statusPriority(a.status) - statusPriority(b.status));
 
-  const acceptedAddlCourses: StudentCourseInput[] = [];
+  interface AcceptedAddlEntry {
+    course: StudentCourseInput;
+    appliedCredits: number;
+  }
+  const acceptedAddlEntries: AcceptedAddlEntry[] = [];
   const unappliedMajorElectives: Record<string, string> = {};
   let busCreditsUsed = 0;
   let addlCreditsUsed = 0;
@@ -565,16 +570,18 @@ export function evaluateDegreeProgress(
       unappliedMajorElectives[c.course_code] = `Exceeds ${addl.busLawEntMaxCredits}-credit Business/Law/Entrepreneurship limit`;
       continue;
     }
-    if (addlCreditsUsed + c.credits > addl.maxCreditsAllowed) {
+    const remainingCap = Number((addl.maxCreditsAllowed - addlCreditsUsed).toFixed(2));
+    if (remainingCap <= 0) {
       unappliedMajorElectives[c.course_code] = `Exceeds ${addl.maxCreditsAllowed}-credit Additional Tech Elective limit`;
       continue;
     }
 
+    const appliedCredits = Number(Math.min(c.credits, remainingCap).toFixed(2));
     if (isBus) {
-      busCreditsUsed = Number((busCreditsUsed + c.credits).toFixed(2));
+      busCreditsUsed = Number((busCreditsUsed + appliedCredits).toFixed(2));
     }
-    addlCreditsUsed = Number((addlCreditsUsed + c.credits).toFixed(2));
-    acceptedAddlCourses.push(c);
+    addlCreditsUsed = Number((addlCreditsUsed + appliedCredits).toFixed(2));
+    acceptedAddlEntries.push({ course: c, appliedCredits });
   }
 
   // Flag unpaired Honors/Co-op or S-graded potential tech electives for My Courses display
@@ -596,7 +603,7 @@ export function evaluateDegreeProgress(
   }
 
   // Mark all counted tech elective courses as majorCreditAssignedCodes
-  for (const c of [...takenCoreEeCourses, ...acceptedAddlCourses]) {
+  for (const c of [...takenCoreEeCourses, ...acceptedAddlEntries.map((e) => e.course)]) {
     majorCreditAssignedCodes.add(c.course_code);
   }
 
@@ -604,16 +611,16 @@ export function evaluateDegreeProgress(
     takenCoreEeCourses
       .filter((c) => c.status === "completed")
       .reduce((s, c) => s + c.credits, 0) +
-    acceptedAddlCourses
-      .filter((c) => c.status === "completed")
-      .reduce((s, c) => s + c.credits, 0);
+    acceptedAddlEntries
+      .filter((e) => e.course.status === "completed")
+      .reduce((s, e) => s + e.appliedCredits, 0);
   const techIpCr =
     takenCoreEeCourses
       .filter((c) => c.status !== "completed")
       .reduce((s, c) => s + c.credits, 0) +
-    acceptedAddlCourses
-      .filter((c) => c.status !== "completed")
-      .reduce((s, c) => s + c.credits, 0);
+    acceptedAddlEntries
+      .filter((e) => e.course.status !== "completed")
+      .reduce((s, e) => s + e.appliedCredits, 0);
 
   const remainingTechElectiveCreditsNeeded = Math.max(
     0,
@@ -871,18 +878,31 @@ export function evaluateDegreeProgress(
       title: "Additional Approved Technical Electives (up to 12 credits)",
       category: "tech_electives",
       status: addlCreditsUsed > 0 ? "complete" : "incomplete",
-      earnedCredits: acceptedAddlCourses.filter((c) => c.status === "completed").reduce((s, c) => s + c.credits, 0),
-      inProgressCredits: acceptedAddlCourses.filter((c) => c.status !== "completed").reduce((s, c) => s + c.credits, 0),
+      earnedCredits: acceptedAddlEntries
+        .filter((e) => e.course.status === "completed")
+        .reduce((s, e) => s + e.appliedCredits, 0),
+      inProgressCredits: acceptedAddlEntries
+        .filter((e) => e.course.status !== "completed")
+        .reduce((s, e) => s + e.appliedCredits, 0),
       requiredCredits: null,
       remainingCredits: 0,
-      earnedCount: acceptedAddlCourses.filter((c) => c.status === "completed").length,
-      inProgressCount: acceptedAddlCourses.filter((c) => c.status !== "completed").length,
+      earnedCount: acceptedAddlEntries.filter((e) => e.course.status === "completed").length,
+      inProgressCount: acceptedAddlEntries.filter((e) => e.course.status !== "completed").length,
       requiredCount: null,
       remainingCount: 0,
-      satisfiedBy: acceptedAddlCourses.map(toItem),
+      satisfiedBy: acceptedAddlEntries.map((e) => ({
+        ...toItem(e.course),
+        credits: e.appliedCredits,
+      })),
       eligibleOptions: [...addl.approvedCourses, ...addl.busLawEntCourses],
       notes: [
         `Max 12 credits apply toward the 34-credit Technical Elective total (${addlCreditsUsed}/12 used). Business/Law/Entrepreneurship courses capped at 4 credits (${busCreditsUsed}/4 used).`,
+        ...acceptedAddlEntries
+          .filter((e) => e.appliedCredits < e.course.credits)
+          .map(
+            (e) =>
+              `${e.course.course_code} contributes ${e.appliedCredits} of ${e.course.credits} credits toward the ${addl.maxCreditsAllowed}-credit limit.`,
+          ),
         ...(honorsCourses.length === 2 ? ["Includes Honors Project sequence (EE 4981H + EE 4982V)."] : []),
         ...(coopCourses.length === 2 ? ["Includes Co-op sequence (CSE 4896 + CSE 4996)."] : []),
       ],
@@ -1122,9 +1142,9 @@ export function evaluateDegreeProgress(
       requiredCredits: te.totalCreditsMin,
       remainingCredits: remainingTechElectiveCreditsNeeded,
       earnedCount: takenCoreEeCourses.filter((c) => c.status === "completed").length +
-        acceptedAddlCourses.filter((c) => c.status === "completed").length,
+        acceptedAddlEntries.filter((e) => e.course.status === "completed").length,
       inProgressCount: takenCoreEeCourses.filter((c) => c.status !== "completed").length +
-        acceptedAddlCourses.filter((c) => c.status !== "completed").length,
+        acceptedAddlEntries.filter((e) => e.course.status !== "completed").length,
       requiredCount: null,
       remainingCount: 0,
       satisfiedBy: [],
