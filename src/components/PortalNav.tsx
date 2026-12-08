@@ -1,104 +1,66 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { Menu, BookOpenCheck, Upload } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Menu, BookOpenCheck, ChevronDown, Settings, LogOut, Upload, X } from "lucide-react";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/requirements", label: "Degree Requirements" },
   { href: "/courses", label: "My Courses" },
   { href: "/plan", label: "Graduation Plan" },
-  { href: "/settings", label: "Account Settings" },
+  { href: "/requirements", label: "Degree Requirements" },
 ];
 
 export function PortalNav({ userEmail }: { userEmail?: string | null }) {
   const pathname = usePathname();
-  const headerRef = useRef<HTMLElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLUListElement>(null);
+  const router = useRouter();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const accountContainerRef = useRef<HTMLDivElement>(null);
+  const mobileContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Conditionally load Popover polyfill only where missing
-    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-      // Graceful degradation if native popover is missing
-      menuRef.current?.removeAttribute("popover");
-    }
-
-    const header = headerRef.current;
-    const inner = innerRef.current;
-    const menu = menuRef.current;
-    if (!header || !inner || !menu) return;
-
-    let prevWidth = 0;
-
-    const measure = () => {
-      const wasWide = header.classList.contains("is-wide");
-      const currentWidth = header.clientWidth;
-      if (!wasWide && currentWidth <= prevWidth && prevWidth !== 0) {
-        return;
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (accountContainerRef.current && !accountContainerRef.current.contains(target)) {
+        setAccountOpen(false);
       }
-      prevWidth = currentWidth;
-
-      let wasOpen = false;
-      try {
-        wasOpen = menu.hasAttribute("popover") && menu.matches(":popover-open");
-      } catch {
-        wasOpen = false;
+      if (mobileContainerRef.current && !mobileContainerRef.current.contains(target)) {
+        setMobileOpen(false);
       }
-
-      header.classList.add("is-measuring", "is-wide");
-      menu.removeAttribute("popover");
-
-      const fits = inner.scrollWidth <= inner.clientWidth;
-
-      if (!fits) {
-        header.classList.remove("is-wide");
-        menu.setAttribute("popover", "auto");
-        if (wasOpen) {
-          try {
-            (menu as HTMLElement & { showPopover?: () => void }).showPopover?.();
-          } catch {
-            // Ignore if top-layer unavailable
-          }
-        }
-      }
-
-      requestAnimationFrame(() => {
-        header.classList.remove("is-measuring");
-      });
     };
-
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(header);
-    ro.observe(menu);
-
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAccountOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      ro.disconnect();
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [pathname]);
+  }, []);
 
-  const closeMenuIfPopover = () => {
-    const menu = menuRef.current as (HTMLUListElement & { hidePopover?: () => void }) | null;
-    if (!menu || !menu.hasAttribute("popover")) return;
-    try {
-      if (menu.matches(":popover-open")) {
-        menu.hidePopover?.();
-      }
-    } catch {
-      // No-op
-    }
+  const handleSignOut = async () => {
+    setAccountOpen(false);
+    setMobileOpen(false);
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    router.push("/");
+    router.refresh();
   };
 
   return (
-    <header ref={headerRef} className="site-header">
-      <div ref={innerRef} className="header-inner">
-        <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-[84rem] items-center justify-between gap-4 px-5 py-3">
+        <div className="flex items-center gap-6">
           <Link
-            href="/dashboard"
-            className="flex items-center gap-2 text-[#7a0019] no-underline hover:opacity-90"
+            href="/plan"
+            className="flex items-center gap-2 text-[#7a0019] no-underline hover:opacity-90 shrink-0"
           >
             <span className="flex size-8 items-center justify-center rounded-lg bg-[#7a0019]/10 text-[#7a0019]">
               <BookOpenCheck className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
@@ -107,62 +69,194 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
               Gradpath
             </span>
           </Link>
-          <span className="hidden sm:inline-block border-s border-zinc-200 ps-3 text-xs font-medium text-zinc-500">
-            Academic Degree Planner
-          </span>
-        </div>
 
-        <nav className="site-nav flex items-center gap-2" aria-label="Primary">
-          <button
-            className="menu-button"
-            type="button"
-            popoverTarget="site-menu"
-            popoverTargetAction="toggle"
-            aria-controls="site-menu"
-          >
-            <Menu className="h-4 w-4" aria-hidden="true" />
-            <span>Menu</span>
-          </button>
-
-          <ul id="site-menu" ref={menuRef} className="site-menu" {...({ popover: "auto" } as Record<string, string>)}>
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const isCurrent =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
-                <li key={item.href}>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={`inline-flex min-h-9 items-center rounded-md px-3 py-1.5 text-sm transition-colors no-underline ${
+                    isCurrent
+                      ? "bg-[#7a0019]/10 font-semibold text-[#7a0019]"
+                      : "font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Desktop APAS Upload Button + Account Dropdown */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <Link
+            href="/upload"
+            aria-current={pathname === "/upload" ? "page" : undefined}
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold no-underline transition-colors ${
+              pathname === "/upload"
+                ? "border-[#7a0019] bg-[#7a0019] text-white"
+                : "border-[#7a0019]/25 bg-[#7a0019]/10 text-[#7a0019] hover:bg-[#7a0019]/15"
+            }`}
+          >
+            <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>APAS Upload</span>
+          </Link>
+
+          <div ref={accountContainerRef} className="relative">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={accountOpen}
+              onClick={() => setAccountOpen((prev) => !prev)}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-950 cursor-pointer"
+            >
+              <span className="max-w-[14rem] truncate">{userEmail ?? "Account"}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-zinc-400 transition-transform ${
+                  accountOpen ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {accountOpen ? (
+              <div
+                role="menu"
+                aria-label="Account menu"
+                className="absolute end-0 top-full mt-2 w-52 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg z-40"
+              >
+                <Link
+                  href="/settings"
+                  role="menuitem"
+                  onClick={() => setAccountOpen(false)}
+                  aria-current={pathname === "/settings" ? "page" : undefined}
+                  className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm no-underline transition-colors ${
+                    pathname === "/settings"
+                      ? "bg-[#7a0019]/10 font-semibold text-[#7a0019]"
+                      : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
+                  }`}
+                >
+                  <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Account Settings</span>
+                </Link>
+
+                {userEmail ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleSignOut}
+                    className="mt-0.5 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium text-[#872429] transition-colors hover:bg-[#bc4b51]/10 cursor-pointer"
+                  >
+                    <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Log out</span>
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Mobile Icon-Only Menu Trigger + Full Nav & Account Drawer */}
+        <div ref={mobileContainerRef} className="relative md:hidden shrink-0">
+          <button
+            type="button"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-haspopup="menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex size-9 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-800 shadow-xs transition-colors hover:bg-zinc-50 cursor-pointer"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          {mobileOpen ? (
+            <div
+              role="menu"
+              aria-label="Mobile navigation menu"
+              className="absolute end-0 top-full mt-2 w-60 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg z-40"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isCurrent =
+                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
                   <Link
+                    key={item.href}
                     href={item.href}
-                    className="site-nav-link"
+                    role="menuitem"
+                    onClick={() => setMobileOpen(false)}
                     aria-current={isCurrent ? "page" : undefined}
-                    onClick={closeMenuIfPopover}
+                    className={`flex w-full items-center rounded-lg px-3 py-2 text-sm no-underline transition-colors ${
+                      isCurrent
+                        ? "bg-[#7a0019]/10 font-semibold text-[#7a0019]"
+                        : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
+                    }`}
                   >
                     {item.label}
                   </Link>
-                </li>
-              );
-            })}
-            <li>
+                );
+              })}
+
               <Link
                 href="/upload"
-                className="site-nav-link site-nav-cta"
+                role="menuitem"
+                onClick={() => setMobileOpen(false)}
                 aria-current={pathname === "/upload" ? "page" : undefined}
-                onClick={closeMenuIfPopover}
+                className={`mt-1 flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold no-underline transition-colors ${
+                  pathname === "/upload"
+                    ? "border-[#7a0019] bg-[#7a0019] text-white"
+                    : "border-[#7a0019]/25 bg-[#7a0019]/10 text-[#7a0019] hover:bg-[#7a0019]/15"
+                }`}
               >
-                <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>APAS Upload</span>
               </Link>
-            </li>
-          </ul>
 
-          {userEmail ? (
-            <span
-              className="hidden lg:inline-block border-s border-zinc-200 ps-3 text-xs font-medium text-zinc-500 max-w-[14rem] truncate"
-              title={userEmail}
-            >
-              {userEmail}
-            </span>
+              <div className="my-1.5 border-t border-zinc-100" />
+
+              {userEmail ? (
+                <div className="px-3 py-1 text-[11px] font-medium text-zinc-400 truncate">
+                  {userEmail}
+                </div>
+              ) : null}
+
+              <Link
+                href="/settings"
+                role="menuitem"
+                onClick={() => setMobileOpen(false)}
+                aria-current={pathname === "/settings" ? "page" : undefined}
+                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm no-underline transition-colors ${
+                  pathname === "/settings"
+                    ? "bg-[#7a0019]/10 font-semibold text-[#7a0019]"
+                    : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
+                }`}
+              >
+                <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Account Settings</span>
+              </Link>
+
+              {userEmail ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleSignOut}
+                  className="mt-0.5 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium text-[#872429] transition-colors hover:bg-[#bc4b51]/10 cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Log out</span>
+                </button>
+              ) : null}
+            </div>
           ) : null}
-        </nav>
+        </div>
       </div>
     </header>
   );

@@ -147,90 +147,6 @@ dialog.gp-dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* Responsive Site Navbar */
-.site-header {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  border-block-end: 1px solid var(--gp-border);
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 30;
-}
-
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  max-inline-size: 84rem;
-  margin-inline: auto;
-  padding: 0.75rem 1.25rem;
-}
-
-.header-inner > * {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.site-header.is-measuring * {
-  transition: none !important;
-}
-
-.site-header .menu-button {
-  anchor-name: --menu-button;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-block-size: 38px;
-  padding: 0.45rem 0.85rem;
-  border: 1px solid var(--gp-border-strong);
-  border-radius: 0.5rem;
-  background: var(--gp-surface);
-  color: var(--gp-ink);
-  font-weight: 500;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.site-header .site-menu {
-  position: fixed;
-  position-anchor: --menu-button;
-  inline-size: 14.5rem;
-  max-inline-size: calc(100dvw - 1.5rem);
-  block-size: fit-content;
-  max-block-size: calc(100dvh - 5rem);
-  padding: 0.375rem;
-  overflow: auto;
-  background: var(--gp-surface);
-  border: 1px solid var(--gp-border);
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 32px rgba(9, 9, 11, 0.12);
-  list-style: none;
-}
-
-.site-header:not(.is-wide) .site-menu:is(:popover-open, .\:popover-open) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-@supports (position-area: block-end) {
-  .site-header:not(.is-wide) .site-menu {
-    inset: auto;
-    margin: 0;
-    margin-block-start: 0.5rem;
-    position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
-  }
-}
-
-@supports not (position-area: block-end) {
-  .site-header:not(.is-wide) .site-menu {
-    inset: 4rem 1rem auto auto;
-    margin: 0;
-  }
-}
-
 /* Info Popover helper positioning */
 [popover].gp-info-popover {
   max-inline-size: min(22rem, calc(100dvw - 2rem));
@@ -258,85 +174,6 @@ dialog.gp-dialog::backdrop {
   [popover]:not(.\:popover-open) {
     display: none;
   }
-}
-
-.site-header.is-wide .menu-button {
-  display: none;
-}
-
-.site-header.is-wide .site-menu {
-  position: static;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  inline-size: auto;
-  max-inline-size: none;
-  block-size: auto;
-  max-block-size: none;
-  overflow: visible;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.site-header.is-wide .site-menu::backdrop {
-  display: none;
-}
-
-.site-nav-link {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 0.5rem;
-  min-block-size: 36px;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--gp-ink-muted);
-  text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.site-nav-link:hover {
-  color: var(--gp-ink);
-  background: var(--gp-surface-muted);
-}
-
-.site-nav-link[aria-current="page"] {
-  color: var(--gp-ink);
-  font-weight: 600;
-  background: var(--gp-surface-muted);
-}
-
-.site-nav-cta {
-  margin-block-start: 0.25rem;
-  border: 1px solid rgba(122, 0, 25, 0.25);
-  background: rgba(122, 0, 25, 0.08);
-  color: #7a0019;
-  font-weight: 600;
-}
-
-.site-nav-cta:hover {
-  background: rgba(122, 0, 25, 0.14);
-  color: #5c0013;
-}
-
-.site-header.is-wide .site-nav-link {
-  display: inline-flex;
-  width: auto;
-  padding: 0.4rem 0.75rem;
-}
-
-.site-header.is-wide .site-nav-link[aria-current="page"] {
-  box-shadow: inset 0 -2px 0 var(--gp-maroon);
-}
-
-.site-header.is-wide .site-nav-cta {
-  margin-block-start: 0;
-  margin-inline-start: 0.375rem;
 }
 
 /* Form Validation After Interaction */
@@ -457,19 +294,13 @@ dialog.gp-dialog::backdrop {
 }
 
 @media (forced-colors: active) {
-  .site-nav-link[aria-current="page"] {
-    border: 2px solid Highlight;
-    color: HighlightText;
-    background: Highlight;
-  }
-
   dialog.gp-dialog:modal {
     border: 2px solid CanvasText;
   }
 }
 
 @media print {
-  header.site-header,
+  header,
   footer,
   aside[aria-label="Environment configuration status"] {
     display: none !important;

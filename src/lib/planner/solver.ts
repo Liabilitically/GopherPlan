@@ -1431,6 +1431,46 @@ export function addCourseToPlan(
   return { plan, excludedCourses, lockedAssignments };
 }
 
+/**
+ * Bulk-locks or unlocks all non-enrolled planned courses currently placed
+ * in the plan while preserving every semester and emptied spot cleanly.
+ */
+export function setPlanCoursesLockState(
+  existingCourses: StudentCourseInput[],
+  currentSemesters: MinimalPlanSemesterInput[],
+  lockAll: boolean,
+  prefs: PlannerPreferences,
+): {
+  plan: GeneratedGraduationPlan;
+  lockedAssignments: Record<string, string>;
+} {
+  const lockedAssignments: Record<string, string> = {};
+  const updatedSemesters: MinimalPlanSemesterInput[] = currentSemesters.map((sem) => ({
+    ...sem,
+    courses: sem.courses.map((c) => {
+      if (c.alreadyEnrolled) return c;
+      const norm = normalizeCourseCode(c.courseCode);
+      if (lockAll) {
+        lockedAssignments[norm] = sem.term;
+      }
+      return {
+        ...c,
+        locked: lockAll,
+        whyRecommended: lockAll
+          ? `Locked into ${sem.term} by your plan edit.`
+          : c.whyRecommended,
+      };
+    }),
+  }));
+
+  const plan = recomputePlanWithSemesters(existingCourses, updatedSemesters, {
+    ...prefs,
+    lockedAssignments,
+  });
+
+  return { plan, lockedAssignments };
+}
+
 function ensureSummerSemestersPresent(
   semesters: MinimalPlanSemesterInput[],
   prefs: PlannerPreferences,

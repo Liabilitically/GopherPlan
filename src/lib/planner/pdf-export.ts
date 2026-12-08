@@ -31,14 +31,8 @@ export function downloadGraduationPlanPdf(plan: GeneratedGraduationPlan): void {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(82, 82, 91);
-  const strategyLabel =
-    plan.strategy === "gpa"
-      ? "GPA-Focused"
-      : plan.strategy === "career"
-        ? "Career-Focused"
-        : "Balanced";
   doc.text(
-    `Electrical Engineering B.E.E. (UMN Twin Cities) · Catalog: ${plan.catalogYear} · Strategy: ${strategyLabel}`,
+    `Electrical Engineering B.E.E. (UMN Twin Cities) · Catalog: ${plan.catalogYear}`,
     marginX,
     y,
   );
@@ -150,6 +144,6 @@ export function downloadGraduationPlanPdf(plan: GeneratedGraduationPlan): void {
     y += 8;
   }
 
-  const filename = `gradpath-plan-${plan.strategy}-${plan.targetGradTerm.replace(/\s+/g, "-")}.pdf`;
+  const filename = `gradpath-plan-${plan.targetGradTerm.replace(/\s+/g, "-")}.pdf`;
   doc.save(filename);
 }

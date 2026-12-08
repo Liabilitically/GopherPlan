@@ -22,7 +22,6 @@ import { StatusBadge } from "@/components/StatusBadge";
 import type {
   GeneratedGraduationPlan,
   MinimalPlanSemesterInput,
-  PlanStrategy,
   PlannedCourseItem,
 } from "@/lib/planner/solver";
 import type { StudentCourseInput } from "@/lib/degree-engine/evaluator";
@@ -86,7 +85,6 @@ export function GraduationPlanWorkspace({
 }) {
   const router = useRouter();
   const [plan, setPlan] = useState<GeneratedGraduationPlan>(initialPlan);
-  const [strategy, setStrategy] = useState<PlanStrategy>(initialPlan.strategy);
   const [targetGradTerm, setTargetGradTerm] = useState(initialPlan.targetGradTerm);
   const termOptions =
     gradTermOptions && gradTermOptions.length > 0
@@ -203,7 +201,7 @@ export function GraduationPlanWorkspace({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          strategy,
+          strategy: "balanced",
           targetGradTerm,
           maxCreditsPerSemester: resolvedMax,
           lockedAssignments,
@@ -234,20 +232,17 @@ export function GraduationPlanWorkspace({
   };
 
   const regenerate = async (overrides?: {
-    strategy?: PlanStrategy;
     targetGradTerm?: string;
     maxCreditsPerSemester?: number;
     lockedAssignments?: Record<string, string>;
     excludedCourses?: string[];
     message?: string;
   }) => {
-    const nextStrategy = overrides?.strategy ?? strategy;
     const nextTarget = overrides?.targetGradTerm ?? targetGradTerm;
     const nextMax = overrides?.maxCreditsPerSemester ?? commitMaxCredits();
     const nextLocked = overrides?.lockedAssignments ?? lockedAssignments;
     const nextExcluded = overrides?.excludedCourses ?? excludedCourses;
 
-    setStrategy(nextStrategy);
     setTargetGradTerm(nextTarget);
     setMaxCreditsInput(String(nextMax));
     setLockedAssignments(nextLocked);
@@ -256,13 +251,25 @@ export function GraduationPlanWorkspace({
     await mutatePlanApi(
       {
         mode: "generate",
-        strategy: nextStrategy,
+        strategy: "balanced",
         targetGradTerm: nextTarget,
         maxCreditsPerSemester: nextMax,
         lockedAssignments: nextLocked,
         excludedCourses: nextExcluded,
       },
       overrides?.message ?? "Graduation plan updated and saved.",
+    );
+  };
+
+  const handleSetAllLocked = async (lockAll: boolean) => {
+    await mutatePlanApi(
+      {
+        mode: lockAll ? "lock_all" : "unlock_all",
+        currentSemesters: serializeSemesters(),
+      },
+      lockAll
+        ? "Locked all planned courses into their current semesters."
+        : "Unlocked all planned courses.",
     );
   };
 
@@ -377,6 +384,12 @@ export function GraduationPlanWorkspace({
 
   const semesterTerms = plan.semesters.map((s) => s.term);
   const overloadSemesters = plan.semesters.filter((s) => s.totalCredits > 20);
+  const lockablePlannedCourses = plan.semesters.flatMap((s) =>
+    s.courses.filter((c) => !c.alreadyEnrolled),
+  );
+  const hasLockableCourses = lockablePlannedCourses.length > 0;
+  const allPlannedLocked =
+    hasLockableCourses && lockablePlannedCourses.every((c) => c.locked);
 
   return (
     <div className="space-y-5">
@@ -399,44 +412,7 @@ export function GraduationPlanWorkspace({
       {/* Planner Controls */}
       <Card>
         <CardContent className="p-4 sm:p-5 space-y-3.5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-zinc-500">Plan Strategy</span>
-              <div
-                className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100/80 p-1"
-                role="group"
-                aria-label="Plan strategy"
-              >
-                {(
-                  [
-                    ["balanced", "Balanced"],
-                    ["gpa", "GPA-Focused"],
-                    ["career", "Career-Focused"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    disabled={busy || !supabaseConfigured}
-                    aria-pressed={strategy === key}
-                    onClick={() =>
-                      regenerate({
-                        strategy: key,
-                        message: `Switched to ${label} strategy and regenerated plan.`,
-                      })
-                    }
-                    className={`min-h-[32px] rounded-md px-3 py-1 text-xs font-semibold transition-all disabled:opacity-55 ${
-                      strategy === key
-                        ? "bg-white text-zinc-950 shadow-xs"
-                        : "text-zinc-600 hover:text-zinc-950"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-wrap items-end gap-2.5">
               <div className="space-y-1">
                 <Label htmlFor="plan-grad-term" className="text-xs text-zinc-600">
@@ -481,7 +457,9 @@ export function GraduationPlanWorkspace({
                   className="h-9 w-20 font-code text-xs"
                 />
               </div>
+            </div>
 
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="default"
                 size="sm"
@@ -490,6 +468,25 @@ export function GraduationPlanWorkspace({
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
                 <span>{busy ? "Solving..." : "Regenerate Plan"}</span>
+              </Button>
+
+              <Button
+                variant={allPlannedLocked ? "outline-locked" : "outline"}
+                size="sm"
+                disabled={busy || !supabaseConfigured || !hasLockableCourses}
+                onClick={() => handleSetAllLocked(!allPlannedLocked)}
+              >
+                {allPlannedLocked ? (
+                  <>
+                    <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Unlock All</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Lock All</span>
+                  </>
+                )}
               </Button>
 
               <Button
@@ -513,24 +510,8 @@ export function GraduationPlanWorkspace({
             </Alert>
           ) : null}
 
-          {Object.keys(lockedAssignments).length > 0 || excludedCourses.length > 0 ? (
+          {excludedCourses.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-3 text-xs">
-              {Object.entries(lockedAssignments).map(([code, term]) => (
-                <Badge key={`lock-${code}`} variant="locked" className="gap-1.5 py-1 px-2.5">
-                  <Lock className="h-3 w-3" aria-hidden="true" />
-                  <span>
-                    <strong className="font-code">{code}</strong> in {term}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleLock(code, term, true)}
-                    aria-label={`Unlock ${code}`}
-                    className="ms-1 font-semibold underline hover:no-underline"
-                  >
-                    Unlock
-                  </button>
-                </Badge>
-              ))}
               {excludedCourses.map((code) => (
                 <Badge key={`excl-${code}`} variant="outstanding" className="gap-1.5 py-1 px-2.5">
                   <Ban className="h-3 w-3" aria-hidden="true" />

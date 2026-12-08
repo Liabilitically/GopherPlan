@@ -49,10 +49,7 @@ export function RequirementTree({ categories }: { categories: EvaluatedRequireme
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-zinc-600">
-          Expand any category below to inspect applied coursework, remaining credits, and eligible options.
-        </p>
+      <div className="flex justify-end">
         <Button
           variant="outline"
           size="sm"

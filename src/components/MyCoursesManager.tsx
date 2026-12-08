@@ -324,7 +324,6 @@ export function MyCoursesManager({
                 <th scope="col">Term</th>
                 <th scope="col">Credits</th>
                 <th scope="col">Grade</th>
-                <th scope="col">Source</th>
                 <th scope="col">Status</th>
                 <th scope="col">Actions</th>
               </tr>
@@ -404,9 +403,6 @@ export function MyCoursesManager({
                           <span>{c.ambiguity_reason}</span>
                         </p>
                       ) : null}
-                      {c.source_page ? (
-                        <p className="text-[11px] text-zinc-500">APAS p. {c.source_page}</p>
-                      ) : null}
                     </div>
                   </td>
                   <td data-label="Term" className="whitespace-nowrap text-xs text-zinc-900">
@@ -417,9 +413,6 @@ export function MyCoursesManager({
                   </td>
                   <td data-label="Grade" className="font-code text-xs whitespace-nowrap text-zinc-900">
                     {c.grade ?? "—"}
-                  </td>
-                  <td data-label="Source" className="text-xs capitalize text-zinc-500 whitespace-nowrap">
-                    {c.credit_source.replace("_", " ")}
                   </td>
                   <td data-label="Status" className="whitespace-nowrap">
                     <StatusBadge

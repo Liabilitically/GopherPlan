@@ -215,7 +215,7 @@ export async function POST(request: Request) {
     catalogYear: resolvedCatalogYear,
     targetGradTerm: resolvedGradTerm,
     maxCreditsPerSemester: profile?.max_credits_per_semester ?? 16,
-    strategy: profile?.plan_style ?? "balanced",
+    strategy: "balanced",
     careerInterests: profile?.career_interests ?? [],
     favoriteSubjects: profile?.favorite_subjects ?? [],
     dislikedSubjects: profile?.disliked_subjects ?? [],

@@ -19,22 +19,7 @@ async function UploadContent() {
       />
       <PortalNav userEmail={ctx.user?.email} />
       <main id="main-content" className="mx-auto w-full max-w-[64rem] flex-1 px-5 py-8">
-        <ApasUploadWorkspace
-          supabaseConfigured={ctx.env.isSupabaseConfigured}
-          latestReportSummary={
-            ctx.latestReport
-              ? {
-                  fileName: ctx.latestReport.file_name,
-                  uploadedAt: ctx.latestReport.uploaded_at,
-                  program: ctx.latestReport.parsed_program,
-                  catalogYear: ctx.latestReport.parsed_catalog_year,
-                  earnedCredits: Number(ctx.latestReport.total_credits_earned),
-                  inProgressCredits: Number(ctx.latestReport.total_credits_in_progress),
-                  status: ctx.latestReport.status,
-                }
-              : null
-          }
-        />
+        <ApasUploadWorkspace supabaseConfigured={ctx.env.isSupabaseConfigured} />
       </main>
     </>
   );

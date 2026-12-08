@@ -27,7 +27,6 @@ export function PreferencesForm({
   initialCatalogYear,
   initialGradTerm,
   initialMaxCredits,
-  initialStrategy,
   initialCareers,
   initialFavoriteSubjects,
   initialDislikedSubjects,
@@ -38,7 +37,7 @@ export function PreferencesForm({
   initialCatalogYear: string;
   initialGradTerm: string;
   initialMaxCredits: number;
-  initialStrategy: "balanced" | "gpa" | "career";
+  initialStrategy?: "balanced" | "gpa" | "career";
   initialCareers: string[];
   initialFavoriteSubjects: string[];
   initialDislikedSubjects: string[];
@@ -54,7 +53,6 @@ export function PreferencesForm({
       ? gradTermOptions
       : getUpcomingGraduationTerms(new Date(), 10, initialGradTerm);
   const [maxCreditsInput, setMaxCreditsInput] = useState(String(initialMaxCredits));
-  const [planStyle, setPlanStyle] = useState<"balanced" | "gpa" | "career">(initialStrategy);
   const [careerInterests, setCareerInterests] = useState<string[]>(initialCareers);
   const [favText, setFavText] = useState(initialFavoriteSubjects.join(", "));
   const [dislikedSubjText, setDislikedSubjText] = useState(initialDislikedSubjects.join(", "));
@@ -106,7 +104,7 @@ export function PreferencesForm({
           catalogYear,
           expectedGradTerm,
           maxCreditsPerSemester: resolvedMaxCredits,
-          planStyle,
+          planStyle: "balanced",
           careerInterests,
           favoriteSubjects: parseTags(favText),
           dislikedSubjects: parseTags(dislikedSubjText),
@@ -126,7 +124,7 @@ export function PreferencesForm({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            strategy: planStyle,
+            strategy: "balanced",
             targetGradTerm: expectedGradTerm,
             maxCreditsPerSemester: resolvedMaxCredits,
             excludedCourses: excludedList,
@@ -216,45 +214,6 @@ export function PreferencesForm({
               ) : null}
             </div>
           </div>
-
-          <Separator />
-
-          <fieldset className="space-y-3">
-            <legend className="font-editorial text-lg font-semibold text-zinc-950">
-              Default Optimization Strategy
-            </legend>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {(
-                [
-                  ["balanced", "Balanced", "Equal blend of career fit, GopherGrades history, and workload"],
-                  ["gpa", "GPA-Focused", "Prioritizes higher historical A/A- distributions after requirements"],
-                  ["career", "Career-Focused", "Prioritizes specialty tracks matching your career interests"],
-                ] as const
-              ).map(([val, title, desc]) => (
-                <label
-                  key={val}
-                  className={`cursor-pointer rounded-md border p-3.5 text-sm space-y-1 transition-colors ${
-                    planStyle === val
-                      ? "border-[#7a0019]/60 bg-[#7a0019]/8"
-                      : "border-zinc-200 bg-zinc-50/70 hover:bg-zinc-100"
-                  }`}
-                >
-                  <div className="flex items-center gap-2 font-semibold text-zinc-950">
-                    <input
-                      type="radio"
-                      name="planStyle"
-                      value={val}
-                      checked={planStyle === val}
-                      onChange={() => setPlanStyle(val)}
-                      className="h-4 w-4 accent-[#7a0019]"
-                    />
-                    <span>{title}</span>
-                  </div>
-                  <p className="text-xs text-zinc-600 ps-6">{desc}</p>
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
           <Separator />
 

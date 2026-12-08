@@ -43,17 +43,10 @@ async function CoursesContent({
       />
       <PortalNav userEmail={ctx.user?.email} />
       <main id="main-content" className="mx-auto w-full max-w-[84rem] flex-1 px-5 py-7 space-y-6">
-        <div className="border-b border-zinc-200 pb-4 space-y-1">
-          <p className="font-code text-xs font-semibold uppercase tracking-wider text-[#7a0019]">
-            Academic Record &amp; Course Verification
-          </p>
+        <div className="border-b border-zinc-200 pb-4">
           <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-zinc-950">
             My Courses
           </h1>
-          <p className="text-sm text-zinc-600">
-            Review completed coursework, current/future enrollment, AP &amp; transfer credit, and
-            resolve any flagged parser items.
-          </p>
         </div>
 
         <MyCoursesManager

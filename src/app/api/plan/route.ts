@@ -7,6 +7,7 @@ import {
   generateGraduationPlan,
   recomputePlanWithSemesters,
   replaceCourseInPlan,
+  setPlanCoursesLockState,
   type PlannedSemester,
 } from "@/lib/planner/solver";
 import { normalizeCourseCode } from "@/lib/catalog";
@@ -30,7 +31,9 @@ const SemesterPayloadSchema = z.object({
 });
 
 const PlanRequestSchema = z.object({
-  mode: z.enum(["generate", "exclude", "replace", "add", "custom"]).optional(),
+  mode: z
+    .enum(["generate", "exclude", "replace", "add", "custom", "lock_all", "unlock_all"])
+    .optional(),
   strategy: z.enum(["balanced", "gpa", "career"]).optional(),
   targetGradTerm: z.string().trim().min(4).max(32).optional(),
   maxCreditsPerSemester: z.coerce.number().int().min(6).max(24).optional(),
@@ -89,7 +92,7 @@ export async function POST(request: Request) {
   const targetGradTerm = v.targetGradTerm ?? profile?.expected_grad_term ?? "Spring 2029";
   const maxCreditsPerSemester =
     v.maxCreditsPerSemester ?? profile?.max_credits_per_semester ?? 16;
-  const strategy = v.strategy ?? profile?.plan_style ?? "balanced";
+  const strategy = "balanced" as const;
   const lockedAssignments =
     v.lockedAssignments ?? (activePlan?.locked_assignments as Record<string, string>) ?? {};
   const excludedCourses = (
@@ -168,6 +171,19 @@ export async function POST(request: Request) {
     generated = res.plan;
     resolvedLocked = res.lockedAssignments;
     resolvedExcluded = res.excludedCourses;
+  } else if (mode === "lock_all" || mode === "unlock_all") {
+    const baseSemesters =
+      (v.currentSemesters as PlannedSemester[] | undefined) ??
+      (activePlan?.semesters as PlannedSemester[] | undefined) ??
+      generateGraduationPlan(courseInputs, prefs).semesters;
+    const res = setPlanCoursesLockState(
+      courseInputs,
+      baseSemesters,
+      mode === "lock_all",
+      prefs,
+    );
+    generated = res.plan;
+    resolvedLocked = res.lockedAssignments;
   } else if (mode === "custom") {
     const baseSemesters =
       (v.currentSemesters as PlannedSemester[] | undefined) ??
@@ -200,7 +216,7 @@ export async function POST(request: Request) {
       .insert({
         user_id: user.id,
         program_id: profile?.program_id ?? null,
-        name: `${catalogYear} — ${strategy.toUpperCase()} Plan`,
+        name: `${catalogYear} Graduation Plan`,
         strategy,
         target_grad_term: targetGradTerm,
         max_credits_per_semester: maxCreditsPerSemester,

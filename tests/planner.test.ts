@@ -9,6 +9,7 @@ import {
   getUpcomingGraduationTerms,
   parseTermOrdinal,
   replaceCourseInPlan,
+  setPlanCoursesLockState,
 } from "@/lib/planner/solver";
 import { evaluateDegreeProgress } from "@/lib/degree-engine/evaluator";
 import { getAddableCourseOptions, getEligibleReplacementOptions } from "@/lib/planner/replacements";
@@ -558,5 +559,41 @@ describe("Deterministic Graduation Plan Solver", () => {
     const highCreditPlan = generateGraduationPlan(realCourses, prefs);
     expect(highCreditPlan.maxCreditsPerSemester).toBe(21);
     expect(highCreditPlan.isFeasible).toBe(true);
+  });
+
+  it("bulk-locks and unlocks all non-enrolled planned courses while preserving placements", () => {
+    const prefs = {
+      catalogYear: "Fall 2025",
+      targetGradTerm: "Spring 2029",
+      maxCreditsPerSemester: 16,
+      strategy: "balanced" as const,
+      careerInterests: [],
+      favoriteSubjects: [],
+      dislikedSubjects: [],
+      excludedCourses: [],
+      lockedAssignments: {},
+      referenceDate: new Date("2026-12-07T18:00:00Z"),
+    };
+    const plan = generateGraduationPlan(realCourses, prefs);
+    const lockRes = setPlanCoursesLockState(realCourses, plan.semesters, true, prefs);
+
+    const plannedItems = lockRes.plan.semesters.flatMap((s) =>
+      s.courses.filter((c) => !c.alreadyEnrolled),
+    );
+    expect(plannedItems.length).toBeGreaterThan(0);
+    expect(plannedItems.every((c) => c.locked)).toBe(true);
+    expect(Object.keys(lockRes.lockedAssignments).length).toBe(plannedItems.length);
+
+    const unlockRes = setPlanCoursesLockState(
+      realCourses,
+      lockRes.plan.semesters,
+      false,
+      prefs,
+    );
+    const unlockedItems = unlockRes.plan.semesters.flatMap((s) =>
+      s.courses.filter((c) => !c.alreadyEnrolled),
+    );
+    expect(unlockedItems.every((c) => !c.locked)).toBe(true);
+    expect(Object.keys(unlockRes.lockedAssignments).length).toBe(0);
   });
 });

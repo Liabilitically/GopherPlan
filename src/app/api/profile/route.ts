@@ -110,7 +110,7 @@ export async function POST(request: Request) {
   if (v.favoriteSubjects !== undefined) payload.favorite_subjects = v.favoriteSubjects;
   if (v.dislikedSubjects !== undefined) payload.disliked_subjects = v.dislikedSubjects;
   if (v.dislikedCourses !== undefined) payload.disliked_courses = v.dislikedCourses;
-  if (v.planStyle !== undefined) payload.plan_style = v.planStyle;
+  if (v.planStyle !== undefined) payload.plan_style = "balanced";
   if (v.onboardingCompleted !== undefined) {
     payload.onboarding_completed = v.onboardingCompleted;
   }
