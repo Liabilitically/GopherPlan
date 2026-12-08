@@ -36,10 +36,10 @@ export default function AuthPage({
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex max-w-[84rem] items-center justify-between px-5 py-3.5">
-          <Link href="/" className="flex items-center gap-2 text-[#7a0019] no-underline">
+          <Link href="/" className="flex items-center gap-2 text-[#6d001f] no-underline">
             <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
-            <span className="font-editorial text-xl font-semibold text-zinc-950">
-              Gradpath
+            <span className="text-xl font-bold tracking-tight text-zinc-950">
+              GopherPlan
             </span>
           </Link>
         </div>

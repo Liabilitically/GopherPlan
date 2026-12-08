@@ -16,7 +16,7 @@ export const badgeVariants = cva(
         locked: "border-[#d4be4c] bg-[#f4e285]/38 text-[#594908]",
         outstanding: "border-[#bc4b51]/55 bg-[#bc4b51]/14 text-[#872429]",
         requirement: "border-zinc-200/90 bg-zinc-100/75 text-zinc-700",
-        brand: "border-[#7a0019]/25 bg-[#7a0019]/10 text-[#7a0019]",
+        brand: "border-[#6d001f]/25 bg-[#6d001f]/10 text-[#6d001f]",
       },
     },
     defaultVariants: {

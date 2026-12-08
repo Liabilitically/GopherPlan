@@ -8,7 +8,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[#7a0019] text-white shadow-xs hover:bg-[#5c0013] active:translate-y-px",
+          "bg-[#6d001f] text-white shadow-xs hover:bg-[#520017] active:translate-y-px",
         destructive:
           "bg-[#bc4b51] text-white shadow-xs hover:bg-[#9f3b41] active:translate-y-px",
         outline:
@@ -22,7 +22,7 @@ export const buttonVariants = cva(
         secondary:
           "bg-zinc-100 text-zinc-900 shadow-xs hover:bg-zinc-200/80",
         ghost: "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900",
-        link: "text-[#7a0019] underline-offset-4 hover:underline",
+        link: "text-[#6d001f] underline-offset-4 hover:underline",
       },
       size: {
         default: "min-h-10 px-4 py-2",

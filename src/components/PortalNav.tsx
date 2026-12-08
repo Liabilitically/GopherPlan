@@ -60,13 +60,13 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
         <div className="flex items-center gap-6">
           <Link
             href="/plan"
-            className="flex items-center gap-2 text-[#7a0019] no-underline hover:opacity-90 shrink-0"
+            className="flex items-center gap-2 text-[#6d001f] no-underline hover:opacity-90 shrink-0"
           >
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#7a0019]/10 text-[#7a0019]">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#6d001f]/10 text-[#6d001f]">
               <BookOpenCheck className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
             </span>
-            <span className="font-editorial text-xl font-semibold tracking-tight text-zinc-950">
-              Gradpath
+            <span className="font-bold text-xl tracking-tight text-zinc-950">
+              GopherPlan
             </span>
           </Link>
 
@@ -81,7 +81,7 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
                   aria-current={isCurrent ? "page" : undefined}
                   className={`inline-flex min-h-9 items-center rounded-md px-3 py-1.5 text-sm transition-colors no-underline ${
                     isCurrent
-                      ? "bg-[#7a0019]/10 font-semibold text-[#7a0019]"
+                      ? "bg-[#6d001f]/10 font-semibold text-[#6d001f]"
                       : "font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
                   }`}
                 >
@@ -99,8 +99,8 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
             aria-current={pathname === "/upload" ? "page" : undefined}
             className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold no-underline transition-colors ${
               pathname === "/upload"
-                ? "border-[#7a0019] bg-[#7a0019] text-white"
-                : "border-[#7a0019]/25 bg-[#7a0019]/10 text-[#7a0019] hover:bg-[#7a0019]/15"
+                ? "border-[#6d001f] bg-[#6d001f] text-white"
+                : "border-[#6d001f]/25 bg-[#6d001f]/10 text-[#6d001f] hover:bg-[#6d001f]/15"
             }`}
           >
             <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -137,7 +137,7 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
                   aria-current={pathname === "/settings" ? "page" : undefined}
                   className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm no-underline transition-colors ${
                     pathname === "/settings"
-                      ? "bg-[#7a0019]/10 font-semibold text-[#7a0019]"
+                      ? "bg-[#6d001f]/10 font-semibold text-[#6d001f]"
                       : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
                   }`}
                 >
@@ -196,7 +196,7 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
                     aria-current={isCurrent ? "page" : undefined}
                     className={`flex w-full items-center rounded-lg px-3 py-2 text-sm no-underline transition-colors ${
                       isCurrent
-                        ? "bg-[#7a0019]/10 font-semibold text-[#7a0019]"
+                        ? "bg-[#6d001f]/10 font-semibold text-[#6d001f]"
                         : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
                     }`}
                   >
@@ -212,8 +212,8 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
                 aria-current={pathname === "/upload" ? "page" : undefined}
                 className={`mt-1 flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold no-underline transition-colors ${
                   pathname === "/upload"
-                    ? "border-[#7a0019] bg-[#7a0019] text-white"
-                    : "border-[#7a0019]/25 bg-[#7a0019]/10 text-[#7a0019] hover:bg-[#7a0019]/15"
+                    ? "border-[#6d001f] bg-[#6d001f] text-white"
+                    : "border-[#6d001f]/25 bg-[#6d001f]/10 text-[#6d001f] hover:bg-[#6d001f]/15"
                 }`}
               >
                 <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -235,7 +235,7 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
                 aria-current={pathname === "/settings" ? "page" : undefined}
                 className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm no-underline transition-colors ${
                   pathname === "/settings"
-                    ? "bg-[#7a0019]/10 font-semibold text-[#7a0019]"
+                    ? "bg-[#6d001f]/10 font-semibold text-[#6d001f]"
                     : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
                 }`}
               >

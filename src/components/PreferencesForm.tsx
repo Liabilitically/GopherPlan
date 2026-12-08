@@ -229,7 +229,7 @@ export function PreferencesForm({
                     key={track.id}
                     className={`flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-sm transition-colors ${
                       checked
-                        ? "border-[#7a0019]/60 bg-[#7a0019]/8 font-medium text-zinc-950"
+                        ? "border-[#6d001f]/60 bg-[#6d001f]/8 font-medium text-zinc-950"
                         : "border-zinc-200 bg-zinc-50/70 text-zinc-900 hover:bg-zinc-100"
                     }`}
                   >
@@ -237,7 +237,7 @@ export function PreferencesForm({
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleCareer(track.id)}
-                      className="h-4 w-4 accent-[#7a0019]"
+                      className="h-4 w-4 accent-[#6d001f]"
                     />
                     <span>{track.label}</span>
                   </label>

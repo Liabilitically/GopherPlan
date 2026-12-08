@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function AuthForm({
   initialMode = "signin",
@@ -97,7 +98,7 @@ export function AuthForm({
           router.refresh();
         } else {
           setStatusMessage(
-            "Verification link sent to your email. Confirm your address to finish creating your Gradpath account.",
+            "Verification link sent to your email. Confirm your address to finish creating your GopherPlan account.",
           );
         }
       } else {
@@ -131,7 +132,7 @@ export function AuthForm({
     <Card className="shadow-sm">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl">
-          {mode === "signin" ? "Sign in to Gradpath" : "Create your Gradpath account"}
+          {mode === "signin" ? "Sign in to GopherPlan" : "Create your GopherPlan account"}
         </CardTitle>
         <CardDescription>
           Save your parsed APAS audit, track requirement progress, and persist your graduation plan.
@@ -154,14 +155,14 @@ export function AuthForm({
           </Alert>
         ) : null}
 
-        <div
-          className="grid grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-100/80 p-1"
+        <TabsList
+          className="grid w-full grid-cols-2"
           role="tablist"
           aria-label="Authentication mode"
         >
-          <button
-            type="button"
+          <TabsTrigger
             role="tab"
+            active={mode === "signin"}
             aria-selected={mode === "signin"}
             onClick={() => {
               setMode("signin");
@@ -169,17 +170,13 @@ export function AuthForm({
               setEmailError(null);
               setPasswordError(null);
             }}
-            className={`relative min-h-9 rounded-md text-sm font-medium transition-all ${
-              mode === "signin"
-                ? "bg-white text-zinc-950 shadow-xs ring-1 ring-zinc-200/80 after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#7a0019]"
-                : "text-zinc-600 hover:text-zinc-950"
-            }`}
+            className="min-h-9 text-sm"
           >
             Sign In
-          </button>
-          <button
-            type="button"
+          </TabsTrigger>
+          <TabsTrigger
             role="tab"
+            active={mode === "signup"}
             aria-selected={mode === "signup"}
             onClick={() => {
               setMode("signup");
@@ -187,15 +184,11 @@ export function AuthForm({
               setEmailError(null);
               setPasswordError(null);
             }}
-            className={`relative min-h-9 rounded-md text-sm font-medium transition-all ${
-              mode === "signup"
-                ? "bg-white text-zinc-950 shadow-xs ring-1 ring-zinc-200/80 after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#7a0019]"
-                : "text-zinc-600 hover:text-zinc-950"
-            }`}
+            className="min-h-9 text-sm"
           >
             Create Account
-          </button>
-        </div>
+          </TabsTrigger>
+        </TabsList>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
@@ -240,7 +233,7 @@ export function AuthForm({
                 aria-pressed={showPassword}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#7a0019] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#6d001f] hover:underline"
               >
                 {showPassword ? (
                   <>

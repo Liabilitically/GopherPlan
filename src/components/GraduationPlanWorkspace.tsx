@@ -41,6 +41,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Dialog, DialogHeader, DialogFooter } from "@/components/ui/dialog";
 import { InfoTip } from "@/components/ui/info-tip";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 function OfferingBadge({
   pattern,
@@ -841,7 +842,7 @@ export function GraduationPlanWorkspace({
                           ) : (
                             <Link
                               href="/courses?filter=in_progress"
-                              className="text-xs font-medium text-[#7a0019] hover:underline"
+                              className="text-xs font-medium text-[#6d001f] hover:underline"
                             >
                               My Courses &rarr;
                             </Link>
@@ -949,7 +950,7 @@ export function GraduationPlanWorkspace({
             <DialogHeader className="flex flex-row items-start justify-between gap-4 shrink-0">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-code text-xs font-semibold uppercase tracking-wider text-[#7a0019]">
+                  <p className="font-code text-xs font-semibold uppercase tracking-wider text-[#6d001f]">
                     {coursePicker.mode === "replace" ? "Replace Course" : "Add Course"}
                   </p>
                   {coursePicker.mode === "add" ? (
@@ -1036,11 +1037,7 @@ export function GraduationPlanWorkspace({
               </search>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div
-                  className="inline-flex flex-wrap gap-1 rounded-lg border border-zinc-200 bg-zinc-100/80 p-1"
-                  role="group"
-                  aria-label="Filter course options"
-                >
+                <TabsList role="group" aria-label="Filter course options">
                   {(coursePicker.mode === "replace"
                     ? ([
                         [
@@ -1073,21 +1070,16 @@ export function GraduationPlanWorkspace({
                         ],
                       ] as const)
                   ).map(([val, label]) => (
-                    <button
+                    <TabsTrigger
                       key={val}
-                      type="button"
+                      active={pickerFilter === val}
                       aria-pressed={pickerFilter === val}
                       onClick={() => setPickerFilter(val)}
-                      className={`min-h-[30px] rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
-                        pickerFilter === val
-                          ? "bg-white text-zinc-950 shadow-xs"
-                          : "text-zinc-600 hover:text-zinc-950"
-                      }`}
                     >
                       {label}
-                    </button>
+                    </TabsTrigger>
                   ))}
-                </div>
+                </TabsList>
                 <span className="text-xs text-zinc-500">
                   <strong className="font-code text-zinc-900">{filteredPickerOptions.length}</strong>{" "}
                   shown

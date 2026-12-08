@@ -1,32 +1,20 @@
 import type { Metadata } from "next";
-import { Newsreader, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Gradpath — Personalized Academic Graduation Planner",
-    template: "%s | Gradpath",
+    default: "GopherPlan — UMN Degree & Graduation Planner",
+    template: "%s | GopherPlan",
   },
   description:
-    "Parse your APAS degree audit, verify exact catalog-year graduation requirements, and generate a feasible semester-by-semester graduation plan.",
+    "Know what remains to graduate and plan your University of Minnesota semesters around APAS requirements, prerequisites, and course offerings.",
 };
 
 export default function RootLayout({
@@ -35,11 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${newsreader.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-950 antialiased">
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-[#fafafa] text-zinc-950 font-sans antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

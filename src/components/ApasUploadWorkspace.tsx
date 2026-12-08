@@ -112,7 +112,7 @@ export function ApasUploadWorkspace({
               onDrop={handleDrop}
               className="rounded-xl border-2 border-dashed border-zinc-200 bg-zinc-50/50 p-9 text-center space-y-3 transition-colors hover:border-zinc-300 hover:bg-zinc-50"
             >
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#7a0019]/10 text-[#7a0019]">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#6d001f]/10 text-[#6d001f]">
                 <Upload className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="gp-file-picker relative flex flex-col items-center gap-1.5">
@@ -137,7 +137,7 @@ export function ApasUploadWorkspace({
                 <p className="text-xs text-zinc-500 pt-1">
                   {selectedFile ? (
                     <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-950">
-                      <FileText className="h-3.5 w-3.5 text-[#7a0019]" aria-hidden="true" />
+                      <FileText className="h-3.5 w-3.5 text-[#6d001f]" aria-hidden="true" />
                       {selectedFile.name} ({Math.round(selectedFile.size / 1024)} KB)
                     </span>
                   ) : (

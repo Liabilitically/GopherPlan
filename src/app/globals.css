@@ -12,9 +12,9 @@
   --gp-border-strong: #d4d4d8;
 
   /* UMN Maroon Brand & Semantic Tokens */
-  --gp-maroon: #7a0019;
-  --gp-maroon-hover: #5c0013;
-  --gp-maroon-soft: rgba(122, 0, 25, 0.08);
+  --gp-maroon: #6d001f;
+  --gp-maroon-hover: #520017;
+  --gp-maroon-soft: rgba(109, 0, 31, 0.08);
 
   /* Accessible Semantic Status Tokens (>= 4.5:1 text contrast on soft tints) */
   --gp-complete: #354e1d;
@@ -28,15 +28,15 @@
   --gp-danger: #872429;
   --gp-danger-soft: rgba(188, 75, 81, 0.14);
 
-  --gp-focus: #7a0019;
+  --gp-focus: #6d001f;
 }
 
 @theme inline {
   --color-background: var(--gp-bg);
   --color-foreground: var(--gp-ink);
-  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 * {
@@ -68,11 +68,12 @@ p, li {
 }
 
 .font-editorial {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
 }
 
 .font-code {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 

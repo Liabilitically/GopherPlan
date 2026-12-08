@@ -90,9 +90,9 @@ export function RequirementTree({ categories }: { categories: EvaluatedRequireme
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
                     {isOpen ? (
-                      <ChevronDown className="h-4 w-4 shrink-0 text-[#7a0019]" aria-hidden="true" />
+                      <ChevronDown className="h-4 w-4 shrink-0 text-[#6d001f]" aria-hidden="true" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 shrink-0 text-[#7a0019]" aria-hidden="true" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-[#6d001f]" aria-hidden="true" />
                     )}
                     <span className="font-editorial text-lg font-semibold text-zinc-950">
                       {cat.title}
@@ -233,7 +233,7 @@ export function RequirementTree({ categories }: { categories: EvaluatedRequireme
                     href={cat.sourceUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#7a0019] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#6d001f] hover:underline"
                   >
                     <span>Official Catalog Source</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />

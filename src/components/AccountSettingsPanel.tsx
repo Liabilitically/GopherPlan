@@ -80,7 +80,7 @@ export function AccountSettingsPanel({
 
       <ConfirmDialog
         open={confirmOpen}
-        title="Delete all Gradpath data and account?"
+        title="Delete all GopherPlan data and account?"
         description="All parsed APAS audits, course records, preferences, and graduation plans will be permanently deleted."
         confirmLabel="Delete Everything"
         destructive

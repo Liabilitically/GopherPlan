@@ -25,7 +25,7 @@ export function downloadGraduationPlanPdf(plan: GeneratedGraduationPlan): void {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(24, 24, 27);
-  doc.text("Gradpath — Graduation Plan", marginX, y);
+  doc.text("GopherPlan — Graduation Plan", marginX, y);
   y += 18;
 
   doc.setFont("helvetica", "normal");
@@ -144,6 +144,6 @@ export function downloadGraduationPlanPdf(plan: GeneratedGraduationPlan): void {
     y += 8;
   }
 
-  const filename = `gradpath-plan-${plan.targetGradTerm.replace(/\s+/g, "-")}.pdf`;
+  const filename = `gopherplan-${plan.targetGradTerm.replace(/\s+/g, "-")}.pdf`;
   doc.save(filename);
 }

@@ -15,6 +15,7 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Dialog, DialogHeader, DialogFooter } from "@/components/ui/dialog";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type FilterTab = "all" | "completed" | "in_progress" | "transfer" | "needs_review";
 
@@ -220,11 +221,7 @@ export function MyCoursesManager({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          className="inline-flex flex-wrap gap-1 rounded-lg border border-zinc-200 bg-zinc-100 p-1"
-          role="group"
-          aria-label="Course filters"
-        >
+        <TabsList role="group" aria-label="Course filters">
           {(
             [
               ["all", `All (${counts.all})`],
@@ -234,21 +231,16 @@ export function MyCoursesManager({
               ["needs_review", `Needs Review (${counts.needs_review})`],
             ] as Array<[FilterTab, string]>
           ).map(([key, label]) => (
-            <button
+            <TabsTrigger
               key={key}
-              type="button"
+              active={filter === key}
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
-              className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-all ${
-                filter === key
-                  ? "bg-white text-zinc-950 shadow-xs"
-                  : "text-zinc-600 hover:text-zinc-950"
-              }`}
             >
               {label}
-            </button>
+            </TabsTrigger>
           ))}
-        </div>
+        </TabsList>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <search>
@@ -604,7 +596,7 @@ export function MyCoursesManager({
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title={`Remove ${deleteTarget?.course_code ?? "course"}?`}
-        description="This removes the course from your Gradpath profile and updates your degree audit calculations."
+        description="This removes the course from your GopherPlan profile and updates your degree audit calculations."
         confirmLabel="Remove Course"
         destructive
         onConfirm={handleDeleteConfirmed}
