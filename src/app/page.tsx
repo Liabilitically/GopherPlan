@@ -30,9 +30,20 @@ async function HeroSection() {
         <div className="relative mx-auto grid w-full max-w-[72rem] items-center gap-12 lg:grid-cols-12 lg:gap-12">
           {/* Left Hero Stage */}
           <div className="relative z-10 space-y-6 lg:col-span-7">
-            <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-[#6d001f] leading-none">
-              GopherPlan
-            </h1>
+            <div className="flex items-center gap-3.5 sm:gap-4">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={512}
+                height={512}
+                priority
+                aria-hidden="true"
+                className="size-12 sm:size-14 rounded-full shrink-0 object-contain shadow-xs"
+              />
+              <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-[#6d001f] leading-none">
+                GopherPlan
+              </h1>
+            </div>
 
             <p className="font-normal text-base sm:text-lg text-zinc-700 leading-relaxed">
               Know what remains to graduate &mdash; and when to take it.

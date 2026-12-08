@@ -1,6 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BookOpenCheck } from "lucide-react";
 import { PortalNav } from "@/components/PortalNav";
 import { PortalFooter } from "@/components/PortalFooter";
 import { getStudentPortalContext } from "@/lib/student/session";
@@ -17,10 +17,15 @@ async function PrivacyContent() {
       ) : (
         <header className="border-b border-zinc-200 bg-white">
           <div className="mx-auto flex max-w-[84rem] items-center justify-between px-5 py-3">
-            <Link href="/" className="flex items-center gap-2 text-[#6d001f] no-underline">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-[#6d001f]/10 text-[#6d001f]">
-                <BookOpenCheck className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
+            <Link href="/" className="flex items-center gap-2.5 no-underline hover:opacity-90">
+              <Image
+                src="/logo.png"
+                alt="GopherPlan logo"
+                width={512}
+                height={512}
+                priority
+                className="size-8 rounded-full shrink-0 object-contain"
+              />
               <span className="text-xl font-bold tracking-tight text-zinc-950">GopherPlan</span>
             </Link>
             <Link

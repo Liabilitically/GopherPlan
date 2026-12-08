@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, BookOpenCheck, ChevronDown, Settings, LogOut, Upload, X } from "lucide-react";
+import { Menu, ChevronDown, Settings, LogOut, Upload, X } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const NAV_ITEMS = [
@@ -60,11 +61,16 @@ export function PortalNav({ userEmail }: { userEmail?: string | null }) {
         <div className="flex items-center gap-6">
           <Link
             href="/plan"
-            className="flex items-center gap-2 text-[#6d001f] no-underline hover:opacity-90 shrink-0"
+            className="flex items-center gap-2.5 no-underline hover:opacity-90 shrink-0"
           >
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#6d001f]/10 text-[#6d001f]">
-              <BookOpenCheck className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-            </span>
+            <Image
+              src="/logo.png"
+              alt="GopherPlan logo"
+              width={512}
+              height={512}
+              priority
+              className="size-8 rounded-full shrink-0 object-contain"
+            />
             <span className="font-bold text-xl tracking-tight text-zinc-950">
               GopherPlan
             </span>
