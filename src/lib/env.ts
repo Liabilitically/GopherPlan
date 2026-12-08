@@ -29,7 +29,12 @@ export function getEnvStatus(): EnvConfigStatus {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
   );
   const supabaseSecretKey = cleanEnv(process.env.SUPABASE_SECRET_KEY);
-  const siteUrl = cleanEnv(process.env.NEXT_PUBLIC_SITE_URL) || "http://localhost:3000";
+  const vercelHost =
+    cleanEnv(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+    cleanEnv(process.env.VERCEL_URL);
+  const siteUrl =
+    cleanEnv(process.env.NEXT_PUBLIC_SITE_URL) ||
+    (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
 
   return {
     supabaseUrl,
