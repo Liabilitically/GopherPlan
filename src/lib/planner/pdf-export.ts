@@ -31,8 +31,11 @@ export function downloadGraduationPlanPdf(plan: GeneratedGraduationPlan): void {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(82, 82, 91);
+  const programHeader = plan.secondaryPostPlanEvaluation
+    ? `${plan.postPlanEvaluation.programName} + ${plan.secondaryPostPlanEvaluation.programName}`
+    : plan.postPlanEvaluation.programName;
   doc.text(
-    `${plan.postPlanEvaluation.programName} (UMN Twin Cities) · Catalog: ${plan.catalogYear}`,
+    `${programHeader} (UMN Twin Cities) · Catalog: ${plan.catalogYear}`,
     marginX,
     y,
   );
@@ -44,9 +47,19 @@ export function downloadGraduationPlanPdf(plan: GeneratedGraduationPlan): void {
   const degreeTotal =
     plan.postPlanEvaluation.totalDegreeCredits.earned +
     plan.postPlanEvaluation.totalDegreeCredits.inProgress;
+  const secMajorSummary = plan.secondaryPostPlanEvaluation
+    ? `, ${
+        plan.secondaryPostPlanEvaluation.majorCredits.earned +
+        plan.secondaryPostPlanEvaluation.majorCredits.inProgress
+      }/${plan.secondaryPostPlanEvaluation.majorCredits.required} Major 2`
+    : "";
+  const reqDegreeCredits = Math.max(
+    plan.postPlanEvaluation.totalDegreeCredits.required,
+    plan.secondaryPostPlanEvaluation?.totalDegreeCredits.required ?? 0,
+  );
 
   doc.text(
-    `Target Graduation: ${plan.targetGradTerm} · Credit Cap: ${plan.maxCreditsPerSemester} cr/sem · Planned: ${plan.totalPlannedCredits} cr · Post-Plan Totals: ${majorTotal}/${plan.postPlanEvaluation.majorCredits.required} Major, ${degreeTotal}/${plan.postPlanEvaluation.totalDegreeCredits.required} Degree`,
+    `Target Graduation: ${plan.targetGradTerm} · Credit Cap: ${plan.maxCreditsPerSemester} cr/sem · Planned: ${plan.totalPlannedCredits} cr · Post-Plan Totals: ${majorTotal}/${plan.postPlanEvaluation.majorCredits.required} Major${secMajorSummary}, ${degreeTotal}/${reqDegreeCredits} Degree`,
     marginX,
     y,
   );

@@ -15,12 +15,17 @@ import {
 import { DEFAULT_PROGRAM_CODE, parseProgramSelectionKey } from "@/data/cse-majors";
 import {
   getApprovedRequirementTagsForProgram,
+  getCombinedRequirementTagsForPrograms,
   getCseProgramSpec,
 } from "@/data/cse-program-specs";
 import {
   collectCseFeasibilityNotes,
   generateCseProgramPlan,
 } from "@/lib/planner/cse-solver";
+import {
+  collectCombinedFeasibilityNotes,
+  generateDoubleMajorPlan,
+} from "@/lib/planner/double-major-solver";
 import {
   evaluateDegreeProgress,
   type DegreeEvaluationResult,
@@ -45,6 +50,8 @@ export type PlanStrategy = "balanced" | "gpa" | "career";
 export interface PlannerPreferences {
   programCode?: string | null;
   subplanId?: string | null;
+  secondaryProgramCode?: string | null;
+  secondarySubplanId?: string | null;
   catalogYear: string;
   targetGradTerm: string;
   maxCreditsPerSemester: number;
@@ -88,6 +95,8 @@ export interface PlannedSemester {
 export interface GeneratedGraduationPlan {
   programCode?: string;
   subplanId?: string | null;
+  secondaryProgramCode?: string | null;
+  secondarySubplanId?: string | null;
   strategy: PlanStrategy;
   catalogYear: string;
   targetGradTerm: string;
@@ -98,6 +107,7 @@ export interface GeneratedGraduationPlan {
   totalPlannedCredits: number;
   prePlanEvaluation: DegreeEvaluationResult;
   postPlanEvaluation: DegreeEvaluationResult;
+  secondaryPostPlanEvaluation?: DegreeEvaluationResult | null;
   generatedAt: string;
 }
 
@@ -284,6 +294,13 @@ export function generateGraduationPlan(
   existingCourses: StudentCourseInput[],
   prefs: PlannerPreferences,
 ): GeneratedGraduationPlan {
+  if (prefs.secondaryProgramCode) {
+    const { programCode: primaryCode } = parseProgramSelectionKey(prefs.programCode);
+    const { programCode: secCode } = parseProgramSelectionKey(prefs.secondaryProgramCode);
+    if (secCode && secCode !== primaryCode) {
+      return generateDoubleMajorPlan(existingCourses, prefs, generateGraduationPlan);
+    }
+  }
   if (prefs.programCode) {
     const { programCode } = parseProgramSelectionKey(prefs.programCode);
     if (programCode !== DEFAULT_PROGRAM_CODE) {
@@ -1197,6 +1214,22 @@ export function recomputePlanWithSemesters(
   const syncedSemesters = ensureSummerSemestersPresent(rawSemesters, prefs);
   const { programCode, subplanId } = parseProgramSelectionKey(prefs.programCode);
   const resolvedSubplan = prefs.subplanId ?? subplanId;
+  const parsedSec = prefs.secondaryProgramCode
+    ? parseProgramSelectionKey(prefs.secondaryProgramCode)
+    : null;
+  const secondaryProgramCode =
+    parsedSec && parsedSec.programCode !== programCode ? parsedSec.programCode : null;
+  const resolvedSecondarySubplan = secondaryProgramCode
+    ? prefs.secondarySubplanId !== undefined
+      ? prefs.secondarySubplanId
+      : parsedSec?.subplanId ?? null
+    : null;
+  const activePrograms = secondaryProgramCode
+    ? [
+        { programCode, subplanId: resolvedSubplan },
+        { programCode: secondaryProgramCode, subplanId: resolvedSecondarySubplan },
+      ]
+    : [{ programCode, subplanId: resolvedSubplan }];
   const spec = getDegreeProgramSpec(prefs.catalogYear);
   const cseSpec = programCode !== DEFAULT_PROGRAM_CODE ? getCseProgramSpec(programCode) : undefined;
   const preEval = evaluateDegreeProgress(existingCourses, prefs.catalogYear, {
@@ -1260,14 +1293,18 @@ export function recomputePlanWithSemesters(
             : cat?.credits_min && cat.credits_min > 0
               ? cat.credits_min
               : 3;
-        const tags = cseSpec
-          ? getApprovedRequirementTagsForProgram(
-              normCode,
-              programCode,
-              prefs.catalogYear,
-              resolvedSubplan,
-            ).map((t) => t.label)
-          : getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
+        const tags = secondaryProgramCode
+          ? getCombinedRequirementTagsForPrograms(normCode, activePrograms, prefs.catalogYear).map(
+              (t) => t.label,
+            )
+          : cseSpec
+            ? getApprovedRequirementTagsForProgram(
+                normCode,
+                programCode,
+                prefs.catalogYear,
+                resolvedSubplan,
+              ).map((t) => t.label)
+            : getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
         const reqs =
           tags.length > 0
             ? tags
@@ -1302,20 +1339,26 @@ export function recomputePlanWithSemesters(
           : c.credits && c.credits > 0
             ? c.credits
             : 3;
-      const tags = cseSpec
-        ? getApprovedRequirementTagsForProgram(
-            normCode,
-            programCode,
-            prefs.catalogYear,
-            resolvedSubplan,
-          ).map((t) => t.label)
-        : getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
+      const tags = secondaryProgramCode
+        ? getCombinedRequirementTagsForPrograms(normCode, activePrograms, prefs.catalogYear).map(
+            (t) => t.label,
+          )
+        : cseSpec
+          ? getApprovedRequirementTagsForProgram(
+              normCode,
+              programCode,
+              prefs.catalogYear,
+              resolvedSubplan,
+            ).map((t) => t.label)
+          : getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
       const reqs =
-        c.satisfiesRequirements && c.satisfiesRequirements.length > 0
-          ? c.satisfiesRequirements
-          : tags.length > 0
-            ? tags
-            : ["Degree Elective"];
+        secondaryProgramCode && !c.isPlaceholder && tags.length > 0
+          ? tags
+          : c.satisfiesRequirements && c.satisfiesRequirements.length > 0
+            ? c.satisfiesRequirements
+            : tags.length > 0
+              ? tags
+              : ["Degree Elective"];
       items.push({
         courseCode: normCode,
         credits: cr,
@@ -1359,6 +1402,13 @@ export function recomputePlanWithSemesters(
     programCode,
     subplanId: resolvedSubplan,
   });
+  const secondaryPostEval = secondaryProgramCode
+    ? evaluateDegreeProgress(combinedCourses, prefs.catalogYear, {
+        studentIsTransfer: prefs.studentIsTransfer,
+        programCode: secondaryProgramCode,
+        subplanId: resolvedSecondarySubplan,
+      })
+    : null;
 
   const extraNotes: string[] = [];
   const prior = new Set(existingPriorSet);
@@ -1393,9 +1443,18 @@ export function recomputePlanWithSemesters(
     return formatted;
   });
 
-  const dedupedNotes = cseSpec
-    ? collectCseFeasibilityNotes(postEval, cseSpec, extraNotes)
-    : collectFeasibilityNotes(postEval, extraNotes);
+  const dedupedNotes =
+    secondaryProgramCode && secondaryPostEval
+      ? collectCombinedFeasibilityNotes(
+          postEval,
+          secondaryPostEval,
+          programCode,
+          secondaryProgramCode,
+          extraNotes,
+        )
+      : cseSpec
+        ? collectCseFeasibilityNotes(postEval, cseSpec, extraNotes)
+        : collectFeasibilityNotes(postEval, extraNotes);
   const totalPlannedCredits = Number(
     semesters.reduce((sum, s) => sum + s.totalCredits, 0).toFixed(2),
   );
@@ -1403,6 +1462,12 @@ export function recomputePlanWithSemesters(
   return {
     programCode,
     subplanId: resolvedSubplan,
+    ...(secondaryProgramCode
+      ? {
+          secondaryProgramCode,
+          secondarySubplanId: resolvedSecondarySubplan,
+        }
+      : {}),
     strategy: prefs.strategy,
     catalogYear: spec.catalogYear,
     targetGradTerm: prefs.targetGradTerm,
@@ -1413,6 +1478,7 @@ export function recomputePlanWithSemesters(
     totalPlannedCredits,
     prePlanEvaluation: preEval,
     postPlanEvaluation: postEval,
+    ...(secondaryPostEval ? { secondaryPostPlanEvaluation: secondaryPostEval } : {}),
     generatedAt: prefs.generatedAt ?? "deterministic",
   };
 }
@@ -1753,10 +1819,17 @@ export function getLockedPlannedCourseInputs(
   } | null,
   catalogYear?: string | null,
   programCodeOrKey?: string | null,
+  secondaryProgramKey?: string | null,
 ): StudentCourseInput[] {
   if (!savedPlan) return [];
   const spec = getDegreeProgramSpec(catalogYear);
   const { programCode, subplanId } = parseProgramSelectionKey(programCodeOrKey);
+  const parsedSec = secondaryProgramKey
+    ? parseProgramSelectionKey(secondaryProgramKey)
+    : null;
+  const secondaryProgramCode =
+    parsedSec && parsedSec.programCode !== programCode ? parsedSec.programCode : null;
+  const secondarySubplanId = parsedSec?.subplanId ?? null;
   const existingSet = new Set(
     existingCourses
       .filter((c) => c.status !== "needs_review")
@@ -1791,9 +1864,18 @@ export function getLockedPlannedCourseInputs(
     const cat = getCatalogCourse(code);
     const credits = cat?.credits_min && cat.credits_min > 0 ? cat.credits_min : 3;
     const tags = (
-      programCode !== DEFAULT_PROGRAM_CODE
-        ? getApprovedRequirementTagsForProgram(code, programCode, catalogYear ?? undefined, subplanId)
-        : getApprovedRequirementTagsForCourse(code, spec)
+      secondaryProgramCode
+        ? getCombinedRequirementTagsForPrograms(
+            code,
+            [
+              { programCode, subplanId },
+              { programCode: secondaryProgramCode, subplanId: secondarySubplanId },
+            ],
+            catalogYear ?? undefined,
+          )
+        : programCode !== DEFAULT_PROGRAM_CODE
+          ? getApprovedRequirementTagsForProgram(code, programCode, catalogYear ?? undefined, subplanId)
+          : getApprovedRequirementTagsForCourse(code, spec)
     ).map((t) => t.label);
     out.push({
       course_code: code,

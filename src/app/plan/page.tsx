@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import Link from "next/link";
 import { PortalNav } from "@/components/PortalNav";
 import { PortalFooter } from "@/components/PortalFooter";
 import { SetupNoticeBanner } from "@/components/SetupNoticeBanner";
@@ -8,8 +7,8 @@ import { GraduationPlanWorkspace } from "@/components/GraduationPlanWorkspace";
 import { getStudentPortalContext } from "@/lib/student/session";
 import { getAllCatalogCourses, getApprovedRequirementTagsForCourse, normalizeCourseCode } from "@/lib/catalog";
 import { getDegreeProgramSpec } from "@/data/umn-ee-catalog-rules";
-import { DEFAULT_PROGRAM_CODE, getCseMajorSummary } from "@/data/cse-majors";
-import { getApprovedRequirementTagsForProgram } from "@/data/cse-program-specs";
+import { DEFAULT_PROGRAM_CODE } from "@/data/cse-majors";
+import { getApprovedRequirementTagsForProgram, getCombinedRequirementTagsForPrograms } from "@/data/cse-program-specs";
 import { getUpcomingGraduationTerms, resolveStudentPlan } from "@/lib/planner/solver";
 
 async function PlanContent() {
@@ -50,6 +49,8 @@ async function PlanContent() {
   const generatedPlan = resolveStudentPlan(courseInputs, matchingActivePlan, {
     programCode: ctx.programCode,
     subplanId: ctx.subplanId,
+    secondaryProgramCode: ctx.secondaryProgramCode,
+    secondarySubplanId: ctx.secondarySubplanId,
     catalogYear,
     targetGradTerm,
     maxCreditsPerSemester,
@@ -61,17 +62,20 @@ async function PlanContent() {
     lockedAssignments,
   });
 
-  const majorSummary = getCseMajorSummary(ctx.programCode);
-  const activeSubplanLabel = ctx.subplanId
-    ? majorSummary.subplans.find((s) => s.id === ctx.subplanId)?.label
-    : null;
   const spec = getDegreeProgramSpec(catalogYear);
   const takenCodes = new Set(courseInputs.map((c) => normalizeCourseCode(c.course_code)));
+  const activePrograms = ctx.secondaryProgramCode
+    ? [
+        { programCode: ctx.programCode, subplanId: ctx.subplanId },
+        { programCode: ctx.secondaryProgramCode, subplanId: ctx.secondarySubplanId },
+      ]
+    : [{ programCode: ctx.programCode, subplanId: ctx.subplanId }];
   const availableCatalogOptions = getAllCatalogCourses()
     .filter((c) => {
       if (takenCodes.has(c.code)) return false;
-      const tags =
-        ctx.programCode !== DEFAULT_PROGRAM_CODE
+      const tags = ctx.secondaryProgramCode
+        ? getCombinedRequirementTagsForPrograms(c.code, activePrograms, catalogYear)
+        : ctx.programCode !== DEFAULT_PROGRAM_CODE
           ? getApprovedRequirementTagsForProgram(c.code, ctx.programCode, catalogYear, ctx.subplanId)
           : getApprovedRequirementTagsForCourse(c.code, spec);
       return tags.length > 0;
@@ -89,20 +93,10 @@ async function PlanContent() {
       />
       <PortalNav userEmail={ctx.user?.email} />
       <main id="main-content" className="mx-auto w-full max-w-[84rem] flex-1 px-5 py-7 space-y-6">
-        <div className="border-b border-zinc-200 pb-4 flex flex-wrap items-center gap-2.5">
+        <div className="border-b border-zinc-200 pb-4">
           <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-zinc-950">
             Graduation Plan
           </h1>
-          <Link
-            href="/settings#preferences"
-            className="inline-flex items-center gap-1 rounded-full border border-[#6d001f]/25 bg-[#6d001f]/5 px-2.5 py-0.5 text-xs font-medium text-[#6d001f] hover:bg-[#6d001f]/10 transition-colors"
-          >
-            <span>
-              {majorSummary.displayName}
-              {activeSubplanLabel ? ` · ${activeSubplanLabel}` : ""}
-            </span>
-            <span className="underline ms-1">Switch</span>
-          </Link>
         </div>
 
         <GraduationPlanWorkspace

@@ -3,7 +3,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getEnvStatus } from "@/lib/env";
 import {
   DEFAULT_PROGRAM_CODE,
-  parseProgramSelectionKey,
+  parseDualProgramSelectionKey,
 } from "@/data/cse-majors";
 
 export interface StudentProfileRecord {
@@ -44,6 +44,7 @@ export interface StudentCourseRecord {
 
 export interface ApasReportRecord {
   id: string;
+  program_id?: string | null;
   file_name: string;
   parsed_program: string | null;
   parsed_catalog_year: string | null;
@@ -61,6 +62,7 @@ export interface ApasReportRecord {
 
 export interface GraduationPlanRecord {
   id: string;
+  program_id?: string | null;
   name: string;
   strategy: "balanced" | "gpa" | "career";
   target_grad_term: string;
@@ -80,7 +82,11 @@ export interface StudentPortalContext {
   profile: StudentProfileRecord | null;
   programCode: string;
   subplanId: string | null;
+  secondaryProgramCode: string | null;
+  secondarySubplanId: string | null;
   latestReport: ApasReportRecord | null;
+  primaryReport: ApasReportRecord | null;
+  secondaryReport: ApasReportRecord | null;
   courses: StudentCourseRecord[];
   activePlan: GraduationPlanRecord | null;
 }
@@ -97,7 +103,11 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
       profile: null,
       programCode: DEFAULT_PROGRAM_CODE,
       subplanId: null,
+      secondaryProgramCode: null,
+      secondarySubplanId: null,
       latestReport: null,
+      primaryReport: null,
+      secondaryReport: null,
       courses: [],
       activePlan: null,
     };
@@ -114,13 +124,17 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
       profile: null,
       programCode: DEFAULT_PROGRAM_CODE,
       subplanId: null,
+      secondaryProgramCode: null,
+      secondarySubplanId: null,
       latestReport: null,
+      primaryReport: null,
+      secondaryReport: null,
       courses: [],
       activePlan: null,
     };
   }
 
-  const [{ data: profile }, { data: report }, { data: courses }, { data: plan }] =
+  const [{ data: profile }, { data: reports }, { data: courses }, { data: plan }] =
     await Promise.all([
       supabase
         .from("student_profiles")
@@ -132,8 +146,7 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
         .select("*")
         .eq("user_id", user.id)
         .order("uploaded_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
+        .limit(20),
       supabase
         .from("student_courses")
         .select("*")
@@ -154,7 +167,69 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
   const joinedCode = Array.isArray(rawJoined)
     ? rawJoined[0]?.program_code
     : rawJoined?.program_code;
-  const { programCode, subplanId } = parseProgramSelectionKey(joinedCode);
+  const {
+    programCode,
+    subplanId,
+    secondaryProgramCode,
+    secondarySubplanId,
+  } = parseDualProgramSelectionKey(joinedCode);
+
+  const reportList = (reports as ApasReportRecord[] | null) ?? [];
+  const latestReport = reportList[0] ?? null;
+
+  const getReportMeta = (r: ApasReportRecord) => {
+    const auditJson = (r.parsed_audit_json ?? {}) as {
+      program_slot?: unknown;
+      target_program_code?: unknown;
+      program_code?: unknown;
+    };
+    const slot =
+      auditJson.program_slot === "primary" || auditJson.program_slot === "secondary"
+        ? auditJson.program_slot
+        : null;
+    const targetCode =
+      typeof auditJson.target_program_code === "string"
+        ? auditJson.target_program_code
+        : typeof auditJson.program_code === "string"
+          ? auditJson.program_code
+          : null;
+    return { slot, targetCode };
+  };
+
+  let primaryReport: ApasReportRecord | null = null;
+  let secondaryReport: ApasReportRecord | null = null;
+
+  if (secondaryProgramCode) {
+    primaryReport =
+      reportList.find((r) => {
+        const meta = getReportMeta(r);
+        return (
+          (meta.slot === "primary" &&
+            (!meta.targetCode || meta.targetCode === programCode)) ||
+          (meta.slot === null && meta.targetCode === programCode)
+        );
+      }) ?? null;
+    secondaryReport =
+      reportList.find((r) => {
+        if (r.id === primaryReport?.id) return false;
+        const meta = getReportMeta(r);
+        return (
+          (meta.slot === "secondary" &&
+            (!meta.targetCode || meta.targetCode === secondaryProgramCode)) ||
+          (meta.slot === null && meta.targetCode === secondaryProgramCode)
+        );
+      }) ?? null;
+
+    if (!primaryReport && reportList.length > 0) {
+      primaryReport =
+        reportList.find(
+          (r) => r.id !== secondaryReport?.id && getReportMeta(r).slot !== "secondary",
+        ) ?? null;
+    }
+  } else {
+    primaryReport =
+      reportList.find((r) => getReportMeta(r).slot !== "secondary") ?? latestReport;
+  }
 
   return {
     env,
@@ -162,7 +237,11 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
     profile: (profile as StudentProfileRecord | null) ?? null,
     programCode,
     subplanId,
-    latestReport: (report as ApasReportRecord | null) ?? null,
+    secondaryProgramCode,
+    secondarySubplanId,
+    latestReport,
+    primaryReport,
+    secondaryReport,
     courses: (courses as StudentCourseRecord[] | null) ?? [],
     activePlan: (plan as GraduationPlanRecord | null) ?? null,
   };

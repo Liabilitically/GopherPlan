@@ -258,11 +258,11 @@ export function parseProgramSelectionKey(rawKey?: string | null): {
   programCode: string;
   subplanId: string | null;
 } {
-  const cleaned = (rawKey ?? "").trim();
-  if (!cleaned) {
+  const primaryPart = (rawKey ?? "").split("+")[0]?.trim() ?? "";
+  if (!primaryPart) {
     return { programCode: DEFAULT_PROGRAM_CODE, subplanId: null };
   }
-  const [rawCode, rawSub] = cleaned.split(":");
+  const [rawCode, rawSub] = primaryPart.split(":");
   const major = MAJOR_MAP.get(rawCode) ?? MAJOR_MAP.get(DEFAULT_PROGRAM_CODE)!;
   const validSub =
     rawSub && major.subplans.some((s) => s.id === rawSub)
@@ -281,6 +281,67 @@ export function formatProgramSelectionKey(
     return `${major.programCode}:${subplanId}`;
   }
   return major.programCode;
+}
+
+export function parseDualProgramSelectionKey(rawKey?: string | null): {
+  programCode: string;
+  subplanId: string | null;
+  secondaryProgramCode: string | null;
+  secondarySubplanId: string | null;
+} {
+  const cleaned = (rawKey ?? "").trim();
+  if (!cleaned) {
+    return {
+      programCode: DEFAULT_PROGRAM_CODE,
+      subplanId: null,
+      secondaryProgramCode: null,
+      secondarySubplanId: null,
+    };
+  }
+  const [rawPrimary, rawSecondary] = cleaned.split("+");
+  const primary = parseProgramSelectionKey(rawPrimary);
+  if (!rawSecondary || !rawSecondary.trim()) {
+    return {
+      programCode: primary.programCode,
+      subplanId: primary.subplanId,
+      secondaryProgramCode: null,
+      secondarySubplanId: null,
+    };
+  }
+  const secondary = parseProgramSelectionKey(rawSecondary);
+  if (secondary.programCode === primary.programCode) {
+    return {
+      programCode: primary.programCode,
+      subplanId: primary.subplanId,
+      secondaryProgramCode: null,
+      secondarySubplanId: null,
+    };
+  }
+  return {
+    programCode: primary.programCode,
+    subplanId: primary.subplanId,
+    secondaryProgramCode: secondary.programCode,
+    secondarySubplanId: secondary.subplanId,
+  };
+}
+
+export function formatDualProgramSelectionKey(
+  programCode: string,
+  subplanId?: string | null,
+  secondaryProgramCode?: string | null,
+  secondarySubplanId?: string | null,
+): string {
+  const primaryKey = formatProgramSelectionKey(programCode, subplanId);
+  if (!secondaryProgramCode || !secondaryProgramCode.trim()) {
+    return primaryKey;
+  }
+  const parsedPrimary = parseProgramSelectionKey(primaryKey);
+  const secKey = formatProgramSelectionKey(secondaryProgramCode, secondarySubplanId);
+  const parsedSec = parseProgramSelectionKey(secKey);
+  if (parsedSec.programCode === parsedPrimary.programCode) {
+    return primaryKey;
+  }
+  return `${primaryKey}+${secKey}`;
 }
 
 export function getCseMajorSummary(programCodeOrKey?: string | null): CseMajorSummary {

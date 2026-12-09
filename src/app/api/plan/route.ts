@@ -11,7 +11,10 @@ import {
   type PlannedSemester,
 } from "@/lib/planner/solver";
 import { normalizeCourseCode } from "@/lib/catalog";
-import { parseProgramSelectionKey } from "@/data/cse-majors";
+import {
+  formatDualProgramSelectionKey,
+  parseDualProgramSelectionKey,
+} from "@/data/cse-majors";
 import { ensureProgramRecordId } from "@/lib/student/program-db";
 
 const SemesterCoursePayloadSchema = z.object({
@@ -36,8 +39,10 @@ const PlanRequestSchema = z.object({
   mode: z
     .enum(["generate", "exclude", "replace", "add", "custom", "lock_all", "unlock_all"])
     .optional(),
-  programCode: z.string().trim().min(4).max(80).optional(),
+  programCode: z.string().trim().min(4).max(200).optional(),
   subplanId: z.string().trim().max(80).nullable().optional(),
+  secondaryProgramCode: z.string().trim().max(80).nullable().optional(),
+  secondarySubplanId: z.string().trim().max(80).nullable().optional(),
   strategy: z.enum(["balanced", "gpa", "career"]).optional(),
   targetGradTerm: z.string().trim().min(4).max(32).optional(),
   maxCreditsPerSemester: z.coerce.number().int().min(6).max(24).optional(),
@@ -104,10 +109,20 @@ export async function POST(request: Request) {
   const profileProgramKey = Array.isArray(rawJoined)
     ? rawJoined[0]?.program_code
     : rawJoined?.program_code;
-  const { programCode, subplanId: parsedSub } = parseProgramSelectionKey(
-    v.programCode ?? profileProgramKey,
-  );
-  const resolvedSubplan = v.subplanId !== undefined ? v.subplanId : parsedSub;
+  const parsedDual = parseDualProgramSelectionKey(v.programCode ?? profileProgramKey);
+  const programCode = parsedDual.programCode;
+  const resolvedSubplan = v.subplanId !== undefined ? v.subplanId : parsedDual.subplanId;
+  const rawSecCode =
+    v.secondaryProgramCode !== undefined
+      ? v.secondaryProgramCode
+      : parsedDual.secondaryProgramCode;
+  const secondaryProgramCode =
+    rawSecCode && rawSecCode !== programCode ? rawSecCode : null;
+  const resolvedSecondarySubplan = secondaryProgramCode
+    ? v.secondarySubplanId !== undefined
+      ? v.secondarySubplanId
+      : parsedDual.secondarySubplanId
+    : null;
   const catalogYear = profile?.catalog_year ?? "Fall 2025";
   const targetGradTerm = v.targetGradTerm ?? profile?.expected_grad_term ?? "Spring 2029";
   const maxCreditsPerSemester =
@@ -136,6 +151,8 @@ export async function POST(request: Request) {
   const prefs = {
     programCode,
     subplanId: resolvedSubplan,
+    secondaryProgramCode,
+    secondarySubplanId: resolvedSecondarySubplan,
     catalogYear,
     targetGradTerm,
     maxCreditsPerSemester,
@@ -218,9 +235,15 @@ export async function POST(request: Request) {
 
   if (v.save !== false) {
     let resolvedProgramId = profile?.program_id ?? null;
-    if (v.programCode) {
+    if (v.programCode || v.secondaryProgramCode !== undefined) {
+      const dualKey = formatDualProgramSelectionKey(
+        programCode,
+        resolvedSubplan,
+        secondaryProgramCode,
+        resolvedSecondarySubplan,
+      );
       const ensured = await ensureProgramRecordId(
-        resolvedSubplan ? `${programCode}:${resolvedSubplan}` : programCode,
+        dualKey,
         catalogYear,
         supabase,
       );

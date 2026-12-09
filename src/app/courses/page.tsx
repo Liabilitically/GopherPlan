@@ -38,6 +38,23 @@ async function CoursesContent({
     programCode: ctx.programCode,
     subplanId: ctx.subplanId,
   });
+  const secondaryEvaluation = ctx.secondaryProgramCode
+    ? evaluateDegreeProgress(courseInputs, catalogYear, {
+        programCode: ctx.secondaryProgramCode,
+        subplanId: ctx.secondarySubplanId,
+      })
+    : null;
+
+  const combinedUnappliedReasons: Record<string, string> = {};
+  if (!secondaryEvaluation) {
+    Object.assign(combinedUnappliedReasons, evaluation.unappliedMajorElectives);
+  } else {
+    for (const [code, reason] of Object.entries(evaluation.unappliedMajorElectives)) {
+      if (secondaryEvaluation.unappliedMajorElectives[code]) {
+        combinedUnappliedReasons[code] = reason;
+      }
+    }
+  }
 
   return (
     <>
@@ -57,9 +74,11 @@ async function CoursesContent({
           initialFilter={initialFilter}
           supabaseConfigured={ctx.env.isSupabaseConfigured}
           defaultTerm={getCurrentAcademicTerm()}
-          unappliedMajorReasons={evaluation.unappliedMajorElectives}
+          unappliedMajorReasons={combinedUnappliedReasons}
           programCode={ctx.programCode}
           subplanId={ctx.subplanId}
+          secondaryProgramCode={ctx.secondaryProgramCode}
+          secondarySubplanId={ctx.secondarySubplanId}
         />
       </main>
     </>

@@ -7,7 +7,10 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { getApprovedRequirementTagsForCourse, normalizeCourseCode } from "@/lib/catalog";
 import { DEFAULT_PROGRAM_CODE } from "@/data/cse-majors";
-import { getApprovedRequirementTagsForProgram } from "@/data/cse-program-specs";
+import {
+  getApprovedRequirementTagsForProgram,
+  getCombinedRequirementTagsForPrograms,
+} from "@/data/cse-program-specs";
 import type { StudentCourseRecord } from "@/lib/student/session";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -29,6 +32,8 @@ export function MyCoursesManager({
   unappliedMajorReasons = {},
   programCode = DEFAULT_PROGRAM_CODE,
   subplanId = null,
+  secondaryProgramCode = null,
+  secondarySubplanId = null,
 }: {
   initialCourses: StudentCourseRecord[];
   initialFilter?: FilterTab;
@@ -37,6 +42,8 @@ export function MyCoursesManager({
   unappliedMajorReasons?: Record<string, string>;
   programCode?: string;
   subplanId?: string | null;
+  secondaryProgramCode?: string | null;
+  secondarySubplanId?: string | null;
 }) {
   const [courses, setCourses] = useState<StudentCourseRecord[]>(initialCourses);
   const [filter, setFilter] = useState<FilterTab>(initialFilter);
@@ -339,14 +346,22 @@ export function MyCoursesManager({
                         const normCode = normalizeCourseCode(c.course_code);
                         const capReason = unappliedMajorReasons[normCode];
                         const rawCatalogTags =
-                          programCode && programCode !== DEFAULT_PROGRAM_CODE
-                            ? getApprovedRequirementTagsForProgram(
+                          secondaryProgramCode
+                            ? getCombinedRequirementTagsForPrograms(
                                 c.course_code,
-                                programCode,
-                                undefined,
-                                subplanId,
+                                [
+                                  { programCode, subplanId },
+                                  { programCode: secondaryProgramCode, subplanId: secondarySubplanId },
+                                ],
                               )
-                            : getApprovedRequirementTagsForCourse(c.course_code);
+                            : programCode && programCode !== DEFAULT_PROGRAM_CODE
+                              ? getApprovedRequirementTagsForProgram(
+                                  c.course_code,
+                                  programCode,
+                                  undefined,
+                                  subplanId,
+                                )
+                              : getApprovedRequirementTagsForCourse(c.course_code);
                         const catalogTags = rawCatalogTags
                           .filter(
                             (t) =>

@@ -145,6 +145,44 @@ export function getApprovedRequirementTagsForProgram(
   return tags;
 }
 
+export function getCombinedRequirementTagsForPrograms(
+  code: string,
+  programs: Array<{ programCode: string; subplanId?: string | null }>,
+  catalogYear?: string,
+): Array<{ id: string; label: string; sourceUrl: string }> {
+  if (programs.length === 0) {
+    return getApprovedRequirementTagsForCourse(code, getDegreeProgramSpec(catalogYear));
+  }
+  if (programs.length === 1) {
+    return getApprovedRequirementTagsForProgram(
+      code,
+      programs[0].programCode,
+      catalogYear,
+      programs[0].subplanId,
+    );
+  }
+  const combined: Array<{ id: string; label: string; sourceUrl: string }> = [];
+  const seen = new Set<string>();
+  const sharedIds = new Set(["fye-node", "first-year-writing", "writing-intensive"]);
+  for (let idx = 0; idx < programs.length; idx++) {
+    const p = programs[idx];
+    const tags = getApprovedRequirementTagsForProgram(
+      code,
+      p.programCode,
+      catalogYear,
+      p.subplanId,
+    );
+    for (const tag of tags) {
+      const isShared = sharedIds.has(tag.id) || tag.id.startsWith("libed-");
+      const key = isShared ? tag.id : `${p.programCode}:${tag.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combined.push(tag);
+    }
+  }
+  return combined;
+}
+
 export function isCoursePartOfProgramMajor(
   code: string,
   spec: CseProgramSpec,

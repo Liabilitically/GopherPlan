@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { ensureProgramRecordId } from "@/lib/student/program-db";
-import { formatProgramSelectionKey } from "@/data/cse-majors";
+import {
+  formatDualProgramSelectionKey,
+  parseDualProgramSelectionKey,
+} from "@/data/cse-majors";
 
 const ProfileUpdateSchema = z.object({
-  programCode: z.string().trim().min(4).max(80).optional(),
+  programCode: z.string().trim().min(4).max(200).optional(),
   subplanId: z.string().trim().max(80).nullable().optional(),
+  secondaryProgramCode: z.string().trim().max(80).nullable().optional(),
+  secondarySubplanId: z.string().trim().max(80).nullable().optional(),
   catalogYear: z.string().trim().min(4).max(32).optional(),
   expectedGradTerm: z.string().trim().min(4).max(32).optional(),
   maxCreditsPerSemester: z.coerce.number().int().min(6).max(24).optional(),
@@ -80,27 +85,48 @@ export async function POST(request: Request) {
 
   const v = parsed.data;
   const targetYear = v.catalogYear ?? "Fall 2025";
-  let rawProgramKey = v.programCode;
+  const { data: existingProfile } = await supabase
+    .from("student_profiles")
+    .select("program_id, degree_programs(program_code)")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const joined = (
+    existingProfile as {
+      degree_programs?: { program_code?: string } | Array<{ program_code?: string }> | null;
+    } | null
+  )?.degree_programs;
+  const existingKey = Array.isArray(joined)
+    ? joined[0]?.program_code
+    : joined?.program_code;
+  const existingDual = parseDualProgramSelectionKey(existingKey);
+  const inputDual = v.programCode
+    ? parseDualProgramSelectionKey(v.programCode)
+    : existingDual;
 
-  if (!rawProgramKey) {
-    const { data: existingProfile } = await supabase
-      .from("student_profiles")
-      .select("program_id, degree_programs(program_code)")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    const joined = (
-      existingProfile as {
-        degree_programs?: { program_code?: string } | Array<{ program_code?: string }> | null;
-      } | null
-    )?.degree_programs;
-    rawProgramKey = Array.isArray(joined)
-      ? joined[0]?.program_code
-      : joined?.program_code;
-  }
+  const primaryCode = inputDual.programCode;
+  const resolvedSubplan =
+    v.subplanId !== undefined ? v.subplanId : inputDual.subplanId;
+  const secondaryCode =
+    v.secondaryProgramCode !== undefined
+      ? v.secondaryProgramCode
+      : v.programCode && v.programCode.includes("+")
+        ? inputDual.secondaryProgramCode
+        : v.programCode
+          ? existingDual.secondaryProgramCode
+          : existingDual.secondaryProgramCode;
+  const resolvedSecondarySubplan =
+    v.secondarySubplanId !== undefined
+      ? v.secondarySubplanId
+      : v.secondaryProgramCode !== undefined
+        ? null
+        : existingDual.secondarySubplanId;
 
-  const effectiveKey = v.subplanId && rawProgramKey
-    ? formatProgramSelectionKey(rawProgramKey.split(":")[0], v.subplanId)
-    : rawProgramKey;
+  const effectiveKey = formatDualProgramSelectionKey(
+    primaryCode,
+    resolvedSubplan,
+    secondaryCode,
+    resolvedSecondarySubplan,
+  );
 
   const { universityId, programId } = await ensureProgramRecordId(
     effectiveKey,

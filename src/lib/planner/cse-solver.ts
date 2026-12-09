@@ -19,7 +19,10 @@ import {
   type CseRequirementGroup,
   type CseRequirementRule,
 } from "@/data/cse-program-specs";
-import { evaluateCseProgramProgress } from "@/lib/degree-engine/cse-evaluator";
+import {
+  evaluateCseProgramProgress,
+  getRuleSpecificityPriority,
+} from "@/lib/degree-engine/cse-evaluator";
 import type { DegreeEvaluationResult, StudentCourseInput } from "@/lib/degree-engine/evaluator";
 import {
   generateSemesterSequence,
@@ -30,7 +33,7 @@ import {
 } from "@/lib/planner/solver";
 import { parseTermOrdinal } from "@/lib/planner/terms";
 
-function isSummerOnlyCourse(cat: CatalogCourse | undefined): boolean {
+export function isSummerOnlyCourse(cat: CatalogCourse | undefined): boolean {
   if (!cat || cat.offering_confidence === "unverified" || cat.typical_offerings.length === 0) {
     return false;
   }
@@ -41,7 +44,7 @@ function isSummerOnlyCourse(cat: CatalogCourse | undefined): boolean {
   );
 }
 
-function isOfferedInSeason(
+export function isOfferedInSeason(
   course: CatalogCourse | undefined,
   season: "Fall" | "Spring" | "Summer",
 ): boolean {
@@ -51,7 +54,7 @@ function isOfferedInSeason(
   return course.typical_offerings.includes(season);
 }
 
-function getCourseCredits(code: string): number {
+export function getCourseCredits(code: string): number {
   const cat = getCatalogCourse(code);
   return cat && cat.credits_min > 0 ? cat.credits_min : 3;
 }
@@ -59,24 +62,32 @@ function getCourseCredits(code: string): number {
 const STUDY_ABROAD_PREFIX_RE =
   /^(MADR|FLOR|TOLE|MONT|SIDN|SENE|DUBN|ROME|LOND|PARI|GLAS|COPEN|VIEN|SANT|AMST|BERL|PRAG|SEOU|SHAN|SYDN|TOKY)\b/;
 
-function isResearchOrHonorsSpecial(cat: CatalogCourse | undefined, code: string): boolean {
+export function isResearchOrHonorsSpecial(cat: CatalogCourse | undefined, code: string): boolean {
   if (/H$|V$/.test(code)) return true;
   if (!cat) return false;
-  return /\b(directed study|directed research|honors thesis|co-op|internship|readings)\b/i.test(
+  return /\b(directed study|directed research|honors thesis|honors seminar|cooperative industrial|industrial assignment|co-?op|internship|readings|special topics)\b/i.test(
     cat.title,
   );
 }
 
-function pickBestClauseOption(
+export function pickBestClauseOption(
   anyOf: string[],
   alreadyTakenOrPlanned: Set<string>,
   excludedSet: Set<string>,
   prefs: PlannerPreferences,
+  useVariantMatch = false,
 ): string | null {
-  const expandedTaken = expandCourseCodeVariants(alreadyTakenOrPlanned);
+  const expandedTaken = useVariantMatch
+    ? expandCourseCodeVariants(alreadyTakenOrPlanned)
+    : alreadyTakenOrPlanned;
   for (const raw of anyOf) {
     const c = normalizeCourseCode(raw);
-    if (expandedTaken.has(c) || expandedTaken.has(getCourseBaseCode(c))) return null; // Already satisfied
+    if (
+      expandedTaken.has(c) ||
+      (useVariantMatch && expandedTaken.has(getCourseBaseCode(c)))
+    ) {
+      return null; // Already satisfied
+    }
   }
   const candidates = anyOf
     .map(normalizeCourseCode)
@@ -86,6 +97,7 @@ function pickBestClauseOption(
   const scored = candidates.map((code, idx) => {
     const cat = getCatalogCourse(code);
     let score = -idx * 4; // Preserve primary UMN catalog ordering unless overridden
+    if (!cat) score -= 500;
     if (STUDY_ABROAD_PREFIX_RE.test(code)) score -= 250;
     if (isResearchOrHonorsSpecial(cat, code)) score -= 120;
     if ((cat?.prerequisites_ast.length ?? 0) > 0) {
@@ -482,7 +494,13 @@ export function generateCseProgramPlan(
           return expandedQueued.has(pn) || expandedQueued.has(getCourseBaseCode(pn));
         });
         if (!alreadySat) {
-          const picked = pickBestClauseOption(clause.anyOf, queuedCodes, excludedSet, prefs);
+          const picked = pickBestClauseOption(
+            clause.anyOf,
+            queuedCodes,
+            excludedSet,
+            prefs,
+            true,
+          );
           if (picked) {
             enqueueWithPrereqs(
               picked,
@@ -537,25 +555,33 @@ export function generateCseProgramPlan(
     return best?.sr ?? rule.subRules[0];
   };
 
-  const poolRequests: Array<{ rule: CseRequirementRule; group: CseRequirementGroup }> = [];
+  const poolRequests: Array<{
+    rule: CseRequirementRule;
+    group: CseRequirementGroup;
+    parentRuleId?: string;
+  }> = [];
 
-  const collectRuleWork = (rule: CseRequirementRule, group: CseRequirementGroup) => {
+  const collectRuleWork = (
+    rule: CseRequirementRule,
+    group: CseRequirementGroup,
+    parentRuleId?: string,
+  ) => {
     if (rule.kind === "note") return;
     if (rule.subRules.length > 0) {
       if (rule.logic === "anyOf") {
         const chosen = chooseAnyOfBranch(rule);
-        if (chosen) collectRuleWork(chosen, group);
+        if (chosen) collectRuleWork(chosen, group, rule.id);
         return;
       }
       // allOf container: if container itself defines an aggregate credit target & children are electives
-      for (const sr of rule.subRules) collectRuleWork(sr, group);
+      for (const sr of rule.subRules) collectRuleWork(sr, group, rule.id);
       if (
         rule.minCredits &&
         rule.minCredits > 0 &&
         group.category === "tech_electives" &&
         !poolRequests.some((p) => p.rule.id === rule.id)
       ) {
-        poolRequests.push({ rule, group });
+        poolRequests.push({ rule, group, parentRuleId });
       }
       return;
     }
@@ -584,7 +610,7 @@ export function generateCseProgramPlan(
     }
 
     if (rule.kind === "pool" || rule.kind === "wildcard_pool") {
-      poolRequests.push({ rule, group });
+      poolRequests.push({ rule, group, parentRuleId });
     }
   };
 
@@ -705,18 +731,45 @@ export function generateCseProgramPlan(
   const findEvalNodeById = (
     nodes: DegreeEvaluationResult["categories"],
     ruleId: string,
+    ruleName?: string,
   ): DegreeEvaluationResult["categories"][number] | null => {
-    for (const n of nodes) {
-      if (n.id === ruleId) return n;
-      if (n.children && n.children.length > 0) {
-        const hit = findEvalNodeById(n.children, ruleId);
-        if (hit) return hit;
+    const byId = (
+      list: DegreeEvaluationResult["categories"],
+    ): DegreeEvaluationResult["categories"][number] | null => {
+      for (const n of list) {
+        if (n.id === ruleId) return n;
+        if (n.children && n.children.length > 0) {
+          const hit = byId(n.children);
+          if (hit) return hit;
+        }
       }
-    }
-    return null;
+      return null;
+    };
+    const direct = byId(nodes);
+    if (direct || !ruleName) return direct;
+
+    const targetLower = ruleName.trim().toLowerCase();
+    const byName = (
+      list: DegreeEvaluationResult["categories"],
+    ): DegreeEvaluationResult["categories"][number] | null => {
+      for (const n of list) {
+        if (n.title.trim().toLowerCase() === targetLower) return n;
+        if (n.children && n.children.length > 0) {
+          const hit = byName(n.children);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    };
+    return byName(nodes);
   };
 
-  for (const { rule, group } of poolRequests) {
+  const sortedPoolRequests = [...poolRequests].sort(
+    (a, b) =>
+      getRuleSpecificityPriority(a.rule) - getRuleSpecificityPriority(b.rule),
+  );
+
+  for (const { rule, group, parentRuleId } of sortedPoolRequests) {
     if (handledRuleIds.has(rule.id)) continue;
     handledRuleIds.add(rule.id);
 
@@ -725,8 +778,17 @@ export function generateCseProgramPlan(
       if (group.category === "upper_div_wi" && !curEval.outstandingSummary.missingUpperDivMajorWi) {
         break;
       }
+      if (parentRuleId) {
+        const parentNode = findEvalNodeById(curEval.categories, parentRuleId);
+        if (
+          parentNode &&
+          (parentNode.status === "complete" || parentNode.status === "in_progress")
+        ) {
+          break;
+        }
+      }
 
-      const evalNode = findEvalNodeById(curEval.categories, rule.id);
+      const evalNode = findEvalNodeById(curEval.categories, rule.id, rule.name);
       if (evalNode) {
         if (
           evalNode.status === "complete" ||

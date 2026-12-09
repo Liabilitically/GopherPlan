@@ -55,6 +55,7 @@ export interface EvaluatedRequirementNode {
   eligibleOptions: string[];
   notes: string[];
   sourceUrl: string;
+  isOptional?: boolean;
   children?: EvaluatedRequirementNode[];
 }
 

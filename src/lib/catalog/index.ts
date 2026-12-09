@@ -136,7 +136,7 @@ export function getSummerOfferingStatus(
   return "unverified_summer";
 }
 
-const LIB_ED_TAG_TO_META: Array<{ match: string; id: string; label: string }> = [
+export const LIB_ED_TAG_TO_META: Array<{ match: string; id: string; label: string }> = [
   { match: "arts/humanities", id: "libed-ah", label: "Diversified Core: Arts/Humanities" },
   { match: "biological sciences", id: "libed-bio", label: "Diversified Core: Biological Sciences" },
   { match: "physical sciences", id: "libed-phys", label: "Diversified Core: Physical Sciences" },
