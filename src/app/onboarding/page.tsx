@@ -21,6 +21,8 @@ async function OnboardingContent() {
       <PortalNav userEmail={ctx.user?.email} />
       <main id="main-content" className="mx-auto w-full max-w-[54rem] flex-1 px-5 py-8">
         <OnboardingForm
+          initialProgramCode={ctx.programCode}
+          initialSubplanId={ctx.subplanId}
           initialCatalogYear={ctx.profile?.catalog_year ?? "Fall 2025"}
           initialGradTerm={ctx.profile?.expected_grad_term ?? "Spring 2029"}
           initialMaxCredits={ctx.profile?.max_credits_per_semester ?? 16}

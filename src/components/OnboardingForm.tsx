@@ -12,8 +12,13 @@ import { Label, Separator } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { InfoTip } from "@/components/ui/info-tip";
+import {
+  CSE_MAJORS,
+  DEFAULT_PROGRAM_CODE,
+  getCseMajorSummary,
+} from "@/data/cse-majors";
 
-const CAREER_TRACKS = [
+const EE_CAREER_TRACKS = [
   { id: "embedded-systems", label: "Embedded Systems & Microcontrollers" },
   { id: "controls-robotics", label: "Controls, Robotics & Autonomy" },
   { id: "power-energy", label: "Power Systems, Drives & Energy" },
@@ -24,7 +29,18 @@ const CAREER_TRACKS = [
   { id: "biomedical", label: "Biomedical Instrumentation" },
 ];
 
+const GENERAL_CSE_TRACKS = [
+  { id: "software-ai", label: "Software Engineering, AI & Data Science" },
+  { id: "systems-hardware", label: "Systems, Hardware & Embedded Design" },
+  { id: "controls-robotics", label: "Robotics, Controls & Autonomy" },
+  { id: "energy-sustainability", label: "Energy, Environment & Infrastructure" },
+  { id: "biomedical-health", label: "Bioengineering & Health Technology" },
+  { id: "research-grad", label: "Research, Modeling & Graduate School" },
+];
+
 export function OnboardingForm({
+  initialProgramCode = DEFAULT_PROGRAM_CODE,
+  initialSubplanId = null,
   initialCatalogYear = "Fall 2025",
   initialGradTerm = "Spring 2029",
   initialMaxCredits = 16,
@@ -33,6 +49,8 @@ export function OnboardingForm({
   initialDislikedSubjects = [],
   gradTermOptions,
 }: {
+  initialProgramCode?: string;
+  initialSubplanId?: string | null;
   initialCatalogYear?: string;
   initialGradTerm?: string;
   initialMaxCredits?: number;
@@ -42,6 +60,11 @@ export function OnboardingForm({
   gradTermOptions?: string[];
 }) {
   const router = useRouter();
+  const [programCode, setProgramCode] = useState(initialProgramCode);
+  const [subplanId, setSubplanId] = useState<string | null>(initialSubplanId);
+  const selectedMajor = getCseMajorSummary(programCode);
+  const careerTrackOptions =
+    programCode === DEFAULT_PROGRAM_CODE ? EE_CAREER_TRACKS : GENERAL_CSE_TRACKS;
   const [catalogYear, setCatalogYear] = useState(initialCatalogYear);
   const [expectedGradTerm, setExpectedGradTerm] = useState(initialGradTerm);
   const termOptions =
@@ -94,6 +117,8 @@ export function OnboardingForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          programCode,
+          subplanId,
           catalogYear,
           expectedGradTerm,
           maxCreditsPerSemester: resolvedMaxCredits,
@@ -160,10 +185,42 @@ export function OnboardingForm({
 
               <div className="space-y-1.5">
                 <Label htmlFor="ob-major">Major / Degree</Label>
-                <Select id="ob-major" name="major" defaultValue="026421707">
-                  <option value="026421707">Electrical Engineering B.E.E. (026421707)</option>
+                <Select
+                  id="ob-major"
+                  name="major"
+                  value={programCode}
+                  onChange={(e) => {
+                    const nextCode = e.target.value;
+                    setProgramCode(nextCode);
+                    const nextMajor = getCseMajorSummary(nextCode);
+                    setSubplanId(nextMajor.defaultSubplanId);
+                  }}
+                >
+                  {CSE_MAJORS.map((m) => (
+                    <option key={m.programCode} value={m.programCode}>
+                      {m.displayName} ({m.programCode})
+                    </option>
+                  ))}
                 </Select>
               </div>
+
+              {selectedMajor.subplans.length > 0 ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor="ob-subplan">Sub-Plan / Specialization</Label>
+                  <Select
+                    id="ob-subplan"
+                    name="subplan"
+                    value={subplanId ?? selectedMajor.defaultSubplanId ?? ""}
+                    onChange={(e) => setSubplanId(e.target.value || null)}
+                  >
+                    {selectedMajor.subplans.map((sp) => (
+                      <option key={sp.id} value={sp.id}>
+                        {sp.label}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ) : null}
 
               <div className="space-y-1.5">
                 <Label htmlFor="ob-catalog-year">Catalog Year</Label>
@@ -248,7 +305,7 @@ export function OnboardingForm({
             </div>
 
             <div className="grid gap-2.5 sm:grid-cols-2">
-              {CAREER_TRACKS.map((track) => {
+              {careerTrackOptions.map((track) => {
                 const checked = careerInterests.includes(track.id);
                 return (
                   <label

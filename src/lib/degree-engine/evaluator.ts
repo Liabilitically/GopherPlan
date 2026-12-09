@@ -7,6 +7,8 @@ import {
   getDegreeProgramSpec,
   type DegreeProgramCatalogSpec,
 } from "@/data/umn-ee-catalog-rules";
+import { DEFAULT_PROGRAM_CODE, parseProgramSelectionKey } from "@/data/cse-majors";
+import { evaluateCseProgramProgress } from "@/lib/degree-engine/cse-evaluator";
 
 export interface StudentCourseInput {
   course_code: string;
@@ -206,8 +208,19 @@ export function evaluateDegreeProgress(
   options?: {
     studentIsTransfer?: boolean;
     breadthOverrides?: Record<string, string>;
+    programCode?: string | null;
+    subplanId?: string | null;
   },
 ): DegreeEvaluationResult {
+  if (options?.programCode) {
+    const { programCode, subplanId } = parseProgramSelectionKey(options.programCode);
+    if (programCode !== DEFAULT_PROGRAM_CODE) {
+      return evaluateCseProgramProgress(inputCourses, programCode, catalogYear, {
+        studentIsTransfer: options.studentIsTransfer,
+        subplanId: options.subplanId ?? subplanId,
+      });
+    }
+  }
   const spec: DegreeProgramCatalogSpec = getDegreeProgramSpec(catalogYear);
   const ambiguousCourses = inputCourses.filter((c) => c.status === "needs_review");
 

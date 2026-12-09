@@ -12,6 +12,15 @@ import {
   getDegreeProgramSpec,
   type DegreeProgramCatalogSpec,
 } from "@/data/umn-ee-catalog-rules";
+import { DEFAULT_PROGRAM_CODE, parseProgramSelectionKey } from "@/data/cse-majors";
+import {
+  getApprovedRequirementTagsForProgram,
+  getCseProgramSpec,
+} from "@/data/cse-program-specs";
+import {
+  collectCseFeasibilityNotes,
+  generateCseProgramPlan,
+} from "@/lib/planner/cse-solver";
 import {
   evaluateDegreeProgress,
   type DegreeEvaluationResult,
@@ -34,6 +43,8 @@ export {
 export type PlanStrategy = "balanced" | "gpa" | "career";
 
 export interface PlannerPreferences {
+  programCode?: string | null;
+  subplanId?: string | null;
   catalogYear: string;
   targetGradTerm: string;
   maxCreditsPerSemester: number;
@@ -75,6 +86,8 @@ export interface PlannedSemester {
 }
 
 export interface GeneratedGraduationPlan {
+  programCode?: string;
+  subplanId?: string | null;
   strategy: PlanStrategy;
   catalogYear: string;
   targetGradTerm: string;
@@ -271,6 +284,12 @@ export function generateGraduationPlan(
   existingCourses: StudentCourseInput[],
   prefs: PlannerPreferences,
 ): GeneratedGraduationPlan {
+  if (prefs.programCode) {
+    const { programCode } = parseProgramSelectionKey(prefs.programCode);
+    if (programCode !== DEFAULT_PROGRAM_CODE) {
+      return generateCseProgramPlan(existingCourses, prefs);
+    }
+  }
   const spec = getDegreeProgramSpec(prefs.catalogYear);
   const preEval = evaluateDegreeProgress(existingCourses, prefs.catalogYear, {
     studentIsTransfer: prefs.studentIsTransfer,
@@ -1077,6 +1096,8 @@ export function generateGraduationPlan(
   );
 
   return {
+    programCode: DEFAULT_PROGRAM_CODE,
+    subplanId: null,
     strategy: prefs.strategy,
     catalogYear: spec.catalogYear,
     targetGradTerm: prefs.targetGradTerm,
@@ -1174,9 +1195,14 @@ export function recomputePlanWithSemesters(
   prefs: PlannerPreferences,
 ): GeneratedGraduationPlan {
   const syncedSemesters = ensureSummerSemestersPresent(rawSemesters, prefs);
+  const { programCode, subplanId } = parseProgramSelectionKey(prefs.programCode);
+  const resolvedSubplan = prefs.subplanId ?? subplanId;
   const spec = getDegreeProgramSpec(prefs.catalogYear);
+  const cseSpec = programCode !== DEFAULT_PROGRAM_CODE ? getCseProgramSpec(programCode) : undefined;
   const preEval = evaluateDegreeProgress(existingCourses, prefs.catalogYear, {
     studentIsTransfer: prefs.studentIsTransfer,
+    programCode,
+    subplanId: resolvedSubplan,
   });
 
   const existingByTerm = new Map<string, Map<string, StudentCourseInput>>();
@@ -1234,7 +1260,14 @@ export function recomputePlanWithSemesters(
             : cat?.credits_min && cat.credits_min > 0
               ? cat.credits_min
               : 3;
-        const tags = getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
+        const tags = cseSpec
+          ? getApprovedRequirementTagsForProgram(
+              normCode,
+              programCode,
+              prefs.catalogYear,
+              resolvedSubplan,
+            ).map((t) => t.label)
+          : getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
         const reqs =
           tags.length > 0
             ? tags
@@ -1269,7 +1302,14 @@ export function recomputePlanWithSemesters(
           : c.credits && c.credits > 0
             ? c.credits
             : 3;
-      const tags = getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
+      const tags = cseSpec
+        ? getApprovedRequirementTagsForProgram(
+            normCode,
+            programCode,
+            prefs.catalogYear,
+            resolvedSubplan,
+          ).map((t) => t.label)
+        : getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
       const reqs =
         c.satisfiesRequirements && c.satisfiesRequirements.length > 0
           ? c.satisfiesRequirements
@@ -1316,6 +1356,8 @@ export function recomputePlanWithSemesters(
 
   const postEval = evaluateDegreeProgress(combinedCourses, prefs.catalogYear, {
     studentIsTransfer: prefs.studentIsTransfer,
+    programCode,
+    subplanId: resolvedSubplan,
   });
 
   const extraNotes: string[] = [];
@@ -1351,12 +1393,16 @@ export function recomputePlanWithSemesters(
     return formatted;
   });
 
-  const dedupedNotes = collectFeasibilityNotes(postEval, extraNotes);
+  const dedupedNotes = cseSpec
+    ? collectCseFeasibilityNotes(postEval, cseSpec, extraNotes)
+    : collectFeasibilityNotes(postEval, extraNotes);
   const totalPlannedCredits = Number(
     semesters.reduce((sum, s) => sum + s.totalCredits, 0).toFixed(2),
   );
 
   return {
+    programCode,
+    subplanId: resolvedSubplan,
     strategy: prefs.strategy,
     catalogYear: spec.catalogYear,
     targetGradTerm: prefs.targetGradTerm,
@@ -1426,8 +1472,18 @@ export function replaceCourseInPlan(
   const normOld = normalizeCourseCode(oldCourseCode);
   const normNew = normalizeCourseCode(newCourseCode);
   const spec = getDegreeProgramSpec(prefs.catalogYear);
+  const { programCode, subplanId } = parseProgramSelectionKey(prefs.programCode);
   const cat = getCatalogCourse(normNew);
-  const tags = getApprovedRequirementTagsForCourse(normNew, spec).map((t) => t.label);
+  const tags = (
+    programCode !== DEFAULT_PROGRAM_CODE
+      ? getApprovedRequirementTagsForProgram(
+          normNew,
+          programCode,
+          prefs.catalogYear,
+          prefs.subplanId ?? subplanId,
+        )
+      : getApprovedRequirementTagsForCourse(normNew, spec)
+  ).map((t) => t.label);
   const reqs = tags.length > 0 ? tags : ["Degree Elective"];
   const why = `Selected by you to replace ${normOld} in ${term}.`;
 
@@ -1495,8 +1551,18 @@ export function addCourseToPlan(
   const normCode = normalizeCourseCode(courseCode);
   const parsedTerm = parseTermOrdinal(term);
   const spec = getDegreeProgramSpec(prefs.catalogYear);
+  const { programCode, subplanId } = parseProgramSelectionKey(prefs.programCode);
   const cat = getCatalogCourse(normCode);
-  const tags = getApprovedRequirementTagsForCourse(normCode, spec).map((t) => t.label);
+  const tags = (
+    programCode !== DEFAULT_PROGRAM_CODE
+      ? getApprovedRequirementTagsForProgram(
+          normCode,
+          programCode,
+          prefs.catalogYear,
+          prefs.subplanId ?? subplanId,
+        )
+      : getApprovedRequirementTagsForCourse(normCode, spec)
+  ).map((t) => t.label);
   const reqs = tags.length > 0 ? tags : ["Degree Elective"];
   const why = `Added by you to ${term}.`;
 
@@ -1662,7 +1728,7 @@ export function resolveStudentPlan(
   ) {
     const firstOrd = parseTermOrdinal(rawSemesters[0]?.term ?? "")?.order ?? 0;
     const nextUpcomingOrd = parseTermOrdinal(getNextPlanningTerm(refDate))?.order ?? 0;
-    if (firstOrd > 0 && firstOrd <= nextUpcomingOrd) {
+    if (firstOrd > 0 && firstOrd === nextUpcomingOrd) {
       return recomputePlanWithSemesters(
         existingCourses,
         ensureSummerSemestersPresent(rawSemesters, prefs),
@@ -1686,9 +1752,11 @@ export function getLockedPlannedCourseInputs(
     semesters?: unknown;
   } | null,
   catalogYear?: string | null,
+  programCodeOrKey?: string | null,
 ): StudentCourseInput[] {
   if (!savedPlan) return [];
   const spec = getDegreeProgramSpec(catalogYear);
+  const { programCode, subplanId } = parseProgramSelectionKey(programCodeOrKey);
   const existingSet = new Set(
     existingCourses
       .filter((c) => c.status !== "needs_review")
@@ -1722,7 +1790,11 @@ export function getLockedPlannedCourseInputs(
   for (const [code, term] of lockedMap.entries()) {
     const cat = getCatalogCourse(code);
     const credits = cat?.credits_min && cat.credits_min > 0 ? cat.credits_min : 3;
-    const tags = getApprovedRequirementTagsForCourse(code, spec).map((t) => t.label);
+    const tags = (
+      programCode !== DEFAULT_PROGRAM_CODE
+        ? getApprovedRequirementTagsForProgram(code, programCode, catalogYear ?? undefined, subplanId)
+        : getApprovedRequirementTagsForCourse(code, spec)
+    ).map((t) => t.label);
     out.push({
       course_code: code,
       title: cat?.title ?? code,

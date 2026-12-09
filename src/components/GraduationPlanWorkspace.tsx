@@ -17,6 +17,7 @@ import {
   Search,
   X,
   Info,
+  Loader2,
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import type {
@@ -29,6 +30,7 @@ import { getUpcomingGraduationTerms, parseTermOrdinal } from "@/lib/planner/term
 import {
   getAddableCourseOptions,
   getEligibleReplacementOptions,
+  type ReplacementCandidateOption,
 } from "@/lib/planner/replacements";
 import { getSummerOfferingStatus } from "@/lib/catalog";
 import { downloadGraduationPlanPdf } from "@/lib/planner/pdf-export";
@@ -108,6 +110,8 @@ export function GraduationPlanWorkspace({
   const [coursePicker, setCoursePicker] = useState<CoursePickerState>(null);
   const [pickerQuery, setPickerQuery] = useState("");
   const [pickerFilter, setPickerFilter] = useState<"all" | "exact" | "ready">("all");
+  const [pickerOptions, setPickerOptions] = useState<ReplacementCandidateOption[]>([]);
+  const [pickerLoading, setPickerLoading] = useState(false);
   const pickerDialogRef = useRef<HTMLDialogElement>(null);
 
   const parsedCreditsNum = Number(maxCreditsInput);
@@ -131,23 +135,41 @@ export function GraduationPlanWorkspace({
     else if (!coursePicker && dlg.open) dlg.close();
   }, [coursePicker]);
 
-  const pickerOptions = useMemo(() => {
-    if (!coursePicker) return [];
-    if (coursePicker.mode === "replace") {
-      return getEligibleReplacementOptions({
-        targetCourseCode: coursePicker.course.courseCode,
-        targetTerm: coursePicker.term,
-        plan,
-        existingCourses: initialCourses,
-        careerInterests: initialCareerInterests,
-      });
-    }
-    return getAddableCourseOptions({
-      targetTerm: coursePicker.term,
-      plan,
-      existingCourses: initialCourses,
-      careerInterests: initialCareerInterests,
+  useEffect(() => {
+    if (!coursePicker) return;
+    let cancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const rafId = requestAnimationFrame(() => {
+      timerId = setTimeout(() => {
+        if (cancelled) return;
+        const computed =
+          coursePicker.mode === "replace"
+            ? getEligibleReplacementOptions({
+                targetCourseCode: coursePicker.course.courseCode,
+                targetTerm: coursePicker.term,
+                plan,
+                existingCourses: initialCourses,
+                careerInterests: initialCareerInterests,
+              })
+            : getAddableCourseOptions({
+                targetTerm: coursePicker.term,
+                plan,
+                existingCourses: initialCourses,
+                careerInterests: initialCareerInterests,
+              });
+        if (!cancelled) {
+          setPickerOptions(computed);
+          setPickerLoading(false);
+        }
+      }, 0);
     });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, [coursePicker, plan, initialCourses, initialCareerInterests]);
 
   const filteredPickerOptions = useMemo(() => {
@@ -202,6 +224,8 @@ export function GraduationPlanWorkspace({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          programCode: plan.programCode,
+          subplanId: plan.subplanId,
           strategy: "balanced",
           targetGradTerm,
           maxCreditsPerSemester: resolvedMax,
@@ -323,6 +347,8 @@ export function GraduationPlanWorkspace({
   const openCoursePicker = (nextState: NonNullable<CoursePickerState>) => {
     setPickerQuery("");
     setPickerFilter(nextState.mode === "replace" ? "exact" : "all");
+    setPickerOptions([]);
+    setPickerLoading(true);
     setCoursePicker(nextState);
   };
 
@@ -961,9 +987,11 @@ export function GraduationPlanWorkspace({
                       <Select
                         id="picker-term-select"
                         value={coursePicker.term}
-                        onChange={(e) =>
-                          setCoursePicker({ mode: "add", term: e.target.value })
-                        }
+                        onChange={(e) => {
+                          setPickerOptions([]);
+                          setPickerLoading(true);
+                          setCoursePicker({ mode: "add", term: e.target.value });
+                        }}
                         className="h-8 min-h-8 w-auto py-0.5 px-2.5 text-xs"
                       >
                         {semesterTerms.map((t) => (
@@ -1042,30 +1070,34 @@ export function GraduationPlanWorkspace({
                     ? ([
                         [
                           "exact",
-                          `Full Match (${pickerOptions.filter((o) => o.matchLevel === "exact_fit").length})`,
+                          `Full Match (${pickerLoading ? "…" : pickerOptions.filter((o) => o.matchLevel === "exact_fit").length})`,
                         ],
-                        ["all", `All Credit-Eligible (${pickerOptions.length})`],
+                        ["all", `All Credit-Eligible (${pickerLoading ? "…" : pickerOptions.length})`],
                         [
                           "ready",
                           `Ready in ${coursePicker.term} (${
-                            pickerOptions.filter(
-                              (o) => o.offeredInTargetSeason && o.prerequisitesMetForTerm,
-                            ).length
+                            pickerLoading
+                              ? "…"
+                              : pickerOptions.filter(
+                                  (o) => o.offeredInTargetSeason && o.prerequisitesMetForTerm,
+                                ).length
                           })`,
                         ],
                       ] as const)
                     : ([
-                        ["all", `All Courses (${pickerOptions.length})`],
+                        ["all", `All Courses (${pickerLoading ? "…" : pickerOptions.length})`],
                         [
                           "exact",
-                          `Helps Open Requirements (${pickerOptions.filter((o) => o.matchLevel === "exact_fit").length})`,
+                          `Helps Open Requirements (${pickerLoading ? "…" : pickerOptions.filter((o) => o.matchLevel === "exact_fit").length})`,
                         ],
                         [
                           "ready",
                           `Ready in ${coursePicker.term} (${
-                            pickerOptions.filter(
-                              (o) => o.offeredInTargetSeason && o.prerequisitesMetForTerm,
-                            ).length
+                            pickerLoading
+                              ? "…"
+                              : pickerOptions.filter(
+                                  (o) => o.offeredInTargetSeason && o.prerequisitesMetForTerm,
+                                ).length
                           })`,
                         ],
                       ] as const)
@@ -1074,6 +1106,7 @@ export function GraduationPlanWorkspace({
                       key={val}
                       active={pickerFilter === val}
                       aria-pressed={pickerFilter === val}
+                      disabled={pickerLoading}
                       onClick={() => setPickerFilter(val)}
                     >
                       {label}
@@ -1081,14 +1114,48 @@ export function GraduationPlanWorkspace({
                   ))}
                 </TabsList>
                 <span className="text-xs text-zinc-500">
-                  <strong className="font-code text-zinc-900">{filteredPickerOptions.length}</strong>{" "}
-                  shown
+                  {pickerLoading ? (
+                    <span className="inline-flex items-center gap-1.5 text-zinc-600">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6d001f]" aria-hidden="true" />
+                      Loading options...
+                    </span>
+                  ) : (
+                    <>
+                      <strong className="font-code text-zinc-900">
+                        {filteredPickerOptions.length}
+                      </strong>{" "}
+                      shown
+                    </>
+                  )}
                 </span>
               </div>
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3 bg-zinc-50/50">
-              {filteredPickerOptions.length === 0 ? (
+              {pickerLoading ? (
+                <Card>
+                  <CardContent
+                    role="status"
+                    aria-live="polite"
+                    className="flex flex-col items-center justify-center gap-3 p-10 text-center"
+                  >
+                    <Loader2
+                      className="h-6 w-6 animate-spin text-[#6d001f]"
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium text-zinc-950">
+                        {coursePicker.mode === "replace"
+                          ? `Finding replacement courses for ${coursePicker.course.courseCode}...`
+                          : `Fetching eligible courses for ${coursePicker.term}...`}
+                      </p>
+                      <p className="text-xs text-zinc-500">
+                        Checking degree requirements, prerequisites, and term availability.
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : filteredPickerOptions.length === 0 ? (
                 <Card>
                   <CardContent className="p-6 text-center space-y-1.5">
                     <p className="text-sm font-medium text-zinc-950">

@@ -1,12 +1,17 @@
 import { connection } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getEnvStatus } from "@/lib/env";
+import {
+  DEFAULT_PROGRAM_CODE,
+  parseProgramSelectionKey,
+} from "@/data/cse-majors";
 
 export interface StudentProfileRecord {
   user_id: string;
   email: string | null;
   university_id: string | null;
   program_id: string | null;
+  program_code?: string | null;
   catalog_year: string;
   expected_grad_term: string;
   max_credits_per_semester: number;
@@ -73,6 +78,8 @@ export interface StudentPortalContext {
   env: ReturnType<typeof getEnvStatus>;
   user: { id: string; email: string | null } | null;
   profile: StudentProfileRecord | null;
+  programCode: string;
+  subplanId: string | null;
   latestReport: ApasReportRecord | null;
   courses: StudentCourseRecord[];
   activePlan: GraduationPlanRecord | null;
@@ -88,6 +95,8 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
       env,
       user: null,
       profile: null,
+      programCode: DEFAULT_PROGRAM_CODE,
+      subplanId: null,
       latestReport: null,
       courses: [],
       activePlan: null,
@@ -103,6 +112,8 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
       env,
       user: null,
       profile: null,
+      programCode: DEFAULT_PROGRAM_CODE,
+      subplanId: null,
       latestReport: null,
       courses: [],
       activePlan: null,
@@ -113,7 +124,7 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
     await Promise.all([
       supabase
         .from("student_profiles")
-        .select("*")
+        .select("*, degree_programs(program_code)")
         .eq("user_id", user.id)
         .maybeSingle(),
       supabase
@@ -138,10 +149,19 @@ export async function getStudentPortalContext(): Promise<StudentPortalContext> {
         .maybeSingle(),
     ]);
 
+  const rawJoined = (profile as { degree_programs?: { program_code?: string } | Array<{ program_code?: string }> | null } | null)
+    ?.degree_programs;
+  const joinedCode = Array.isArray(rawJoined)
+    ? rawJoined[0]?.program_code
+    : rawJoined?.program_code;
+  const { programCode, subplanId } = parseProgramSelectionKey(joinedCode);
+
   return {
     env,
     user: { id: user.id, email: user.email ?? null },
     profile: (profile as StudentProfileRecord | null) ?? null,
+    programCode,
+    subplanId,
     latestReport: (report as ApasReportRecord | null) ?? null,
     courses: (courses as StudentCourseRecord[] | null) ?? [],
     activePlan: (plan as GraduationPlanRecord | null) ?? null,

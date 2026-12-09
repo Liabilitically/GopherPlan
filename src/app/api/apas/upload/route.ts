@@ -5,6 +5,11 @@ import { extractPdfPages } from "@/lib/apas/pdf-extractor";
 import { parseApasPages } from "@/lib/apas/parser";
 import { evaluateDegreeProgress } from "@/lib/degree-engine/evaluator";
 import { generateGraduationPlan } from "@/lib/planner/solver";
+import { ensureProgramRecordId } from "@/lib/student/program-db";
+import {
+  DEFAULT_PROGRAM_CODE,
+  detectProgramCodeFromApasHeader,
+} from "@/data/cse-majors";
 
 const MAX_PDF_BYTES = 15 * 1024 * 1024;
 
@@ -80,7 +85,7 @@ export async function POST(request: Request) {
 
   const { data: profile } = await supabase
     .from("student_profiles")
-    .select("*")
+    .select("*, degree_programs(program_code)")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -89,29 +94,34 @@ export async function POST(request: Request) {
   const resolvedGradTerm =
     audit.expected_grad_term ?? profile?.expected_grad_term ?? "Spring 2029";
 
-  const { data: uni } = await supabase
-    .from("universities")
-    .select("id")
-    .eq("slug", "umn-tc")
-    .maybeSingle();
+  const joined = (
+    profile as {
+      degree_programs?: { program_code?: string } | Array<{ program_code?: string }> | null;
+    } | null
+  )?.degree_programs;
+  const profileProgramKey = Array.isArray(joined)
+    ? joined[0]?.program_code
+    : joined?.program_code;
 
-  let programId: string | null = profile?.program_id ?? null;
-  if (!programId && uni?.id) {
-    const { data: prog } = await supabase
-      .from("degree_programs")
-      .select("id")
-      .eq("university_id", uni.id)
-      .eq("program_code", "026421707")
-      .eq("catalog_year", resolvedCatalogYear)
-      .maybeSingle();
-    programId = prog?.id ?? null;
-  }
+  const detectedCode = detectProgramCodeFromApasHeader(
+    audit.student_program,
+    extracted.pages[0]?.text,
+  );
+  const chosenProgramKey =
+    profileProgramKey ?? detectedCode ?? DEFAULT_PROGRAM_CODE;
+  const {
+    universityId,
+    programId: ensuredProgramId,
+    programCode,
+    subplanId,
+  } = await ensureProgramRecordId(chosenProgramKey, resolvedCatalogYear, supabase);
+  const programId = ensuredProgramId ?? profile?.program_id ?? null;
 
   await supabase.from("student_profiles").upsert(
     {
       user_id: user.id,
       email: user.email ?? null,
-      ...(uni?.id ? { university_id: uni.id } : {}),
+      ...(universityId ? { university_id: universityId } : {}),
       ...(programId ? { program_id: programId } : {}),
       catalog_year: resolvedCatalogYear,
       expected_grad_term: resolvedGradTerm,
@@ -210,8 +220,13 @@ export async function POST(request: Request) {
     applied_requirements: c.applied_requirements ?? [],
   }));
 
-  const evaluation = evaluateDegreeProgress(courseInputs, resolvedCatalogYear);
+  const evaluation = evaluateDegreeProgress(courseInputs, resolvedCatalogYear, {
+    programCode,
+    subplanId,
+  });
   const plan = generateGraduationPlan(courseInputs, {
+    programCode,
+    subplanId,
     catalogYear: resolvedCatalogYear,
     targetGradTerm: resolvedGradTerm,
     maxCreditsPerSemester: profile?.max_credits_per_semester ?? 16,

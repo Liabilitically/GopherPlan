@@ -1,4 +1,5 @@
 import rawCourses from "@/data/umn-ee-courses.json";
+import rawExtraCseCourses from "@/data/umn-cse-courses-extra.json";
 import {
   getDegreeProgramSpec,
   type DegreeProgramCatalogSpec,
@@ -56,17 +57,57 @@ export function normalizeCourseCode(raw: string): string {
   return cleaned.replace(/\s+/g, " ");
 }
 
+/**
+ * Strips trailing UMN Writing Intensive / Honors suffixes (W, H, V) on 4-digit
+ * course numbers so prerequisites like "PHYS 1302" also accept "PHYS 1302W".
+ */
+export function getCourseBaseCode(raw: string): string {
+  const norm = normalizeCourseCode(raw);
+  const m = norm.match(/^([A-Z]{2,5}\s+\d{4})[WHV]$/);
+  return m ? m[1] : norm;
+}
+
+export function expandCourseCodeVariants(codes: Iterable<string>): Set<string> {
+  const out = new Set<string>();
+  for (const raw of codes) {
+    const norm = normalizeCourseCode(raw);
+    out.add(norm);
+    out.add(getCourseBaseCode(norm));
+  }
+  return out;
+}
+
+export function doesCourseMatchPrereqCode(
+  takenCourseCode: string,
+  requiredCourseCode: string,
+): boolean {
+  const takenNorm = normalizeCourseCode(takenCourseCode);
+  const reqNorm = normalizeCourseCode(requiredCourseCode);
+  return (
+    takenNorm === reqNorm ||
+    getCourseBaseCode(takenNorm) === getCourseBaseCode(reqNorm)
+  );
+}
+
 export function extractCourseLevel(code: string): number {
   const norm = normalizeCourseCode(code);
   const m = norm.match(/\s(\d)\d{3}/);
   return m ? Number(m[1]) * 1000 : 0;
 }
 
-const COURSE_LIST = rawCourses as CatalogCourse[];
+const EE_COURSES = rawCourses as CatalogCourse[];
+const EXTRA_COURSES = rawExtraCseCourses as CatalogCourse[];
 const COURSE_MAP = new Map<string, CatalogCourse>();
-for (const c of COURSE_LIST) {
+for (const c of EE_COURSES) {
   COURSE_MAP.set(normalizeCourseCode(c.code), c);
 }
+for (const c of EXTRA_COURSES) {
+  const norm = normalizeCourseCode(c.code);
+  if (!COURSE_MAP.has(norm)) {
+    COURSE_MAP.set(norm, c);
+  }
+}
+const COURSE_LIST = Array.from(COURSE_MAP.values());
 
 export function getAllCatalogCourses(): CatalogCourse[] {
   return COURSE_LIST;
@@ -269,15 +310,24 @@ export function arePrerequisitesMet(
     return { met: true, missingStrict: [], missingConcurrent: [] };
   }
 
+  const expandedPrior = expandCourseCodeVariants(completedSet);
+  const expandedCurrent = expandCourseCodeVariants(currentTermSet);
+
   const missingStrict: string[][] = [];
   const missingConcurrent: string[][] = [];
 
   for (const clause of course.prerequisites_ast) {
-    const anyPrior = clause.anyOf.some((c) => completedSet.has(normalizeCourseCode(c)));
+    const anyPrior = clause.anyOf.some((c) => {
+      const norm = normalizeCourseCode(c);
+      return expandedPrior.has(norm) || expandedPrior.has(getCourseBaseCode(norm));
+    });
     if (anyPrior) continue;
 
     if (clause.allowConcurrent) {
-      const anyCurrent = clause.anyOf.some((c) => currentTermSet.has(normalizeCourseCode(c)));
+      const anyCurrent = clause.anyOf.some((c) => {
+        const norm = normalizeCourseCode(c);
+        return expandedCurrent.has(norm) || expandedCurrent.has(getCourseBaseCode(norm));
+      });
       if (!anyCurrent) {
         missingConcurrent.push(clause.anyOf);
       }

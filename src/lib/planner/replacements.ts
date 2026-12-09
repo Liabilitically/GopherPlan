@@ -1,14 +1,19 @@
 import {
   arePrerequisitesMet,
+  doesCourseMatchPrereqCode,
+  expandCourseCodeVariants,
   getAllCatalogCourses,
   getApprovedRequirementTagsForCourse,
   getCatalogCourse,
+  getCourseBaseCode,
   getSummerOfferingStatus,
   normalizeCourseCode,
   type GradeStats,
   type OfferingConfidence,
 } from "@/lib/catalog";
 import { getDegreeProgramSpec } from "@/data/umn-ee-catalog-rules";
+import { DEFAULT_PROGRAM_CODE, parseProgramSelectionKey } from "@/data/cse-majors";
+import { getApprovedRequirementTagsForProgram } from "@/data/cse-program-specs";
 import {
   evaluateDegreeProgress,
   type StudentCourseInput,
@@ -122,6 +127,9 @@ export function getEligibleReplacementOptions({
 }): ReplacementCandidateOption[] {
   const targetNorm = normalizeCourseCode(targetCourseCode);
   const spec = getDegreeProgramSpec(plan.catalogYear);
+  const { programCode, subplanId } = parseProgramSelectionKey(plan.programCode);
+  const resolvedSubplan = plan.subplanId ?? subplanId;
+  const isCustomMajor = programCode !== DEFAULT_PROGRAM_CODE;
   const targetSemIndex = plan.semesters.findIndex((s) => s.term === targetTerm);
   if (targetSemIndex < 0) return [];
 
@@ -184,9 +192,13 @@ export function getEligibleReplacementOptions({
 
   const evalBefore = evaluateDegreeProgress(withTargetCombined, plan.catalogYear, {
     studentIsTransfer,
+    programCode,
+    subplanId: resolvedSubplan,
   });
   const evalWithout = evaluateDegreeProgress(withoutTargetCombined, plan.catalogYear, {
     studentIsTransfer,
+    programCode,
+    subplanId: resolvedSubplan,
   });
 
   const beforeOut = evalBefore.outstandingSummary;
@@ -197,6 +209,71 @@ export function getEligibleReplacementOptions({
   const missingReqBefore = new Set(beforeOut.missingRequiredCourses);
   const missingAdmIdsBefore = new Set(beforeOut.missingAdmissionGroups.map((g) => g.id));
   const missingFndIdsBefore = new Set(beforeOut.missingFoundationalGroups.map((g) => g.id));
+
+  // Identify every prerequisite clause on downstream courses that currently relies on `targetNorm`
+  const basePriorCompleted = new Set<string>();
+  for (const c of existingCourses) {
+    if (c.status === "needs_review") continue;
+    const norm = normalizeCourseCode(c.course_code);
+    const cOrd = c.term ? parseTermOrdinal(c.term)?.order ?? 0 : 0;
+    if (c.status === "completed" || cOrd < targetOrd) {
+      basePriorCompleted.add(norm);
+    }
+  }
+  const requiredByDownstream: Array<{
+    dependentCode: string;
+    clauseAnyOf: string[];
+  }> = [];
+
+  for (let semIdx = targetSemIndex; semIdx < plan.semesters.length; semIdx++) {
+    const depSem = plan.semesters[semIdx];
+    const priorExcludingTarget = new Set<string>(basePriorCompleted);
+    for (let k = 0; k < semIdx; k++) {
+      for (const pc of plan.semesters[k].courses) {
+        if (plan.semesters[k].term === targetTerm && pc.courseCode === targetNorm) continue;
+        priorExcludingTarget.add(pc.courseCode);
+      }
+    }
+    const currentExcludingTarget = new Set<string>(
+      depSem.courses
+        .filter((pc) => !(depSem.term === targetTerm && pc.courseCode === targetNorm))
+        .map((pc) => pc.courseCode),
+    );
+    const expPriorExcl = expandCourseCodeVariants(priorExcludingTarget);
+    const expCurrentExcl = expandCourseCodeVariants(currentExcludingTarget);
+
+    for (const depCourse of depSem.courses) {
+      if (depCourse.isPlaceholder) continue;
+      if (semIdx === targetSemIndex && depCourse.courseCode === targetNorm) continue;
+      const depCat = getCatalogCourse(depCourse.courseCode);
+      if (!depCat || depCat.prerequisites_ast.length === 0) continue;
+
+      for (const clause of depCat.prerequisites_ast) {
+        if (semIdx === targetSemIndex && !clause.allowConcurrent) continue;
+        const targetMatchesClause = clause.anyOf.some((req) =>
+          doesCourseMatchPrereqCode(targetNorm, req),
+        );
+        if (!targetMatchesClause) continue;
+
+        const alreadyCoveredWithoutTarget = clause.anyOf.some((req) => {
+          const rNorm = normalizeCourseCode(req);
+          const rBase = getCourseBaseCode(rNorm);
+          if (expPriorExcl.has(rNorm) || expPriorExcl.has(rBase)) return true;
+          if (clause.allowConcurrent && (expCurrentExcl.has(rNorm) || expCurrentExcl.has(rBase))) {
+            return true;
+          }
+          return false;
+        });
+
+        if (!alreadyCoveredWithoutTarget) {
+          requiredByDownstream.push({
+            dependentCode: depCourse.courseCode,
+            clauseAnyOf: clause.anyOf,
+          });
+        }
+      }
+    }
+  }
 
   const targetSeason = targetSem.season;
   const results: ReplacementCandidateOption[] = [];
@@ -209,7 +286,9 @@ export function getEligibleReplacementOptions({
     const credits = cand.credits_min > 0 ? cand.credits_min : 0;
     if (credits <= 0) continue;
 
-    const tags = getApprovedRequirementTagsForCourse(cand.code, spec);
+    const tags = isCustomMajor
+      ? getApprovedRequirementTagsForProgram(cand.code, programCode, plan.catalogYear, resolvedSubplan)
+      : getApprovedRequirementTagsForCourse(cand.code, spec);
     if (tags.length === 0) continue;
 
     const tagLabels = tags.map((t) => t.label);
@@ -225,7 +304,7 @@ export function getEligibleReplacementOptions({
         }),
       ],
       plan.catalogYear,
-      { studentIsTransfer },
+      { studentIsTransfer, programCode, subplanId: resolvedSubplan },
     );
 
     const candOut = evalWithCand.outstandingSummary;
@@ -320,6 +399,24 @@ export function getEligibleReplacementOptions({
       );
     }
 
+    if (requiredByDownstream.length > 0) {
+      const brokenDependents = Array.from(
+        new Set(
+          requiredByDownstream
+            .filter(
+              (dep) =>
+                !dep.clauseAnyOf.some((req) => doesCourseMatchPrereqCode(cand.code, req)),
+            )
+            .map((dep) => dep.dependentCode),
+        ),
+      );
+      if (brokenDependents.length > 0) {
+        advisoryNotes.push(
+          `Does not satisfy prerequisite required by ${brokenDependents.join(", ")} (requires ${targetNorm})`,
+        );
+      }
+    }
+
     // Also reward candidates that cover NEW LibEd areas opened by target removal
     const closedLibEdCount = Array.from(missingLibEdIdsWithout).filter(
       (id) => !candOut.missingLibEdAreas.some((a) => a.id === id),
@@ -405,6 +502,9 @@ export function getAddableCourseOptions({
   studentIsTransfer?: boolean;
 }): ReplacementCandidateOption[] {
   const spec = getDegreeProgramSpec(plan.catalogYear);
+  const { programCode, subplanId } = parseProgramSelectionKey(plan.programCode);
+  const resolvedSubplan = plan.subplanId ?? subplanId;
+  const isCustomMajor = programCode !== DEFAULT_PROGRAM_CODE;
   const targetSemIndex = plan.semesters.findIndex((s) => s.term === targetTerm);
   const targetOrd =
     parseTermOrdinal(targetTerm)?.order ?? 0;
@@ -447,6 +547,8 @@ export function getAddableCourseOptions({
   ];
   const baseEval = evaluateDegreeProgress(baseCombined, plan.catalogYear, {
     studentIsTransfer,
+    programCode,
+    subplanId: resolvedSubplan,
   });
   const baseOut = baseEval.outstandingSummary;
 
@@ -460,40 +562,45 @@ export function getAddableCourseOptions({
     const credits = cand.credits_min > 0 ? cand.credits_min : 0;
     if (credits <= 0) continue;
 
-    const tags = getApprovedRequirementTagsForCourse(cand.code, spec);
+    const tags = isCustomMajor
+      ? getApprovedRequirementTagsForProgram(cand.code, programCode, plan.catalogYear, resolvedSubplan)
+      : getApprovedRequirementTagsForCourse(cand.code, spec);
     const tagLabels = tags.length > 0 ? tags.map((t) => t.label) : ["General Elective Credit"];
 
-    const evalWithCand = evaluateDegreeProgress(
-      [
-        ...baseCombined,
-        {
-          course_code: cand.code,
-          title: cand.title,
-          credits,
-          grade: null,
-          term: targetTerm,
-          status: "planned",
-          credit_source: "institutional",
-          applied_requirements: tagLabels,
-        },
-      ],
-      plan.catalogYear,
-      { studentIsTransfer },
-    );
-    const candOut = evalWithCand.outstandingSummary;
+    let helpsOpenRequirement = baseOut.remainingTotalDegreeCreditsNeeded > 0;
+    if (tags.length > 0) {
+      const evalWithCand = evaluateDegreeProgress(
+        [
+          ...baseCombined,
+          {
+            course_code: cand.code,
+            title: cand.title,
+            credits,
+            grade: null,
+            term: targetTerm,
+            status: "planned",
+            credit_source: "institutional",
+            applied_requirements: tagLabels,
+          },
+        ],
+        plan.catalogYear,
+        { studentIsTransfer, programCode, subplanId: resolvedSubplan },
+      );
+      const candOut = evalWithCand.outstandingSummary;
 
-    const helpsOpenRequirement =
-      candOut.remainingLabCoursesNeeded < baseOut.remainingLabCoursesNeeded ||
-      candOut.remainingCoreEeCreditsNeeded < baseOut.remainingCoreEeCreditsNeeded ||
-      candOut.remainingTechElectiveCreditsNeeded < baseOut.remainingTechElectiveCreditsNeeded ||
-      candOut.remainingBreadthAreasNeeded < baseOut.remainingBreadthAreasNeeded ||
-      (baseOut.needsDepthCourse && !candOut.needsDepthCourse) ||
-      candOut.missingRequiredCourses.length < baseOut.missingRequiredCourses.length ||
-      candOut.missingAdmissionGroups.length < baseOut.missingAdmissionGroups.length ||
-      candOut.missingFoundationalGroups.length < baseOut.missingFoundationalGroups.length ||
-      candOut.remainingMajorCreditsNeeded < baseOut.remainingMajorCreditsNeeded ||
-      candOut.missingLibEdAreas.length < baseOut.missingLibEdAreas.length ||
-      candOut.remainingTotalDegreeCreditsNeeded < baseOut.remainingTotalDegreeCreditsNeeded;
+      helpsOpenRequirement =
+        candOut.remainingLabCoursesNeeded < baseOut.remainingLabCoursesNeeded ||
+        candOut.remainingCoreEeCreditsNeeded < baseOut.remainingCoreEeCreditsNeeded ||
+        candOut.remainingTechElectiveCreditsNeeded < baseOut.remainingTechElectiveCreditsNeeded ||
+        candOut.remainingBreadthAreasNeeded < baseOut.remainingBreadthAreasNeeded ||
+        (baseOut.needsDepthCourse && !candOut.needsDepthCourse) ||
+        candOut.missingRequiredCourses.length < baseOut.missingRequiredCourses.length ||
+        candOut.missingAdmissionGroups.length < baseOut.missingAdmissionGroups.length ||
+        candOut.missingFoundationalGroups.length < baseOut.missingFoundationalGroups.length ||
+        candOut.remainingMajorCreditsNeeded < baseOut.remainingMajorCreditsNeeded ||
+        candOut.missingLibEdAreas.length < baseOut.missingLibEdAreas.length ||
+        candOut.remainingTotalDegreeCreditsNeeded < baseOut.remainingTotalDegreeCreditsNeeded;
+    }
 
     const prereqCheck = arePrerequisitesMet(
       cand.code,

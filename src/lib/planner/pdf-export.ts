@@ -32,7 +32,7 @@ export function downloadGraduationPlanPdf(plan: GeneratedGraduationPlan): void {
   doc.setFontSize(9.5);
   doc.setTextColor(82, 82, 91);
   doc.text(
-    `Electrical Engineering B.E.E. (UMN Twin Cities) · Catalog: ${plan.catalogYear}`,
+    `${plan.postPlanEvaluation.programName} (UMN Twin Cities) · Catalog: ${plan.catalogYear}`,
     marginX,
     y,
   );

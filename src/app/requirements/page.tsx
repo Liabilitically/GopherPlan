@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { getStudentPortalContext } from "@/lib/student/session";
 import { evaluateDegreeProgress } from "@/lib/degree-engine/evaluator";
 import { getLockedPlannedCourseInputs } from "@/lib/planner/solver";
+import { getCseMajorSummary } from "@/data/cse-majors";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
@@ -32,16 +33,27 @@ async function RequirementsContent() {
     applied_requirements: c.applied_requirements ?? [],
   }));
 
-  const baseEvaluation = evaluateDegreeProgress(courseInputs, catalogYear);
+  const baseEvaluation = evaluateDegreeProgress(courseInputs, catalogYear, {
+    programCode: ctx.programCode,
+    subplanId: ctx.subplanId,
+  });
   const lockedCourseInputs = getLockedPlannedCourseInputs(
     courseInputs,
     ctx.activePlan,
     catalogYear,
+    ctx.programCode,
   );
   const evaluation =
     lockedCourseInputs.length > 0
-      ? evaluateDegreeProgress([...courseInputs, ...lockedCourseInputs], catalogYear)
+      ? evaluateDegreeProgress([...courseInputs, ...lockedCourseInputs], catalogYear, {
+          programCode: ctx.programCode,
+          subplanId: ctx.subplanId,
+        })
       : baseEvaluation;
+  const majorSummary = getCseMajorSummary(ctx.programCode);
+  const activeSubplanLabel = ctx.subplanId
+    ? majorSummary.subplans.find((s) => s.id === ctx.subplanId)?.label
+    : null;
   const lockedMajorCredits = Math.max(
     0,
     Number(
@@ -58,9 +70,21 @@ async function RequirementsContent() {
       <main id="main-content" className="mx-auto w-full max-w-[84rem] flex-1 px-5 py-7 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-5">
           <div className="space-y-1">
-            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-zinc-950">
-              Degree Requirements
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-zinc-950">
+                Degree Requirements
+              </h1>
+              <Link
+                href="/settings#preferences"
+                className="inline-flex items-center gap-1 rounded-full border border-[#6d001f]/25 bg-[#6d001f]/5 px-2.5 py-0.5 text-xs font-medium text-[#6d001f] hover:bg-[#6d001f]/10 transition-colors"
+              >
+                <span>
+                  {majorSummary.displayName}
+                  {activeSubplanLabel ? ` · ${activeSubplanLabel}` : ""}
+                </span>
+                <span className="underline ms-1">Switch</span>
+              </Link>
+            </div>
             <p className="text-sm text-zinc-600">
               Major credits:{" "}
               <strong className="font-code text-[#354e1d]">

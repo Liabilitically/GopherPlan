@@ -34,7 +34,10 @@ async function CoursesContent({
     credit_source: c.credit_source,
     applied_requirements: c.applied_requirements ?? [],
   }));
-  const evaluation = evaluateDegreeProgress(courseInputs, catalogYear);
+  const evaluation = evaluateDegreeProgress(courseInputs, catalogYear, {
+    programCode: ctx.programCode,
+    subplanId: ctx.subplanId,
+  });
 
   return (
     <>
@@ -55,6 +58,8 @@ async function CoursesContent({
           supabaseConfigured={ctx.env.isSupabaseConfigured}
           defaultTerm={getCurrentAcademicTerm()}
           unappliedMajorReasons={evaluation.unappliedMajorElectives}
+          programCode={ctx.programCode}
+          subplanId={ctx.subplanId}
         />
       </main>
     </>

@@ -3,6 +3,8 @@ import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import coursesData from "../src/data/umn-ee-courses.json";
 import { UMN_EE_CATALOG_VERSIONS } from "../src/data/umn-ee-catalog-rules";
+import { getAllCseProgramSpecs } from "../src/data/cse-program-specs";
+import { getAllCatalogCourses } from "../src/lib/catalog";
 
 function loadEnvFile(filename: string) {
   const full = path.resolve(process.cwd(), filename);
@@ -164,11 +166,50 @@ async function main() {
     }
   }
 
-  for (const c of coursesData) {
-    const { data: courseRow, error: cErr } = await supabase
+  // Also seed all 19 additional official UMN CSE majors across catalog years
+  const allCseSpecs = getAllCseProgramSpecs();
+  for (const cseSpec of allCseSpecs) {
+    for (const catalogYear of ["Fall 2024", "Fall 2025", "Fall 2026"]) {
+      const keys = cseSpec.subplans.length > 0
+        ? [cseSpec.programCode, ...cseSpec.subplans.map((sp) => `${cseSpec.programCode}:${sp.id}`)]
+        : [cseSpec.programCode];
+      for (const progKey of keys) {
+        const subId = progKey.includes(":") ? progKey.split(":")[1] : cseSpec.defaultSubplanId;
+        const subLabel = subId ? cseSpec.subplans.find((s) => s.id === subId)?.label : null;
+        const { error: progErr } = await supabase.from("degree_programs").upsert(
+          {
+            university_id: university.id,
+            program_code: progKey,
+            college: cseSpec.college,
+            name: subLabel ? `${cseSpec.displayName} — ${subLabel}` : cseSpec.displayName,
+            degree_type: cseSpec.degreeType,
+            catalog_year: catalogYear,
+            total_credits_required: cseSpec.thresholds.totalDegreeCredits,
+            major_credits_required: cseSpec.thresholds.majorCredits,
+            min_umn_credits: cseSpec.thresholds.minUmnCredits,
+            min_upper_division_major_credits: cseSpec.thresholds.minUpperDivisionMajorCredits,
+            min_tech_gpa: cseSpec.thresholds.minTechnicalGpa,
+            min_overall_gpa: cseSpec.thresholds.minOverallGpa,
+            source_url: cseSpec.sourceUrl,
+            rules_json: cseSpec,
+            is_active: true,
+          },
+          { onConflict: "university_id,program_code,catalog_year" },
+        );
+        if (progErr) {
+          throw new Error(`CSE Program seed failed (${progKey} ${catalogYear}): ${progErr.message}`);
+        }
+      }
+    }
+  }
+
+  const allMergedCourses = getAllCatalogCourses();
+  for (let i = 0; i < allMergedCourses.length; i += 100) {
+    const batch = allMergedCourses.slice(i, i + 100);
+    const { data: upCourses, error: cErr } = await supabase
       .from("courses")
       .upsert(
-        {
+        batch.map((c) => ({
           university_id: university.id,
           code: c.code,
           department: c.department,
@@ -187,45 +228,45 @@ async function main() {
           source: c.source,
           coursedog_url: c.coursedog_url,
           last_verified_at: c.last_verified_at,
-        },
+        })),
         { onConflict: "university_id,code" },
       )
-      .select("id")
-      .single();
-
-    if (cErr || !courseRow) {
-      throw new Error(`Course upsert failed (${c.code}): ${cErr?.message}`);
+      .select("id, code");
+    if (cErr) {
+      throw new Error(`Course batch upsert failed: ${cErr.message}`);
     }
-
-    if (c.grade_stats) {
-      const { error: gErr } = await supabase.from("course_grade_stats").upsert(
-        {
-          course_id: courseRow.id,
-          source: c.grade_stats.source,
-          total_students: c.grade_stats.total_students,
-          grade_distribution: c.grade_stats.grade_distribution,
-          most_common_grade: c.grade_stats.most_common_grade,
-          a_rate: c.grade_stats.a_rate,
-          pass_rate: c.grade_stats.pass_rate,
-          avg_gpa: c.grade_stats.avg_gpa,
-          observed_seasons: c.grade_stats.observed_seasons ?? [],
-          last_verified_at: c.last_verified_at,
-        },
-        { onConflict: "course_id" },
-      );
-      if (gErr) {
-        throw new Error(`Grade stats upsert failed (${c.code}): ${gErr.message}`);
-      }
+    const idByCode = new Map((upCourses ?? []).map((r) => [r.code, r.id]));
+    const gradeBatch = batch
+      .filter((c) => c.grade_stats && idByCode.has(c.code))
+      .map((c) => ({
+        course_id: idByCode.get(c.code)!,
+        source: c.grade_stats!.source,
+        total_students: c.grade_stats!.total_students,
+        grade_distribution: c.grade_stats!.grade_distribution,
+        most_common_grade: c.grade_stats!.most_common_grade,
+        a_rate: c.grade_stats!.a_rate,
+        pass_rate: c.grade_stats!.pass_rate,
+        avg_gpa: c.grade_stats!.avg_gpa,
+        observed_seasons: c.grade_stats!.observed_seasons ?? [],
+        last_verified_at: c.last_verified_at,
+      }));
+    if (gradeBatch.length > 0) {
+      const { error: gErr } = await supabase
+        .from("course_grade_stats")
+        .upsert(gradeBatch, { onConflict: "course_id" });
+      if (gErr) throw new Error(`Grade stats batch upsert failed: ${gErr.message}`);
     }
   }
 
   await supabase.from("admin_import_logs").insert({
-    import_type: "initial_umn_ee_seed",
-    records_processed: coursesData.length,
-    notes: "Seeded UMN Twin Cities Electrical Engineering B.E.E. catalog years Fall 2024–2026 & GopherGrades stats",
+    import_type: "multi_major_umn_cse_seed",
+    records_processed: allMergedCourses.length,
+    notes: `Seeded ${allCseSpecs.length + 1} UMN CSE majors & ${allMergedCourses.length} catalog courses`,
   });
 
-  console.log(`Seed complete: ${coursesData.length} courses and 3 catalog years.`);
+  console.log(
+    `Seed complete: ${allCseSpecs.length + 1} CSE majors and ${allMergedCourses.length} courses (${coursesData.length} EE with GopherGrades).`,
+  );
 }
 
 main().catch((err) => {

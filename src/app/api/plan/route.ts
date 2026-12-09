@@ -11,6 +11,8 @@ import {
   type PlannedSemester,
 } from "@/lib/planner/solver";
 import { normalizeCourseCode } from "@/lib/catalog";
+import { parseProgramSelectionKey } from "@/data/cse-majors";
+import { ensureProgramRecordId } from "@/lib/student/program-db";
 
 const SemesterCoursePayloadSchema = z.object({
   courseCode: z.string().trim().min(2).max(32),
@@ -34,6 +36,8 @@ const PlanRequestSchema = z.object({
   mode: z
     .enum(["generate", "exclude", "replace", "add", "custom", "lock_all", "unlock_all"])
     .optional(),
+  programCode: z.string().trim().min(4).max(80).optional(),
+  subplanId: z.string().trim().max(80).nullable().optional(),
   strategy: z.enum(["balanced", "gpa", "career"]).optional(),
   targetGradTerm: z.string().trim().min(4).max(32).optional(),
   maxCreditsPerSemester: z.coerce.number().int().min(6).max(24).optional(),
@@ -78,7 +82,11 @@ export async function POST(request: Request) {
 
   const v = parsed.data;
   const [{ data: profile }, { data: courses }, { data: activePlan }] = await Promise.all([
-    supabase.from("student_profiles").select("*").eq("user_id", user.id).maybeSingle(),
+    supabase
+      .from("student_profiles")
+      .select("*, degree_programs(program_code)")
+      .eq("user_id", user.id)
+      .maybeSingle(),
     supabase.from("student_courses").select("*").eq("user_id", user.id),
     supabase
       .from("graduation_plans")
@@ -88,6 +96,18 @@ export async function POST(request: Request) {
       .maybeSingle(),
   ]);
 
+  const rawJoined = (
+    profile as {
+      degree_programs?: { program_code?: string } | Array<{ program_code?: string }> | null;
+    } | null
+  )?.degree_programs;
+  const profileProgramKey = Array.isArray(rawJoined)
+    ? rawJoined[0]?.program_code
+    : rawJoined?.program_code;
+  const { programCode, subplanId: parsedSub } = parseProgramSelectionKey(
+    v.programCode ?? profileProgramKey,
+  );
+  const resolvedSubplan = v.subplanId !== undefined ? v.subplanId : parsedSub;
   const catalogYear = profile?.catalog_year ?? "Fall 2025";
   const targetGradTerm = v.targetGradTerm ?? profile?.expected_grad_term ?? "Spring 2029";
   const maxCreditsPerSemester =
@@ -114,6 +134,8 @@ export async function POST(request: Request) {
   }));
 
   const prefs = {
+    programCode,
+    subplanId: resolvedSubplan,
     catalogYear,
     targetGradTerm,
     maxCreditsPerSemester,
@@ -195,9 +217,20 @@ export async function POST(request: Request) {
   }
 
   if (v.save !== false) {
+    let resolvedProgramId = profile?.program_id ?? null;
+    if (v.programCode) {
+      const ensured = await ensureProgramRecordId(
+        resolvedSubplan ? `${programCode}:${resolvedSubplan}` : programCode,
+        catalogYear,
+        supabase,
+      );
+      if (ensured.programId) resolvedProgramId = ensured.programId;
+    }
+
     await supabase
       .from("student_profiles")
       .update({
+        ...(resolvedProgramId ? { program_id: resolvedProgramId } : {}),
         expected_grad_term: targetGradTerm,
         max_credits_per_semester: maxCreditsPerSemester,
         plan_style: strategy,
@@ -215,7 +248,7 @@ export async function POST(request: Request) {
       .from("graduation_plans")
       .insert({
         user_id: user.id,
-        program_id: profile?.program_id ?? null,
+        program_id: resolvedProgramId,
         name: `${catalogYear} Graduation Plan`,
         strategy,
         target_grad_term: targetGradTerm,

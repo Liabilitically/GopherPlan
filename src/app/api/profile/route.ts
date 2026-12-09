@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { ensureProgramRecordId } from "@/lib/student/program-db";
+import { formatProgramSelectionKey } from "@/data/cse-majors";
 
 const ProfileUpdateSchema = z.object({
+  programCode: z.string().trim().min(4).max(80).optional(),
+  subplanId: z.string().trim().max(80).nullable().optional(),
   catalogYear: z.string().trim().min(4).max(32).optional(),
   expectedGradTerm: z.string().trim().min(4).max(32).optional(),
   maxCreditsPerSemester: z.coerce.number().int().min(6).max(24).optional(),
@@ -75,30 +79,39 @@ export async function POST(request: Request) {
   }
 
   const v = parsed.data;
-  // Look up matching university & degree program if seeded
-  const { data: uni } = await supabase
-    .from("universities")
-    .select("id")
-    .eq("slug", "umn-tc")
-    .maybeSingle();
+  const targetYear = v.catalogYear ?? "Fall 2025";
+  let rawProgramKey = v.programCode;
 
-  let programId: string | null = null;
-  if (uni?.id) {
-    const targetYear = v.catalogYear ?? "Fall 2025";
-    const { data: prog } = await supabase
-      .from("degree_programs")
-      .select("id")
-      .eq("university_id", uni.id)
-      .eq("program_code", "026421707")
-      .eq("catalog_year", targetYear)
+  if (!rawProgramKey) {
+    const { data: existingProfile } = await supabase
+      .from("student_profiles")
+      .select("program_id, degree_programs(program_code)")
+      .eq("user_id", user.id)
       .maybeSingle();
-    programId = prog?.id ?? null;
+    const joined = (
+      existingProfile as {
+        degree_programs?: { program_code?: string } | Array<{ program_code?: string }> | null;
+      } | null
+    )?.degree_programs;
+    rawProgramKey = Array.isArray(joined)
+      ? joined[0]?.program_code
+      : joined?.program_code;
   }
+
+  const effectiveKey = v.subplanId && rawProgramKey
+    ? formatProgramSelectionKey(rawProgramKey.split(":")[0], v.subplanId)
+    : rawProgramKey;
+
+  const { universityId, programId } = await ensureProgramRecordId(
+    effectiveKey,
+    targetYear,
+    supabase,
+  );
 
   const payload: Record<string, unknown> = {
     user_id: user.id,
     email: user.email ?? null,
-    ...(uni?.id ? { university_id: uni.id } : {}),
+    ...(universityId ? { university_id: universityId } : {}),
     ...(programId ? { program_id: programId } : {}),
   };
 

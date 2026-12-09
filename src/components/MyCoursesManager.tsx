@@ -6,6 +6,8 @@ import { Plus, Pencil, Trash2, Check, AlertTriangle, Search } from "lucide-react
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { getApprovedRequirementTagsForCourse, normalizeCourseCode } from "@/lib/catalog";
+import { DEFAULT_PROGRAM_CODE } from "@/data/cse-majors";
+import { getApprovedRequirementTagsForProgram } from "@/data/cse-program-specs";
 import type { StudentCourseRecord } from "@/lib/student/session";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -25,12 +27,16 @@ export function MyCoursesManager({
   supabaseConfigured,
   defaultTerm = "Fall 2026",
   unappliedMajorReasons = {},
+  programCode = DEFAULT_PROGRAM_CODE,
+  subplanId = null,
 }: {
   initialCourses: StudentCourseRecord[];
   initialFilter?: FilterTab;
   supabaseConfigured: boolean;
   defaultTerm?: string;
   unappliedMajorReasons?: Record<string, string>;
+  programCode?: string;
+  subplanId?: string | null;
 }) {
   const [courses, setCourses] = useState<StudentCourseRecord[]>(initialCourses);
   const [filter, setFilter] = useState<FilterTab>(initialFilter);
@@ -332,7 +338,16 @@ export function MyCoursesManager({
                       {(() => {
                         const normCode = normalizeCourseCode(c.course_code);
                         const capReason = unappliedMajorReasons[normCode];
-                        const catalogTags = getApprovedRequirementTagsForCourse(c.course_code)
+                        const rawCatalogTags =
+                          programCode && programCode !== DEFAULT_PROGRAM_CODE
+                            ? getApprovedRequirementTagsForProgram(
+                                c.course_code,
+                                programCode,
+                                undefined,
+                                subplanId,
+                              )
+                            : getApprovedRequirementTagsForCourse(c.course_code);
+                        const catalogTags = rawCatalogTags
                           .filter(
                             (t) =>
                               !(
