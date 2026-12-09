@@ -83,7 +83,7 @@
       {
         "anyOf": [
           "ACCT 2051",
-          "OR 2051H",
+          "ACCT 2051H",
           "ACCT 2050"
         ],
         "allowConcurrent": false
@@ -1119,7 +1119,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 4501"
+          "AEM 4501"
         ],
         "allowConcurrent": false
       }
@@ -1150,7 +1150,7 @@
       {
         "anyOf": [
           "AEM 3031",
-          "OR 2031"
+          "AEM 2031"
         ],
         "allowConcurrent": false
       }
@@ -1617,8 +1617,8 @@
       {
         "anyOf": [
           "AEM 4202",
-          "IN 4303W",
-          "IN 4601"
+          "AEM 4303W",
+          "AEM 4601"
         ],
         "allowConcurrent": true
       }
@@ -2842,7 +2842,10 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -2990,11 +2993,9 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
           "MATH 2263",
           "MATH 2374",
           "MATH 2573H",
-          "OR 2374",
           "AST 2001"
         ],
         "allowConcurrent": false
@@ -3621,11 +3622,9 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
           "MATH 2263",
           "MATH 2374",
-          "MATH 2573H",
-          "OR 2374"
+          "MATH 2573H"
         ],
         "allowConcurrent": true
       }
@@ -3797,8 +3796,7 @@
       },
       {
         "anyOf": [
-          "BIOL 3012",
-          "IN 3012"
+          "BIOL 3012"
         ],
         "allowConcurrent": true
       }
@@ -5157,8 +5155,7 @@
       },
       {
         "anyOf": [
-          "BBE 4013",
-          "IN 4013"
+          "BBE 4013"
         ],
         "allowConcurrent": true
       }
@@ -5786,7 +5783,6 @@
       {
         "anyOf": [
           "AEM 3012",
-          "IN 3012",
           "CEGE 3502"
         ],
         "allowConcurrent": true
@@ -6117,8 +6113,7 @@
       {
         "anyOf": [
           "BBE 3033",
-          "BBE 4013",
-          "IN 4013"
+          "BBE 4013"
         ],
         "allowConcurrent": true
       }
@@ -6322,7 +6317,7 @@
       },
       {
         "anyOf": [
-          "OR 4331"
+          "BIOC 4331"
         ],
         "allowConcurrent": false
       }
@@ -6393,7 +6388,7 @@
       {
         "anyOf": [
           "BIOL 1009",
-          "OR 2003"
+          "BIOL 2003"
         ],
         "allowConcurrent": false
       },
@@ -6502,21 +6497,23 @@
       {
         "anyOf": [
           "CHEM 1081",
-          "OR 1061"
+          "CHEM 1061",
+          "CHEM 1071",
+          "CHEM 1071H"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 1065"
+          "CHEM 1065"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 1221",
-          "OR 1201W",
-          "OR 1301W"
+          "CHEM 1221",
+          "CHEM 1201W",
+          "CHEM 1301W"
         ],
         "allowConcurrent": false
       }
@@ -6547,25 +6544,25 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "OF 4793W"
+          "BIOC 4793W"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4794W"
+          "BIOC 4794W"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4993"
+          "BIOC 4993"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4994"
+          "BIOC 4994"
         ],
         "allowConcurrent": false
       }
@@ -6672,8 +6669,8 @@
       {
         "anyOf": [
           "BIOC 3021",
-          "OR 3022",
-          "OR 4331"
+          "BIOC 3022",
+          "BIOC 4331"
         ],
         "allowConcurrent": false
       },
@@ -6734,7 +6731,6 @@
         "anyOf": [
           "BIOC 3021",
           "BIOL 3021",
-          "OR 4331",
           "BIOL 4331",
           "PHSL 3061"
         ],
@@ -7325,8 +7321,10 @@
       {
         "anyOf": [
           "CHEM 1021",
-          "OR 1061",
-          "OR 1081"
+          "CHEM 1061",
+          "CHEM 1071",
+          "CHEM 1071H",
+          "CHEM 1081"
         ],
         "allowConcurrent": false
       }
@@ -7360,7 +7358,10 @@
       {
         "anyOf": [
           "CHEM 1021",
-          "OR 1061"
+          "CHEM 1061",
+          "CHEM 1071",
+          "CHEM 1071H",
+          "CHEM 1081"
         ],
         "allowConcurrent": false
       }
@@ -7394,7 +7395,10 @@
       {
         "anyOf": [
           "CHEM 1021",
-          "OR 1061"
+          "CHEM 1061",
+          "CHEM 1071",
+          "CHEM 1071H",
+          "CHEM 1081"
         ],
         "allowConcurrent": false
       }
@@ -7453,11 +7457,11 @@
       {
         "anyOf": [
           "BIOL 1001",
-          "OR 1009",
-          "OR 1951",
-          "OR 2002",
-          "OR 2003",
-          "OR 2004"
+          "BIOL 1009",
+          "BIOL 1951",
+          "BIOL 2002",
+          "BIOL 2003",
+          "BIOL 2004"
         ],
         "allowConcurrent": false
       }
@@ -7643,7 +7647,7 @@
       {
         "anyOf": [
           "BIOL 1951",
-          "OR 2002"
+          "BIOL 2002"
         ],
         "allowConcurrent": false
       }
@@ -7677,7 +7681,7 @@
       {
         "anyOf": [
           "BIOL 1009",
-          "OR 2003"
+          "BIOL 2003"
         ],
         "allowConcurrent": false
       },
@@ -7688,14 +7692,13 @@
           "CHEM 1072H",
           "CHEM 1082",
           "CHEM 1066",
-          "OR 1082",
-          "OR 1086"
+          "CHEM 1086"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2005"
+          "CHEM 2005"
         ],
         "allowConcurrent": false
       }
@@ -7872,7 +7875,7 @@
       {
         "anyOf": [
           "BIOL 2003",
-          "OR 2003H"
+          "BIOL 2003H"
         ],
         "allowConcurrent": false
       },
@@ -7935,25 +7938,25 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "OF 4793W"
+          "BIOL 4793W"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4794W"
+          "BIOL 4794W"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4993"
+          "BIOL 4993"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4994"
+          "BIOL 4994"
         ],
         "allowConcurrent": false
       }
@@ -8116,7 +8119,9 @@
           "MATH 2373",
           "MATH 2243",
           "MATH 2574H",
-          "OR 2374"
+          "MATH 2374",
+          "MATH 2263",
+          "MATH 2573H"
         ],
         "allowConcurrent": false
       },
@@ -8270,7 +8275,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -8326,7 +8334,9 @@
           "MATH 2373",
           "MATH 2243",
           "MATH 2574H",
-          "OR 2374"
+          "MATH 2374",
+          "MATH 2263",
+          "MATH 2573H"
         ],
         "allowConcurrent": false
       },
@@ -8408,7 +8418,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -8546,7 +8559,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -8585,7 +8601,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -8619,7 +8638,9 @@
           "MATH 2373",
           "MATH 2243",
           "MATH 2574H",
-          "OR 2374"
+          "MATH 2374",
+          "MATH 2263",
+          "MATH 2573H"
         ],
         "allowConcurrent": false
       },
@@ -8701,7 +8722,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -10024,7 +10048,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1301"
+          "PHYS 1301",
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
         ],
         "allowConcurrent": false
       }
@@ -10137,7 +10164,10 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "PHYS 1301"
+          "PHYS 1301",
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
         ],
         "allowConcurrent": false
       },
@@ -10980,7 +11010,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1301"
+          "PHYS 1301",
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
         ],
         "allowConcurrent": false
       }
@@ -11221,13 +11254,13 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 3401"
+          "CEGE 3401"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "IN 3402"
+          "CEGE 3402"
         ],
         "allowConcurrent": true
       }
@@ -13128,7 +13161,7 @@
       {
         "anyOf": [
           "CEGE 8210",
-          "OR 8211"
+          "CEGE 8211"
         ],
         "allowConcurrent": false
       },
@@ -14411,7 +14444,10 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 1072H"
+          "CHEM 1072H",
+          "CHEM 1062",
+          "CHEM 1072",
+          "CHEM 1082"
         ],
         "allowConcurrent": true
       }
@@ -14954,7 +14990,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 2301"
+          "CHEM 2301"
         ],
         "allowConcurrent": false
       }
@@ -15142,8 +15178,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "CHEM 2302",
-          "IN 2302"
+          "CHEM 2302"
         ],
         "allowConcurrent": true
       }
@@ -15209,8 +15244,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "CHEM 3101",
-          "IN 3101"
+          "CHEM 3101"
         ],
         "allowConcurrent": true
       }
@@ -15241,14 +15275,13 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "CHEM 2302",
-          "IN 2302"
+          "CHEM 2302"
         ],
         "allowConcurrent": true
       },
       {
         "anyOf": [
-          "IN 4501"
+          "CHEM 4501"
         ],
         "allowConcurrent": true
       }
@@ -15361,21 +15394,21 @@
       {
         "anyOf": [
           "CHEM 2311",
-          "OR 2312H"
+          "CHEM 2312H"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 3111",
+          "CHEM 3111",
           "CHEM 2311",
-          "OR 2312H"
+          "CHEM 2312H"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 3111"
+          "CHEM 3111"
         ],
         "allowConcurrent": false
       }
@@ -15745,7 +15778,7 @@
       {
         "anyOf": [
           "CHEM 2301",
-          "OR 2081"
+          "CHEM 2081"
         ],
         "allowConcurrent": false
       }
@@ -15955,7 +15988,7 @@
       {
         "anyOf": [
           "CHEM 4011",
-          "OR 8011"
+          "CHEM 8011"
         ],
         "allowConcurrent": false
       }
@@ -16022,7 +16055,7 @@
       {
         "anyOf": [
           "CHEM 2302",
-          "OR 2081"
+          "CHEM 2081"
         ],
         "allowConcurrent": false
       }
@@ -16125,7 +16158,7 @@
       {
         "anyOf": [
           "CHEM 2302",
-          "OR 2081"
+          "CHEM 2081"
         ],
         "allowConcurrent": false
       }
@@ -16156,8 +16189,8 @@
       {
         "anyOf": [
           "CHEM 2311",
-          "OR 2312H",
-          "OR 2085"
+          "CHEM 2312H",
+          "CHEM 2085"
         ],
         "allowConcurrent": false
       },
@@ -16232,7 +16265,7 @@
       {
         "anyOf": [
           "CHEM 2302",
-          "OR 2081"
+          "CHEM 2081"
         ],
         "allowConcurrent": false
       }
@@ -16266,7 +16299,7 @@
       {
         "anyOf": [
           "CHEM 2302",
-          "OR 2332H"
+          "CHEM 2332H"
         ],
         "allowConcurrent": false
       }
@@ -16297,16 +16330,14 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "CHEM 2311",
-          "IN 2311"
+          "CHEM 2311"
         ],
         "allowConcurrent": true
       },
       {
         "anyOf": [
-          "IN 4501",
-          "OR 4502",
-          "IN 4502"
+          "CHEM 4501",
+          "CHEM 4502"
         ],
         "allowConcurrent": true
       }
@@ -16773,7 +16804,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": true
       }
@@ -16852,21 +16886,21 @@
       {
         "anyOf": [
           "CHEN 2001",
-          "OR 4001"
+          "CHEN 4001"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 3005",
-          "OR 4005"
+          "CHEN 3005",
+          "CHEN 4005"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 3101",
-          "OR 4101"
+          "CHEN 3101",
+          "CHEN 4101"
         ],
         "allowConcurrent": false
       }
@@ -16998,14 +17032,14 @@
       {
         "anyOf": [
           "CHEN 2001",
-          "OR 4001"
+          "CHEN 4001"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 3101",
-          "OR 4101"
+          "CHEN 3101",
+          "CHEN 4101"
         ],
         "allowConcurrent": false
       }
@@ -17565,7 +17599,7 @@
       {
         "anyOf": [
           "CHEN 3102",
-          "OR 4102"
+          "CHEN 4102"
         ],
         "allowConcurrent": false
       }
@@ -17617,7 +17651,7 @@
       {
         "anyOf": [
           "CHEN 3102",
-          "OR 4102"
+          "CHEN 4102"
         ],
         "allowConcurrent": false
       }
@@ -17648,7 +17682,7 @@
       {
         "anyOf": [
           "CHEN 3005",
-          "OR 4005"
+          "CHEN 4005"
         ],
         "allowConcurrent": false
       }
@@ -17702,7 +17736,7 @@
       {
         "anyOf": [
           "CHEN 3005",
-          "OR 4005"
+          "CHEN 4005"
         ],
         "allowConcurrent": false
       }
@@ -17761,14 +17795,14 @@
       {
         "anyOf": [
           "CHEM 3101",
-          "OR 4101"
+          "CHEM 4101"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 3005",
-          "OR 4005"
+          "CHEM 3005",
+          "CHEM 4005"
         ],
         "allowConcurrent": false
       }
@@ -17800,14 +17834,14 @@
       {
         "anyOf": [
           "CHEN 3005",
-          "OR 4005"
+          "CHEN 4005"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 3101",
-          "OR 4101"
+          "CHEN 3101",
+          "CHEN 4101"
         ],
         "allowConcurrent": false
       },
@@ -17850,7 +17884,7 @@
       {
         "anyOf": [
           "CHEN 3102",
-          "OR 4102"
+          "CHEN 4102"
         ],
         "allowConcurrent": false
       }
@@ -17928,7 +17962,7 @@
       },
       {
         "anyOf": [
-          "IN 4702"
+          "CHEN 4702"
         ],
         "allowConcurrent": true
       }
@@ -18149,21 +18183,21 @@
       {
         "anyOf": [
           "CHEN 3005",
-          "OR 4005"
+          "CHEN 4005"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "IN 3006",
-          "IN 4006"
+          "CHEN 3006",
+          "CHEN 4006"
         ],
         "allowConcurrent": true
       },
       {
         "anyOf": [
-          "IN 3102",
-          "IN 4102"
+          "CHEN 3102",
+          "CHEN 4102"
         ],
         "allowConcurrent": true
       }
@@ -19237,9 +19271,7 @@
         "anyOf": [
           "CSCI 1913",
           "CSCI 1933",
-          "CSCI 1933H",
-          "OR 1933",
-          "OR 1933H"
+          "CSCI 1933H"
         ],
         "allowConcurrent": false
       }
@@ -19295,16 +19327,16 @@
       {
         "anyOf": [
           "CSCI 1103",
-          "OR 1113",
-          "OR 1133"
+          "CSCI 1113",
+          "CSCI 1133"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 1271",
-          "OR 1371",
-          "OR 1571H"
+          "CSCI 1271",
+          "CSCI 1371",
+          "CSCI 1571H"
         ],
         "allowConcurrent": false
       }
@@ -19337,8 +19369,7 @@
         "anyOf": [
           "CSCI 1913",
           "CSCI 1933",
-          "CSCI 1933H",
-          "OR 1933H"
+          "CSCI 1933H"
         ],
         "allowConcurrent": false
       },
@@ -19826,14 +19857,14 @@
         "anyOf": [
           "CSCI 1913",
           "CSCI 1933",
-          "CSCI 1933H",
-          "OR 1933"
+          "CSCI 1933H"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2011"
+          "CSCI 2011",
+          "CSCI 2011H"
         ],
         "allowConcurrent": false
       }
@@ -20109,8 +20140,8 @@
       {
         "anyOf": [
           "CSCI 3003",
-          "OR 3041",
-          "OR 4041"
+          "CSCI 3041",
+          "CSCI 4041"
         ],
         "allowConcurrent": false
       }
@@ -20253,7 +20284,7 @@
       {
         "anyOf": [
           "CSCI 1113",
-          "OR 1133"
+          "CSCI 1133"
         ],
         "allowConcurrent": false
       },
@@ -20261,8 +20292,7 @@
         "anyOf": [
           "MATH 1271",
           "MATH 1371",
-          "MATH 1571H",
-          "OR 1571H"
+          "MATH 1571H"
         ],
         "allowConcurrent": false
       },
@@ -20275,7 +20305,7 @@
       {
         "anyOf": [
           "CSCI 1113",
-          "OR 1133"
+          "CSCI 1133"
         ],
         "allowConcurrent": false
       }
@@ -20618,7 +20648,7 @@
       {
         "anyOf": [
           "CSCI 4061",
-          "OR 5103"
+          "CSCI 5103"
         ],
         "allowConcurrent": false
       }
@@ -20777,7 +20807,7 @@
       {
         "anyOf": [
           "CSCI 3081W",
-          "OR 3061"
+          "CSCI 3061"
         ],
         "allowConcurrent": false
       }
@@ -21054,7 +21084,7 @@
       {
         "anyOf": [
           "CSCI 4211",
-          "OR 5211"
+          "CSCI 5211"
         ],
         "allowConcurrent": false
       }
@@ -21085,7 +21115,7 @@
       {
         "anyOf": [
           "CSCI 4211",
-          "OR 5211"
+          "CSCI 5211"
         ],
         "allowConcurrent": false
       }
@@ -21588,7 +21618,7 @@
       {
         "anyOf": [
           "CSCI 3041",
-          "OR 4041"
+          "CSCI 4041"
         ],
         "allowConcurrent": false
       }
@@ -21745,8 +21775,8 @@
       {
         "anyOf": [
           "CSCI 4521",
-          "OR 5521",
-          "OR 5523"
+          "CSCI 5521",
+          "CSCI 5523"
         ],
         "allowConcurrent": false
       }
@@ -21897,7 +21927,7 @@
       {
         "anyOf": [
           "CSCI 4521",
-          "OR 5521"
+          "CSCI 5521"
         ],
         "allowConcurrent": false
       }
@@ -21978,13 +22008,13 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 2033"
+          "CSCI 2033"
         ],
         "allowConcurrent": true
       },
       {
         "anyOf": [
-          "IN 3081"
+          "CSCI 3081"
         ],
         "allowConcurrent": true
       }
@@ -22110,8 +22140,8 @@
       {
         "anyOf": [
           "CSCI 4611",
-          "OR 5607",
-          "OR 5115"
+          "CSCI 5607",
+          "CSCI 5115"
         ],
         "allowConcurrent": false
       }
@@ -22142,7 +22172,7 @@
       {
         "anyOf": [
           "CSCI 4611",
-          "OR 5607",
+          "CSCI 5607",
           "CSCI 5619"
         ],
         "allowConcurrent": false
@@ -22205,8 +22235,8 @@
       {
         "anyOf": [
           "CSCI 4041",
-          "OR 4707",
-          "OR 5707"
+          "CSCI 4707",
+          "CSCI 5707"
         ],
         "allowConcurrent": false
       }
@@ -23596,7 +23626,7 @@
       {
         "anyOf": [
           "ECON 3012",
-          "OR 3101"
+          "ECON 3101"
         ],
         "allowConcurrent": false
       },
@@ -23635,14 +23665,14 @@
       {
         "anyOf": [
           "STAT 4101",
-          "OR 5101"
+          "STAT 5101"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
           "STAT 4102",
-          "OR 5102",
+          "STAT 5102",
           "ECON 4211"
         ],
         "allowConcurrent": false
@@ -23801,7 +23831,7 @@
       {
         "anyOf": [
           "EE 2001",
-          "OR 2101"
+          "EE 2101"
         ],
         "allowConcurrent": false
       }
@@ -24063,7 +24093,7 @@
       },
       {
         "anyOf": [
-          "FOR 4303",
+          "EE 4303",
           "EE 4301"
         ],
         "allowConcurrent": false
@@ -24124,13 +24154,19 @@
       },
       {
         "anyOf": [
-          "PHYS 1301"
+          "PHYS 1301",
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -24525,8 +24561,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "EE 5627",
-          "IN 5627"
+          "EE 5627"
         ],
         "allowConcurrent": true
       }
@@ -25842,7 +25877,10 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "PHYS 1301"
+          "PHYS 1301",
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
         ],
         "allowConcurrent": true
       }
@@ -26399,7 +26437,9 @@
           "CHEM 1081",
           "PHYS 1101W",
           "MATH 1142",
-          "OR 1271"
+          "MATH 1271",
+          "MATH 1371",
+          "MATH 1571H"
         ],
         "allowConcurrent": false
       }
@@ -26701,7 +26741,7 @@
       {
         "anyOf": [
           "ESCI 1001",
-          "OR 1002",
+          "ESCI 1002",
           "BIOL 1001",
           "BIOL 1002",
           "BIOL 1009"
@@ -26795,7 +26835,10 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "PHYS 1301"
+          "PHYS 1301",
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
         ],
         "allowConcurrent": false
       }
@@ -26831,7 +26874,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       },
@@ -26875,7 +26921,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -27202,7 +27251,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1301"
+          "PHYS 1301",
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
         ],
         "allowConcurrent": false
       }
@@ -27555,7 +27607,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -27703,7 +27758,9 @@
           "MATH 1371",
           "MATH 1271",
           "MATH 1571H",
-          "AND 1372"
+          "MATH 1372",
+          "MATH 1272",
+          "MATH 1572H"
         ],
         "allowConcurrent": false
       },
@@ -27726,7 +27783,13 @@
       {
         "anyOf": [
           "PHYS 1301",
-          "AND 1302"
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221",
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -28586,7 +28649,9 @@
           "CHEM 1081",
           "PHYS 1101W",
           "MATH 1142",
-          "OR 1271"
+          "MATH 1271",
+          "MATH 1371",
+          "MATH 1571H"
         ],
         "allowConcurrent": false
       }
@@ -28644,7 +28709,7 @@
         "anyOf": [
           "APEC 1101",
           "ECON 1101",
-          "OR 3261W"
+          "ECON 3261W"
         ],
         "allowConcurrent": false
       }
@@ -29207,7 +29272,7 @@
       {
         "anyOf": [
           "FINA 3001",
-          "OR 3001H"
+          "FINA 3001H"
         ],
         "allowConcurrent": false
       }
@@ -29665,7 +29730,10 @@
       {
         "anyOf": [
           "PHYS 1102",
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       }
@@ -31274,7 +31342,7 @@
       {
         "anyOf": [
           "GDES 2334",
-          "OR 2342"
+          "GDES 2342"
         ],
         "allowConcurrent": false
       }
@@ -31305,10 +31373,9 @@
       {
         "anyOf": [
           "GDES 2334",
-          "OR 2342",
-          "OR 4384",
+          "GDES 2342",
+          "GDES 4384",
           "DHA 4384",
-          "OR 5341",
           "DHA 5341"
         ],
         "allowConcurrent": false
@@ -32488,8 +32555,8 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 3561",
-          "OR 5561"
+          "GEOG 3561",
+          "GEOG 5561"
         ],
         "allowConcurrent": false
       }
@@ -32521,7 +32588,7 @@
       {
         "anyOf": [
           "GEOG 3561",
-          "OR 5561"
+          "GEOG 5561"
         ],
         "allowConcurrent": false
       }
@@ -39245,7 +39312,7 @@
       {
         "anyOf": [
           "CSCI 5521",
-          "OR 5523"
+          "CSCI 5523"
         ],
         "allowConcurrent": false
       }
@@ -39375,10 +39442,11 @@
       {
         "anyOf": [
           "MATH 1031",
-          "OR 1051",
-          "OR 1151",
-          "OR 1271",
-          "OR 1571H"
+          "MATH 1051",
+          "MATH 1151",
+          "MATH 1271",
+          "MATH 1371",
+          "MATH 1571H"
         ],
         "allowConcurrent": false
       }
@@ -40205,8 +40273,8 @@
       {
         "anyOf": [
           "LING 3001",
-          "OR 3001H",
-          "OR 5001"
+          "LING 3001H",
+          "LING 5001"
         ],
         "allowConcurrent": false
       }
@@ -40265,7 +40333,7 @@
       {
         "anyOf": [
           "LING 4201",
-          "OR 5201"
+          "LING 5201"
         ],
         "allowConcurrent": false
       }
@@ -40528,8 +40596,8 @@
       {
         "anyOf": [
           "MATH 1051",
-          "OR 1151",
-          "OR 1155"
+          "MATH 1151",
+          "MATH 1155"
         ],
         "allowConcurrent": false
       }
@@ -40857,7 +40925,7 @@
       {
         "anyOf": [
           "MATH 1151",
-          "OR 1155"
+          "MATH 1155"
         ],
         "allowConcurrent": false
       }
@@ -41288,8 +41356,9 @@
       {
         "anyOf": [
           "MATH 1241",
-          "OR 1271",
-          "OR 1371"
+          "MATH 1271",
+          "MATH 1371",
+          "MATH 1571H"
         ],
         "allowConcurrent": false
       }
@@ -41368,10 +41437,12 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 2243",
-          "IN 2263",
-          "IN 2373",
-          "IN 2374"
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H",
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H"
         ],
         "allowConcurrent": true
       }
@@ -41851,20 +41922,19 @@
         "anyOf": [
           "MATH 1272",
           "MATH 1372",
-          "MATH 1572H",
-          "OR 1372"
+          "MATH 1572H"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 1572"
+          "MATH 1572"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2472"
+          "MATH 2472"
         ],
         "allowConcurrent": false
       }
@@ -42054,8 +42124,7 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       }
@@ -42088,7 +42157,7 @@
       {
         "anyOf": [
           "MATH 2283",
-          "OR 3283"
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -42142,8 +42211,7 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       }
@@ -42221,9 +42289,7 @@
         "anyOf": [
           "MATH 1272",
           "MATH 1372",
-          "MATH 1572H",
-          "OR 1372",
-          "OR 1572H"
+          "MATH 1572H"
         ],
         "allowConcurrent": false
       }
@@ -42258,8 +42324,7 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       }
@@ -42293,8 +42358,7 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       }
@@ -42328,10 +42392,10 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2263",
-          "OR 2374",
-          "OR 2574"
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2574"
         ],
         "allowConcurrent": false
       }
@@ -42364,7 +42428,7 @@
       {
         "anyOf": [
           "MATH 4603",
-          "OR 5615"
+          "MATH 5615"
         ],
         "allowConcurrent": false
       }
@@ -42422,16 +42486,15 @@
           "MATH 2263",
           "MATH 2374",
           "MATH 2573H",
-          "OR 2374",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2283",
-          "OR 2574",
-          "OR 3283"
+          "MATH 2283",
+          "MATH 2574",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -42471,7 +42534,7 @@
       {
         "anyOf": [
           "MATH 2283",
-          "OR 3283"
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -42808,7 +42871,7 @@
       {
         "anyOf": [
           "MATH 2283",
-          "OR 3283",
+          "MATH 3283",
           "PHIL 5201"
         ],
         "allowConcurrent": false
@@ -42918,16 +42981,15 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2283",
-          "OR 2574",
-          "OR 3283"
+          "MATH 2283",
+          "MATH 2574",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -42991,16 +43053,16 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "IN 2263",
-          "IN 2374",
-          "IN 2574"
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2574"
         ],
         "allowConcurrent": true
       }
@@ -43063,16 +43125,15 @@
           "MATH 2263",
           "MATH 2374",
           "MATH 2573H",
-          "OR 2374",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "IN 2283",
-          "IN 2574",
-          "IN 3283"
+          "MATH 2283",
+          "MATH 2574",
+          "MATH 3283"
         ],
         "allowConcurrent": true
       }
@@ -43105,23 +43166,23 @@
           "MATH 2263",
           "MATH 2374",
           "MATH 2573H",
-          "OR 2374",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2243",
-          "OR 2373",
-          "OR 2574"
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H",
+          "MATH 2574"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2283",
-          "OR 3283"
+          "MATH 2283",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -43154,16 +43215,16 @@
           "MATH 2263",
           "MATH 2374",
           "MATH 2573H",
-          "OR 2374",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2243",
-          "OR 2373",
-          "OR 2574"
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H",
+          "MATH 2574"
         ],
         "allowConcurrent": false
       }
@@ -43242,8 +43303,7 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2574"
+          "MATH 2574"
         ],
         "allowConcurrent": false
       }
@@ -43276,8 +43336,7 @@
           "MATH 2142",
           "MATH 2243",
           "MATH 2373",
-          "MATH 2574H",
-          "OR 2373"
+          "MATH 2574H"
         ],
         "allowConcurrent": false
       }
@@ -43311,8 +43370,7 @@
           "MATH 2142",
           "MATH 2243",
           "MATH 2373",
-          "MATH 2574H",
-          "OR 2373"
+          "MATH 2574H"
         ],
         "allowConcurrent": false
       }
@@ -43345,16 +43403,15 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2283",
-          "OR 2574",
-          "OR 3283"
+          "MATH 2283",
+          "MATH 2574",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -43433,8 +43490,7 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       }
@@ -43567,16 +43623,15 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2283",
-          "OR 2574",
-          "OR 3283"
+          "MATH 2283",
+          "MATH 2574",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -43610,16 +43665,16 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2263",
-          "OR 2374",
-          "OR 2574"
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2574"
         ],
         "allowConcurrent": false
       }
@@ -43653,10 +43708,9 @@
           "MATH 2263",
           "MATH 2374",
           "MATH 2573H",
-          "OR 2374",
-          "OR 2573",
-          "OR 2283",
-          "OR 3283"
+          "MATH 2573",
+          "MATH 2283",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -43691,16 +43745,16 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2263",
-          "OR 2374",
-          "OR 2574"
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2574"
         ],
         "allowConcurrent": false
       }
@@ -43733,22 +43787,22 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2263",
-          "OR 2374",
-          "OR 2574"
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2574"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 5587"
+          "MATH 5587"
         ],
         "allowConcurrent": false
       }
@@ -43811,12 +43865,12 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2263",
-          "OR 2374",
-          "OR 2283",
-          "OR 3283",
-          "OR 2574"
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2283",
+          "MATH 3283",
+          "MATH 2574"
         ],
         "allowConcurrent": false
       }
@@ -43879,23 +43933,23 @@
           "MATH 2263",
           "MATH 2374",
           "MATH 2573H",
-          "OR 2374",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2243",
-          "OR 2373"
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2283",
-          "OR 2574",
-          "OR 3283"
+          "MATH 2283",
+          "MATH 2574",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -43992,18 +44046,18 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2263",
-          "OR 2283",
-          "OR 2374",
-          "OR 2574",
-          "OR 3283"
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2283",
+          "MATH 2574",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -44037,23 +44091,23 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2263",
-          "OR 2374",
-          "OR 2574"
+          "MATH 2263",
+          "MATH 2374",
+          "MATH 2573H",
+          "MATH 2574"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 2283",
-          "OR 3283"
+          "MATH 2283",
+          "MATH 3283"
         ],
         "allowConcurrent": false
       }
@@ -44087,8 +44141,7 @@
           "MATH 2243",
           "MATH 2373",
           "MATH 2574H",
-          "OR 2373",
-          "OR 2573"
+          "MATH 2573"
         ],
         "allowConcurrent": false
       }
@@ -44269,8 +44322,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "MATS 2001",
-          "IN 2001"
+          "MATS 2001"
         ],
         "allowConcurrent": true
       }
@@ -44693,8 +44745,7 @@
       },
       {
         "anyOf": [
-          "MATS 4214",
-          "IN 4214"
+          "MATS 4214"
         ],
         "allowConcurrent": true
       }
@@ -45324,9 +45375,7 @@
         "anyOf": [
           "MATH 1272",
           "MATH 1372",
-          "MATH 1572H",
-          "OR 1372",
-          "OR 1572H"
+          "MATH 1572H"
         ],
         "allowConcurrent": true
       }
@@ -45451,8 +45500,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "ME 3221",
-          "IN 3221"
+          "ME 3221"
         ],
         "allowConcurrent": true
       },
@@ -46407,13 +46455,13 @@
       {
         "anyOf": [
           "ME 3331",
-          "OR 3332"
+          "ME 3332"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OR 3333"
+          "ME 3333"
         ],
         "allowConcurrent": false
       }
@@ -47485,7 +47533,7 @@
       {
         "anyOf": [
           "MGMT 3001",
-          "OR 3004"
+          "MGMT 3004"
         ],
         "allowConcurrent": false
       }
@@ -47609,7 +47657,7 @@
       {
         "anyOf": [
           "MGMT 3004",
-          "OR 3001"
+          "MGMT 3001"
         ],
         "allowConcurrent": false
       }
@@ -48175,25 +48223,25 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "OF 4793"
+          "MICB 4793"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4794"
+          "MICB 4794"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4993W"
+          "MICB 4993W"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
-          "OF 4994W"
+          "MICB 4994W"
         ],
         "allowConcurrent": false
       }
@@ -49326,18 +49374,18 @@
       {
         "anyOf": [
           "BIOL 1009",
-          "OR 1951",
-          "OR 1951H"
+          "BIOL 1951",
+          "BIOL 1951H"
         ],
         "allowConcurrent": false
       },
       {
         "anyOf": [
           "CHEM 1015",
-          "OR 1061",
-          "OR 1071",
-          "OR 1071H",
-          "OR 1081"
+          "CHEM 1061",
+          "CHEM 1071",
+          "CHEM 1071H",
+          "CHEM 1081"
         ],
         "allowConcurrent": false
       }
@@ -50446,7 +50494,7 @@
       {
         "anyOf": [
           "PHIL 1003",
-          "OR 1004"
+          "PHIL 1004"
         ],
         "allowConcurrent": false
       }
@@ -50562,7 +50610,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 3061"
+          "PHSL 3061"
         ],
         "allowConcurrent": true
       }
@@ -50668,7 +50716,7 @@
       {
         "anyOf": [
           "PHSL 3051",
-          "OR 3061",
+          "PHSL 3061",
           "BIOL 3211"
         ],
         "allowConcurrent": false
@@ -50974,7 +51022,7 @@
       {
         "anyOf": [
           "PHYS 1101W",
-          "OR 1107"
+          "PHYS 1107"
         ],
         "allowConcurrent": false
       }
@@ -51793,7 +51841,10 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "PHYS 1302"
+          "PHYS 1302",
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222"
         ],
         "allowConcurrent": false
       },
@@ -51832,7 +51883,10 @@
       {
         "anyOf": [
           "PHYS 1302",
-          "OR 1402"
+          "PHYS 1302W",
+          "PHYS 1402V",
+          "PHYS 1222",
+          "PHYS 1402"
         ],
         "allowConcurrent": false
       },
@@ -51910,7 +51964,7 @@
     "prerequisites_ast": [
       {
         "anyOf": [
-          "IN 2601"
+          "PHYS 2601"
         ],
         "allowConcurrent": true
       }
@@ -52009,7 +52063,10 @@
       },
       {
         "anyOf": [
-          "PHYS 1301"
+          "PHYS 1301",
+          "PHYS 1301W",
+          "PHYS 1401V",
+          "PHYS 1221"
         ],
         "allowConcurrent": false
       },
@@ -52081,7 +52138,7 @@
       {
         "anyOf": [
           "PHYS 2503",
-          "OR 2503H"
+          "PHYS 2503H"
         ],
         "allowConcurrent": true
       }
@@ -52746,7 +52803,7 @@
       {
         "anyOf": [
           "PHYS 2503",
-          "OR 2503H"
+          "PHYS 2503H"
         ],
         "allowConcurrent": false
       }
@@ -54041,7 +54098,7 @@
       {
         "anyOf": [
           "PSY 2801",
-          "OR 3801"
+          "PSY 3801"
         ],
         "allowConcurrent": false
       }
@@ -54347,7 +54404,7 @@
       {
         "anyOf": [
           "PSY 3001W",
-          "OR 3001V"
+          "PSY 3001V"
         ],
         "allowConcurrent": false
       }
@@ -54458,7 +54515,9 @@
       {
         "anyOf": [
           "MATH 1282",
-          "OR 2243"
+          "MATH 2243",
+          "MATH 2373",
+          "MATH 2574H"
         ],
         "allowConcurrent": false
       }
@@ -55383,7 +55442,7 @@
       {
         "anyOf": [
           "STAT 3011",
-          "OR 3021",
+          "STAT 3021",
           "SOC 3811",
           "BA 2551"
         ],
@@ -55525,9 +55584,7 @@
           "MATH 1272",
           "MATH 1372",
           "MATH 1572H",
-          "OR 1372",
-          "OR 1472",
-          "OR 1572H"
+          "MATH 1472"
         ],
         "allowConcurrent": false
       },
@@ -55851,11 +55908,11 @@
       {
         "anyOf": [
           "STAT 3021",
-          "OR 3022",
-          "OR 4102",
-          "OR 5021",
-          "OR 5102",
-          "OR 8102"
+          "STAT 3022",
+          "STAT 4102",
+          "STAT 5021",
+          "STAT 5102",
+          "STAT 8102"
         ],
         "allowConcurrent": false
       },
@@ -55894,8 +55951,8 @@
       {
         "anyOf": [
           "STAT 4101",
-          "OR 5021",
-          "OR 5101"
+          "STAT 5021",
+          "STAT 5101"
         ],
         "allowConcurrent": false
       }
@@ -55950,11 +56007,11 @@
       {
         "anyOf": [
           "STAT 3022",
-          "OR 3032",
-          "OR 3301",
-          "OR 4102",
-          "OR 5021",
-          "OR 5102"
+          "STAT 3032",
+          "STAT 3301",
+          "STAT 4102",
+          "STAT 5021",
+          "STAT 5102"
         ],
         "allowConcurrent": false
       }
@@ -55985,10 +56042,10 @@
       {
         "anyOf": [
           "STAT 3032",
-          "OR 3022",
-          "OR 4102",
-          "OR 5021",
-          "OR 5102"
+          "STAT 3022",
+          "STAT 4102",
+          "STAT 5021",
+          "STAT 5102"
         ],
         "allowConcurrent": false
       }
@@ -56021,11 +56078,11 @@
       {
         "anyOf": [
           "STAT 3022",
-          "OR 3032",
-          "OR 3301",
-          "OR 4102",
-          "OR 5021",
-          "OR 5102"
+          "STAT 3032",
+          "STAT 3301",
+          "STAT 4102",
+          "STAT 5021",
+          "STAT 5102"
         ],
         "allowConcurrent": false
       }
@@ -56081,13 +56138,13 @@
       {
         "anyOf": [
           "STAT 3022",
-          "OR 3032",
-          "OR 3301",
-          "OR 5302",
-          "OR 4051",
-          "OR 8051",
-          "OR 5102",
-          "OR 4102"
+          "STAT 3032",
+          "STAT 3301",
+          "STAT 5302",
+          "STAT 4051",
+          "STAT 8051",
+          "STAT 5102",
+          "STAT 4102"
         ],
         "allowConcurrent": false
       }
@@ -56150,10 +56207,10 @@
       {
         "anyOf": [
           "STAT 3032",
-          "OR 3022",
-          "OR 4102",
-          "OR 5021",
-          "OR 5102"
+          "STAT 3022",
+          "STAT 4102",
+          "STAT 5021",
+          "STAT 5102"
         ],
         "allowConcurrent": false
       }

@@ -237,7 +237,9 @@ describe("Multi-Major UMN CSE Catalog, Evaluator & Planner", () => {
     );
     expect(resolved.semesters[0]?.term).toBe("Spring 2027");
 
-    // Replacing PHYS 1302W when CHEN 2001 in a later semester depends solely on PHYS 1302/1302W has 0 full-matches
+    // Replacing PHYS 1302W before CHEN 2001 rejects non-Physics-II courses from Full Match
+    // (only genuine UMN Physics II equivalents accepted by CHEN 2001 qualify), and replacing
+    // single-prereq CHEN 2001 before CHEN 3101 yields 0 Full Matches.
     const physSem = chEnPlan.semesters.find((s) =>
       s.courses.some((c) => c.courseCode === "PHYS 1302W"),
     );
@@ -253,6 +255,128 @@ describe("Multi-Major UMN CSE Catalog, Evaluator & Planner", () => {
       existingCourses: courses,
     });
     const fullMatches = swaps.filter((s) => s.matchLevel === "exact_fit");
-    expect(fullMatches).toHaveLength(0);
+    expect(fullMatches.every((s) => ["PHYS 1222", "PHYS 1402V"].includes(s.courseCode))).toBe(
+      true,
+    );
+  });
+
+  it("returns 0 Full Match swaps when replacing single-prerequisite CHEN 2001 before CHEN 3101", () => {
+    const courses: StudentCourseInput[] = [
+      { course_code: "CHEM 1071", credits: 3, grade: "A", term: "Fall 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "CHEM 1065", credits: 1, grade: "A", term: "Fall 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "MATH 1371", credits: 4, grade: "A", term: "Fall 2025", status: "completed", credit_source: "institutional" },
+      { course_code: "MATH 1372", credits: 4, grade: "A", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "PHYS 1301W", credits: 4, grade: "A", term: "Spring 2026", status: "completed", credit_source: "institutional" },
+    ];
+    const chEnPlan = generateGraduationPlan(courses, {
+      programCode: "016021407",
+      catalogYear: "Fall 2026",
+      targetGradTerm: "Spring 2030",
+      maxCreditsPerSemester: 18,
+      strategy: "balanced",
+      careerInterests: [],
+      favoriteSubjects: [],
+      dislikedSubjects: [],
+      excludedCourses: [],
+      lockedAssignments: {},
+      startAfterTerm: "Spring 2026",
+    });
+    const chenSem = chEnPlan.semesters.find((s) =>
+      s.courses.some((c) => c.courseCode === "CHEN 2001"),
+    );
+    expect(chenSem).toBeDefined();
+    const chenSwaps = getEligibleReplacementOptions({
+      targetCourseCode: "CHEN 2001",
+      targetTerm: chenSem!.term,
+      plan: chEnPlan,
+      existingCourses: courses,
+    });
+    expect(chenSwaps.filter((s) => s.matchLevel === "exact_fit")).toHaveLength(0);
+  });
+
+  it("ensures every CSE major and sub-plan displays non-empty options on all incomplete requirement leaves", () => {
+    for (const major of CSE_MAJORS) {
+      const subplanIds = major.subplans.length > 0 ? major.subplans.map((s) => s.id) : [null];
+      for (const subId of subplanIds) {
+        const ev = evaluateDegreeProgress([], "Fall 2026", {
+          programCode: major.programCode,
+          subplanId: subId,
+        });
+        const deadLeaves: string[] = [];
+        const walk = (node: (typeof ev.categories)[number]) => {
+          const hasChildren = Boolean(node.children && node.children.length > 0);
+          if (
+            !hasChildren &&
+            node.status !== "complete" &&
+            node.eligibleOptions.length === 0 &&
+            node.category !== "university"
+          ) {
+            deadLeaves.push(`${major.programCode}:${subId ?? "default"} -> ${node.title}`);
+          }
+          if (node.children?.length === 1 && node.children[0].title === node.title) {
+            deadLeaves.push(`Duplicate wrapper: ${major.programCode} -> ${node.title}`);
+          }
+          node.children?.forEach(walk);
+        };
+        ev.categories.forEach(walk);
+        expect(deadLeaves).toEqual([]);
+      }
+    }
+  });
+
+  it("allocates overlapping Civil Engineering and CompE elective pools cleanly without starving sub-requirements", () => {
+    const ceElectiveCourses: StudentCourseInput[] = [
+      { course_code: "CSE 4996", credits: 2, grade: null, term: "Fall 2028", status: "planned", credit_source: "institutional" },
+      { course_code: "CEGE 4211", credits: 4, grade: null, term: "Fall 2028", status: "planned", credit_source: "institutional" },
+      { course_code: "CEGE 4502", credits: 3, grade: null, term: "Fall 2028", status: "planned", credit_source: "institutional" },
+      { course_code: "CEGE 5211", credits: 4, grade: null, term: "Fall 2028", status: "planned", credit_source: "institutional" },
+      { course_code: "CSE 4896", credits: 2, grade: null, term: "Spring 2029", status: "planned", credit_source: "institutional" },
+      { course_code: "CEGE 4121", credits: 3, grade: null, term: "Spring 2029", status: "planned", credit_source: "institutional" },
+      { course_code: "CEGE 4160", credits: 1, grade: null, term: "Spring 2029", status: "planned", credit_source: "institutional" },
+      { course_code: "CEGE 4301", credits: 3, grade: null, term: "Spring 2029", status: "planned", credit_source: "institutional" },
+      { course_code: "CEGE 4512", credits: 3, grade: null, term: "Spring 2029", status: "planned", credit_source: "institutional" },
+      { course_code: "CEGE 4563", credits: 3, grade: null, term: "Spring 2029", status: "planned", credit_source: "institutional" },
+    ];
+
+    const ceEval = evaluateDegreeProgress(ceElectiveCourses, "Fall 2026", {
+      programCode: "018021607",
+    });
+    const electivesCat = ceEval.categories.find((c) => c.id === "efzOEKma")!;
+    expect(electivesCat.status).toBe("in_progress");
+
+    const ceCore = electivesCat.children?.find((n) => n.title === "CE Core Electives");
+    const ceNum = electivesCat.children?.find((n) => n.title === "CE Numerical Methods Electives");
+    const ceTech = electivesCat.children?.find((n) => n.title === "CE Technical Electives");
+    expect(ceCore?.status).toBe("in_progress");
+    expect(ceCore?.satisfiedBy.some((c) => c.course_code === "CEGE 4211")).toBe(true);
+    expect(ceNum?.status).toBe("in_progress");
+    expect(ceNum?.satisfiedBy.some((c) => c.course_code === "CEGE 4121")).toBe(true);
+    expect(ceTech?.status).toBe("in_progress");
+
+    // Verify CEGE 4401 prerequisite cleanup (no phantom "IN 3401" course)
+    const cege4401 = getCatalogCourse("CEGE 4401");
+    expect(
+      cege4401?.prerequisites_ast.some((cl) => cl.anyOf.includes("CEGE 3401")),
+    ).toBe(true);
+    expect(
+      cege4401?.prerequisites_ast.some((cl) => cl.anyOf.some((c) => c.startsWith("IN "))),
+    ).toBe(false);
+
+    // Computer Engineering Breadth & Depth satisfies with 5 courses across 4 of 7 specialty areas
+    const compEBreadth: StudentCourseInput[] = [
+      { course_code: "EE 5393", credits: 3, grade: "A", term: "Fall 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "EE 5351", credits: 3, grade: "A", term: "Fall 2026", status: "completed", credit_source: "institutional" },
+      { course_code: "EE 4231", credits: 4, grade: "A", term: "Spring 2027", status: "completed", credit_source: "institutional" },
+      { course_code: "EE 4501", credits: 3, grade: "A", term: "Spring 2027", status: "completed", credit_source: "institutional" },
+      { course_code: "CSCI 4115", credits: 4, grade: "A", term: "Spring 2027", status: "completed", credit_source: "institutional" },
+    ];
+    const compEEval = evaluateDegreeProgress(compEBreadth, "Fall 2026", {
+      programCode: "018326107",
+    });
+    const breadthNode = compEEval.categories
+      .find((c) => c.id === "RWXN5T4H")
+      ?.children?.find((n) => n.id === "3q6L9oKX")
+      ?.children?.find((n) => n.id === "DoHVBYZJ");
+    expect(breadthNode?.status).toBe("complete");
   });
 });

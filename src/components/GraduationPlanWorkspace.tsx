@@ -745,13 +745,15 @@ export function GraduationPlanWorkspace({
 
                     return (
                       <article key={c.courseCode} className="px-5 py-3.5 space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="min-w-0 space-y-1">
+                        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                          <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-code text-sm font-semibold text-zinc-950">
+                              <span className="font-code text-sm font-semibold text-zinc-950 shrink-0">
                                 {c.courseCode}
                               </span>
-                              <h3 className="text-sm font-medium text-zinc-800">{c.title}</h3>
+                              <h3 className="text-sm font-medium text-zinc-800 break-words">
+                                {c.title}
+                              </h3>
                               <Badge variant="outline" className="font-code text-[11px] bg-zinc-50/70">
                                 {c.credits} cr
                               </Badge>
@@ -798,7 +800,7 @@ export function GraduationPlanWorkspace({
                           </div>
 
                           {!c.alreadyEnrolled ? (
-                            <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5 md:flex-nowrap md:shrink-0">
                               {semesterTerms.length > 1 ? (
                                 <div className="flex items-center">
                                   <label
@@ -868,7 +870,7 @@ export function GraduationPlanWorkspace({
                           ) : (
                             <Link
                               href="/courses?filter=in_progress"
-                              className="text-xs font-medium text-[#6d001f] hover:underline"
+                              className="text-xs font-medium text-[#6d001f] hover:underline md:shrink-0"
                             >
                               My Courses &rarr;
                             </Link>

@@ -75,6 +75,119 @@ function toNodeItem(c: StudentCourseInput) {
   };
 }
 
+function normalizeTitleForDedup(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[&+]/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function unwrapRedundantWrapperNode(node: EvaluatedRequirementNode): EvaluatedRequirementNode {
+  const flatChildren = (node.children ?? []).map(unwrapRedundantWrapperNode);
+  const current: EvaluatedRequirementNode = { ...node, children: flatChildren };
+
+  if (flatChildren.length === 1) {
+    const only = flatChildren[0];
+    const sameTitle =
+      normalizeTitleForDedup(only.title) === normalizeTitleForDedup(current.title);
+    if (sameTitle || only.title === "Course Requirement") {
+      if (only.children && only.children.length > 0) {
+        return {
+          ...current,
+          notes: Array.from(new Set([...current.notes, ...only.notes])),
+          eligibleOptions:
+            only.eligibleOptions.length > 0 ? only.eligibleOptions : current.eligibleOptions,
+          children: only.children,
+        };
+      }
+      return {
+        ...current,
+        satisfiedBy: only.satisfiedBy,
+        eligibleOptions: only.eligibleOptions,
+        notes: Array.from(new Set([...current.notes, ...only.notes])),
+        earnedCount: only.earnedCount,
+        inProgressCount: only.inProgressCount,
+        requiredCount: only.requiredCount ?? current.requiredCount,
+        remainingCount: only.remainingCount,
+        children: [],
+      };
+    }
+  }
+  return current;
+}
+
+const LIB_ED_OPTIONS_CACHE = new Map<string, string[]>();
+
+function getLibEdEligibleOptions(areaId: string, areaName: string, defaultCode: string): string[] {
+  const cached = LIB_ED_OPTIONS_CACHE.get(areaId);
+  if (cached) return cached;
+
+  const target = areaName.replace(/\s+with\s+lab$/i, "").toLowerCase();
+  const matches = getAllCatalogCourses()
+    .filter(
+      (cat) =>
+        !cat.description.includes("(Inactive)") &&
+        extractCourseLevel(cat.code) < 5000 &&
+        (cat.lib_ed_tags ?? []).some(
+          (t) => typeof t === "string" && t.toLowerCase().includes(target),
+        ),
+    )
+    .sort((a, b) => {
+      if (a.code === defaultCode) return -1;
+      if (b.code === defaultCode) return 1;
+      const lvlA = extractCourseLevel(a.code);
+      const lvlB = extractCourseLevel(b.code);
+      if (lvlA !== lvlB) return lvlA - lvlB;
+      return (b.grade_stats?.avg_gpa ?? 0) - (a.grade_stats?.avg_gpa ?? 0);
+    })
+    .map((c) => c.code);
+
+  const out = Array.from(new Set([defaultCode, ...matches])).slice(0, 24);
+  LIB_ED_OPTIONS_CACHE.set(areaId, out);
+  return out;
+}
+
+function shouldStopPoolEarly(
+  rule: CseRequirementRule,
+  curCr: number,
+  curCount: number,
+  hasSiblingPool: boolean,
+): boolean {
+  if (rule.maxCourses != null && curCount >= rule.maxCourses) return true;
+  if (rule.maxCredits != null && curCr >= rule.maxCredits) return true;
+  if (!hasSiblingPool) return false;
+
+  const hasMinCr = rule.minCredits != null && rule.minCredits > 0;
+  const hasMinCo = rule.minCourses != null && rule.minCourses > 0;
+  if (!hasMinCr && !hasMinCo) return false;
+  if (hasMinCr && curCr < rule.minCredits!) return false;
+  if (hasMinCo && curCount < rule.minCourses!) return false;
+  return true;
+}
+
+export function getRuleSpecificityPriority(rule: CseRequirementRule): number {
+  if (rule.kind === "note") return 999;
+  if (rule.subRules.length > 0) {
+    const childPriorities = rule.subRules.map(getRuleSpecificityPriority);
+    return Math.min(...childPriorities);
+  }
+  if (rule.kind === "exact_all" || rule.kind === "choose_one") return 0;
+
+  const isRequired = (rule.minCredits != null && rule.minCredits > 0) || (rule.minCourses != null && rule.minCourses > 0);
+  if (isRequired && rule.wildcardPrefixes.length === 0) {
+    const maxWeight = rule.maxCourses != null ? rule.maxCourses * 10 : 80;
+    return 100 + maxWeight + Math.min(99, rule.clauses.length);
+  }
+  if (isRequired) {
+    return 300 + rule.wildcardPrefixes.length * 10 + Math.min(99, rule.clauses.length);
+  }
+  if (rule.maxCredits != null || rule.maxCourses != null) {
+    return 500 + Math.min(99, rule.clauses.length + rule.wildcardPrefixes.length);
+  }
+  return 900;
+}
+
 const ruleEligibleCache = new Map<string, string[]>();
 
 function collectRuleEligibleOptions(
@@ -91,7 +204,11 @@ function collectRuleEligibleOptions(
   }
   if (rule.wildcardPrefixes.length > 0) {
     for (const cat of getAllCatalogCourses()) {
-      if (rule.wildcardPrefixes.some((p) => cat.code.startsWith(p))) {
+      if (
+        !cat.description.includes("(Inactive)") &&
+        extractCourseLevel(cat.code) < 8000 &&
+        rule.wildcardPrefixes.some((p) => cat.code.startsWith(p))
+      ) {
         out.push(cat.code);
       }
     }
@@ -198,6 +315,7 @@ export function evaluateCseProgramProgress(
     rule: CseRequirementRule,
     groupCategory: CseRequirementGroup["category"],
     allowOverlapWithAssigned: boolean,
+    hasSiblingPool = false,
   ): {
     node: EvaluatedRequirementNode;
     missingReqs: string[];
@@ -215,14 +333,16 @@ export function evaluateCseProgramProgress(
     // Container rule with subRules
     if (rule.subRules.length > 0) {
       if (rule.logic === "anyOf") {
-        // Pick the best-matched child branch (do not consume courses from unselected branches)
+        // Pick the best-matched child branch for progress math, while keeping
+        // alternative tracks visible whenever the requirement is not yet complete/IP.
         let bestEval: {
+          idx: number;
           sub: CseRequirementRule;
           res: ReturnType<typeof evalRule>;
           score: number;
         } | null = null;
-        for (const sr of rule.subRules) {
-          // Dry-pass score using read-only snapshot of assignedMajorCodes
+        for (let idx = 0; idx < rule.subRules.length; idx++) {
+          const sr = rule.subRules[idx];
           const saved = new Set(assignedMajorCodes);
           const trial = evalRule(sr, groupCategory, true);
           assignedMajorCodes.clear();
@@ -238,18 +358,47 @@ export function evaluateCseProgramProgress(
                   ? 0.5
                   : 0;
           if (!bestEval || ratio > bestEval.score) {
-            bestEval = { sub: sr, res: trial, score: ratio };
+            bestEval = { idx, sub: sr, res: trial, score: ratio };
           }
         }
 
         const chosen = bestEval
           ? evalRule(bestEval.sub, groupCategory, allowOverlapWithAssigned)
           : null;
-        const children = chosen ? [chosen.node] : [];
+        const chosenResolved =
+          chosen && (chosen.node.status === "complete" || chosen.node.status === "in_progress");
+
+        let children: EvaluatedRequirementNode[];
+        if (!chosen) {
+          children = [];
+        } else if (chosenResolved || rule.subRules.length === 1) {
+          children = [chosen.node];
+        } else {
+          // Include non-selected alternative branches (evaluated read-only) so all
+          // pathways and course options remain browsable in Degree Requirements.
+          const savedAfterChosen = new Set(assignedMajorCodes);
+          children = rule.subRules.map((sr, idx) => {
+            if (bestEval && idx === bestEval.idx) return chosen.node;
+            const alt = evalRule(sr, groupCategory, true);
+            assignedMajorCodes.clear();
+            for (const k of savedAfterChosen) assignedMajorCodes.add(k);
+            return {
+              ...alt.node,
+              notes: Array.from(
+                new Set([
+                  ...alt.node.notes,
+                  `Alternative option for ${rule.name} — only one option track is required.`,
+                ]),
+              ),
+            };
+          });
+        }
+
         const earned = chosen?.node.earnedCredits ?? 0;
         const ip = chosen?.node.inProgressCredits ?? 0;
         const reqCr = rule.minCredits ?? chosen?.node.requiredCredits ?? null;
-        const remCr = reqCr != null ? Math.max(0, Number((reqCr - earned - ip).toFixed(2))) : chosen?.missingCredits ?? 0;
+        const remCr =
+          reqCr != null ? Math.max(0, Number((reqCr - earned - ip).toFixed(2))) : chosen?.missingCredits ?? 0;
 
         return {
           node: {
@@ -266,7 +415,7 @@ export function evaluateCseProgramProgress(
             requiredCount: chosen?.node.requiredCount ?? null,
             remainingCount: chosen?.node.remainingCount ?? 0,
             satisfiedBy: chosen?.node.satisfiedBy ?? [],
-            eligibleOptions: collectRuleEligibleOptions(rule, spec.programCode).slice(0, 60),
+            eligibleOptions: collectRuleEligibleOptions(rule, spec.programCode).slice(0, 80),
             notes: rule.notes ? [rule.notes] : [],
             sourceUrl: spec.sourceUrl,
             children,
@@ -276,10 +425,162 @@ export function evaluateCseProgramProgress(
         };
       }
 
-      // allOf group
-      const childResults = rule.subRules.map((sr) =>
-        evalRule(sr, groupCategory, allowOverlapWithAssigned),
-      );
+      // allOf group: allocate narrower/required pools before broader/overflow pools,
+      // then preserve the official catalog ordering for display.
+      const nonNoteSubRules = rule.subRules.filter((sr) => sr.kind !== "note");
+      const promotedNotes = rule.subRules
+        .filter((sr) => sr.kind === "note" && sr.notes)
+        .map((sr) => sr.notes!);
+      const targetSubRules = nonNoteSubRules.length > 0 ? nonNoteSubRules : rule.subRules;
+      const poolSiblingCount = targetSubRules.filter(
+        (sr) => sr.kind === "pool" || sr.kind === "wildcard_pool" || sr.kind === "group",
+      ).length;
+      const siblingsHavePools = poolSiblingCount > 1;
+
+      const sortedIndices = targetSubRules
+        .map((_, idx) => idx)
+        .sort(
+          (a, b) =>
+            getRuleSpecificityPriority(targetSubRules[a]) -
+              getRuleSpecificityPriority(targetSubRules[b]) || a - b,
+        );
+
+      const resultsByIdx: Array<ReturnType<typeof evalRule>> = new Array(targetSubRules.length);
+      for (const idx of sortedIndices) {
+        resultsByIdx[idx] = evalRule(
+          targetSubRules[idx],
+          groupCategory,
+          allowOverlapWithAssigned,
+          siblingsHavePools,
+        );
+      }
+
+      // Pass 2: if unassigned eligible courses remain that weren't claimed by downstream
+      // overflow pools, let uncapped earlier sibling pools absorb them toward aggregate credits.
+      if (!allowOverlapWithAssigned && siblingsHavePools) {
+        const overflowOrder = [...sortedIndices].filter((idx) => {
+          const sr = targetSubRules[idx];
+          return (
+            (sr.kind === "pool" || sr.kind === "wildcard_pool") &&
+            sr.maxCredits == null &&
+            sr.maxCourses == null
+          );
+        });
+        for (const c of activeList) {
+          if (!isPassingMajor(c) || assignedMajorCodes.has(c.course_code)) continue;
+          for (const idx of overflowOrder) {
+            const sr = targetSubRules[idx];
+            if (!ruleMatchesCourse(sr, c.course_code)) continue;
+            const prevNode = resultsByIdx[idx].node;
+            const item = toNodeItem(c);
+            const nextSat = [...prevNode.satisfiedBy, item];
+            const nextEarned = Number(
+              (prevNode.earnedCredits + (c.status === "completed" ? c.credits : 0)).toFixed(2),
+            );
+            const nextIp = Number(
+              (prevNode.inProgressCredits + (c.status !== "completed" ? c.credits : 0)).toFixed(2),
+            );
+            const nextEarnedCnt = prevNode.earnedCount + (c.status === "completed" ? 1 : 0);
+            const nextIpCnt = prevNode.inProgressCount + (c.status !== "completed" ? 1 : 0);
+            const reqCr = prevNode.requiredCredits;
+            const reqCnt = prevNode.requiredCount;
+            const remCr = reqCr != null ? Math.max(0, Number((reqCr - nextEarned - nextIp).toFixed(2))) : 0;
+            const remCnt = reqCnt != null ? Math.max(0, reqCnt - nextSat.length) : 0;
+            const allMet = (reqCr != null ? nextEarned + nextIp >= reqCr : true) && (reqCnt != null ? nextSat.length >= reqCnt : true);
+            const allEarned = (reqCr != null ? nextEarned >= reqCr : true) && (reqCnt != null ? nextEarnedCnt >= reqCnt : true);
+            resultsByIdx[idx] = {
+              ...resultsByIdx[idx],
+              missingCredits: remCr > 0 ? remCr : remCnt * 3,
+              node: {
+                ...prevNode,
+                isOptional: false,
+                status: allEarned ? "complete" : allMet ? "in_progress" : "partial",
+                earnedCredits: nextEarned,
+                inProgressCredits: nextIp,
+                remainingCredits: remCr,
+                earnedCount: nextEarnedCnt,
+                inProgressCount: nextIpCnt,
+                remainingCount: remCnt,
+                satisfiedBy: nextSat,
+                eligibleOptions: prevNode.eligibleOptions.filter((code) => code !== c.course_code),
+              },
+            };
+            assignedMajorCodes.add(c.course_code);
+            break;
+          }
+        }
+      }
+
+      const childResults = resultsByIdx;
+      const isSubsetAreasBreadthRule =
+        /\b4\s+of\s+the\s+7\b|\bfour\s+of\s+the\s+seven\b/i.test(rule.notes ?? "") &&
+        targetSubRules.length === 7;
+
+      if (isSubsetAreasBreadthRule) {
+        const coveredAreas = childResults.filter(
+          (c) => c.node.earnedCount + c.node.inProgressCount >= 1,
+        ).length;
+        const totalCourses = childResults.reduce(
+          (s, c) => s + c.node.earnedCount + c.node.inProgressCount,
+          0,
+        );
+        const hasDepth = childResults.some(
+          (c) => c.node.earnedCount + c.node.inProgressCount >= 2,
+        );
+        const breadthSatisfied = coveredAreas >= 4 && hasDepth && totalCourses >= 5;
+        const children = childResults.map((c) =>
+          c.node.satisfiedBy.length === 0
+            ? {
+                ...c.node,
+                isOptional: true,
+                remainingCredits: breadthSatisfied ? 0 : c.node.remainingCredits,
+              }
+            : c.node,
+        );
+        const earned = Number(children.reduce((s, n) => s + n.earnedCredits, 0).toFixed(2));
+        const ip = Number(children.reduce((s, n) => s + n.inProgressCredits, 0).toFixed(2));
+        const earnedBreadthCount = childResults.filter((c) => c.node.earnedCount >= 1).length;
+        const earnedDepth = childResults.some((c) => c.node.earnedCount >= 2);
+        const earnedTotalCourses = childResults.reduce((s, c) => s + c.node.earnedCount, 0);
+        const allEarnedBreadth =
+          earnedBreadthCount >= 4 && earnedDepth && earnedTotalCourses >= 5;
+        const missingCourseSlots = Math.max(
+          0,
+          Math.max(4 - coveredAreas, hasDepth ? 0 : 1, 5 - totalCourses),
+        );
+        const reqCr = 16;
+        const remCr = breadthSatisfied ? 0 : missingCourseSlots * 3;
+        return {
+          node: {
+            id: rule.id,
+            title: rule.name,
+            category: nodeCat,
+            status: allEarnedBreadth
+              ? "complete"
+              : breadthSatisfied
+                ? "in_progress"
+                : totalCourses > 0
+                  ? "partial"
+                  : "incomplete",
+            earnedCredits: earned,
+            inProgressCredits: ip,
+            requiredCredits: reqCr,
+            remainingCredits: remCr,
+            earnedCount: earnedTotalCourses,
+            inProgressCount: totalCourses - earnedTotalCourses,
+            requiredCount: 5,
+            remainingCount: breadthSatisfied ? 0 : Math.max(1, missingCourseSlots),
+            satisfiedBy: [],
+            eligibleOptions: [],
+            notes: [...(rule.notes ? [rule.notes] : []), ...promotedNotes],
+            sourceUrl: spec.sourceUrl,
+            children,
+          },
+          missingReqs: [],
+          missingCredits: remCr,
+        };
+      }
+
       const children = childResults.map((c) => c.node);
       const earned = Number(children.reduce((s, n) => s + n.earnedCredits, 0).toFixed(2));
       const ip = Number(children.reduce((s, n) => s + n.inProgressCredits, 0).toFixed(2));
@@ -295,10 +596,12 @@ export function evaluateCseProgramProgress(
 
       const allComplete =
         (reqCr != null ? earned >= reqCr : true) &&
-        children.every((n) => n.status === "complete");
+        children.every((n) => n.isOptional || n.status === "complete");
       const allCovered =
         (reqCr != null ? earned + ip >= reqCr : true) &&
-        children.every((n) => n.status === "complete" || n.status === "in_progress");
+        children.every(
+          (n) => n.isOptional || n.status === "complete" || n.status === "in_progress",
+        );
 
       const status: EvalStatus = allComplete
         ? "complete"
@@ -324,7 +627,7 @@ export function evaluateCseProgramProgress(
           remainingCount: children.reduce((s, n) => s + n.remainingCount, 0),
           satisfiedBy: [],
           eligibleOptions: [],
-          notes: rule.notes ? [rule.notes] : [],
+          notes: [...(rule.notes ? [rule.notes] : []), ...promotedNotes],
           sourceUrl: spec.sourceUrl,
           children,
         },
@@ -366,6 +669,7 @@ export function evaluateCseProgramProgress(
     if (rule.kind === "exact_all" || rule.kind === "choose_one") {
       const matchedCourses: StudentCourseInput[] = [];
       const missing: string[] = [];
+      const unsatisfiedClauses: CseRequirementRule["clauses"] = [];
 
       for (const cl of rule.clauses) {
         const match = cl.anyOf.map((code) => majorValidMap.get(code)).find(Boolean);
@@ -374,6 +678,7 @@ export function evaluateCseProgramProgress(
           if (!allowOverlapWithAssigned) assignedMajorCodes.add(match.course_code);
         } else if (cl.anyOf.length > 0) {
           missing.push(cl.anyOf[0]);
+          unsatisfiedClauses.push(cl);
         }
       }
 
@@ -405,6 +710,10 @@ export function evaluateCseProgramProgress(
           ? "partial"
           : "incomplete";
 
+      const remainingOptions = Array.from(
+        new Set(unsatisfiedClauses.flatMap((cl) => cl.anyOf)),
+      ).slice(0, 80);
+
       return {
         node: {
           id: rule.id,
@@ -420,7 +729,7 @@ export function evaluateCseProgramProgress(
           requiredCount: reqCount,
           remainingCount: missing.length,
           satisfiedBy: dedupMatched.map(toNodeItem),
-          eligibleOptions: collectRuleEligibleOptions(rule, spec.programCode).slice(0, 60),
+          eligibleOptions: remainingOptions,
           notes: rule.notes ? [rule.notes] : [],
           sourceUrl: spec.sourceUrl,
         },
@@ -431,11 +740,16 @@ export function evaluateCseProgramProgress(
 
     // Leaf rule: pool / wildcard_pool
     const matchedPool: StudentCourseInput[] = [];
+    let matchedCreditsSoFar = 0;
     for (const c of activeList) {
       if (!isPassingMajor(c)) continue;
       if (!allowOverlapWithAssigned && assignedMajorCodes.has(c.course_code)) continue;
+      if (shouldStopPoolEarly(rule, matchedCreditsSoFar, matchedPool.length, hasSiblingPool)) {
+        break;
+      }
       if (ruleMatchesCourse(rule, c.course_code)) {
         matchedPool.push(c);
+        matchedCreditsSoFar = Number((matchedCreditsSoFar + c.credits).toFixed(2));
         if (!allowOverlapWithAssigned) assignedMajorCodes.add(c.course_code);
       }
     }
@@ -454,6 +768,7 @@ export function evaluateCseProgramProgress(
     );
     const reqCredits = rule.minCredits ?? (rule.minCourses ? rule.minCourses * 3 : null);
     const reqCount = rule.minCourses ?? (groupCategory === "upper_div_wi" ? 1 : null);
+    const isOptionalPool = reqCredits == null && reqCount == null && matchedPool.length === 0;
 
     const creditsSatisfied =
       reqCredits != null ? earnedCr + ipCr >= reqCredits : true;
@@ -484,12 +799,18 @@ export function evaluateCseProgramProgress(
           ? "partial"
           : "incomplete";
 
+    const matchedPoolSet = new Set(matchedPool.map((c) => c.course_code));
+    const poolEligible = collectRuleEligibleOptions(rule, spec.programCode)
+      .filter((code) => !matchedPoolSet.has(code))
+      .slice(0, 80);
+
     return {
       node: {
         id: rule.id,
         title: rule.name,
         category: nodeCat,
         status,
+        isOptional: isOptionalPool,
         earnedCredits: earnedCr,
         inProgressCredits: ipCr,
         requiredCredits: reqCredits,
@@ -499,7 +820,7 @@ export function evaluateCseProgramProgress(
         requiredCount: reqCount,
         remainingCount: remCount,
         satisfiedBy: matchedPool.map(toNodeItem),
-        eligibleOptions: collectRuleEligibleOptions(rule, spec.programCode).slice(0, 60),
+        eligibleOptions: poolEligible,
         notes: rule.notes ? [rule.notes] : [],
         sourceUrl: spec.sourceUrl,
       },
@@ -521,7 +842,31 @@ export function evaluateCseProgramProgress(
     grp: CseRequirementGroup,
     allowOverlap: boolean,
   ): EvaluatedRequirementNode => {
-    const ruleResults = grp.rules.map((r) => evalRule(r, grp.category, allowOverlap));
+    const nonNoteRules = grp.rules.filter((r) => r.kind !== "note");
+    const groupNotes = grp.rules
+      .filter((r) => r.kind === "note" && r.notes)
+      .map((r) => r.notes!);
+    const activeRules = nonNoteRules.length > 0 ? nonNoteRules : grp.rules;
+    const groupHasMultiplePools =
+      activeRules.filter(
+        (r) => r.kind === "pool" || r.kind === "wildcard_pool" || r.kind === "group",
+      ).length > 1;
+    const sortedGroupIdx = activeRules
+      .map((_, idx) => idx)
+      .sort(
+        (a, b) =>
+          getRuleSpecificityPriority(activeRules[a]) -
+            getRuleSpecificityPriority(activeRules[b]) || a - b,
+      );
+    const ruleResults: Array<ReturnType<typeof evalRule>> = new Array(activeRules.length);
+    for (const idx of sortedGroupIdx) {
+      ruleResults[idx] = evalRule(
+        activeRules[idx],
+        grp.category,
+        allowOverlap,
+        groupHasMultiplePools,
+      );
+    }
     for (const rr of ruleResults) {
       for (const m of rr.missingReqs) missingRequiredCourses.push(m);
       if (grp.category === "tech_electives") {
@@ -533,15 +878,17 @@ export function evaluateCseProgramProgress(
     const ip = Number(children.reduce((s, n) => s + n.inProgressCredits, 0).toFixed(2));
     const reqSum = children.reduce((s, n) => s + (n.requiredCredits ?? 0), 0);
     const remSum = Number(children.reduce((s, n) => s + n.remainingCredits, 0).toFixed(2));
-    const status: EvalStatus = children.every((n) => n.status === "complete")
+    const status: EvalStatus = children.every((n) => n.isOptional || n.status === "complete")
       ? "complete"
-      : children.every((n) => n.status === "complete" || n.status === "in_progress")
+      : children.every(
+            (n) => n.isOptional || n.status === "complete" || n.status === "in_progress",
+          )
         ? "in_progress"
         : earned + ip > 0 || children.some((n) => n.earnedCount + n.inProgressCount > 0)
           ? "partial"
           : "incomplete";
 
-    return {
+    return unwrapRedundantWrapperNode({
       id: grp.id,
       title: grp.name,
       category:
@@ -561,10 +908,10 @@ export function evaluateCseProgramProgress(
       remainingCount: children.reduce((s, n) => s + n.remainingCount, 0),
       satisfiedBy: [],
       eligibleOptions: [],
-      notes: [],
+      notes: groupNotes,
       sourceUrl: spec.sourceUrl,
       children,
-    };
+    });
   };
 
   const admissionNodes = coreAndAdmission
@@ -762,7 +1109,7 @@ export function evaluateCseProgramProgress(
       requiredCount: 1,
       remainingCount: matched.length === 0 ? 1 : 0,
       satisfiedBy: matched.map(toNodeItem),
-      eligibleOptions: [],
+      eligibleOptions: getLibEdEligibleOptions(area.id, area.name, area.defaultPlaceholderCode),
       notes: [],
       sourceUrl: genEdSpec.liberalEducation.sourceUrl,
     });

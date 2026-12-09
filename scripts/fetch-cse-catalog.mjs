@@ -250,8 +250,10 @@ const EQUIV_GROUPS = {
   "MATH 2263": ["MATH 2263", "MATH 2374", "MATH 2573H"],
   "MATH 2374": ["MATH 2263", "MATH 2374", "MATH 2573H"],
   "MATH 2573H": ["MATH 2263", "MATH 2374", "MATH 2573H"],
+  "PHYS 1301": ["PHYS 1301W", "PHYS 1401V", "PHYS 1221"],
   "PHYS 1301W": ["PHYS 1301W", "PHYS 1401V", "PHYS 1221"],
   "PHYS 1401V": ["PHYS 1301W", "PHYS 1401V", "PHYS 1221"],
+  "PHYS 1302": ["PHYS 1302W", "PHYS 1402V", "PHYS 1222"],
   "PHYS 1302W": ["PHYS 1302W", "PHYS 1402V", "PHYS 1222"],
   "PHYS 1402V": ["PHYS 1302W", "PHYS 1402V", "PHYS 1222"],
   "CHEM 1061": ["CHEM 1061", "CHEM 1071", "CHEM 1071H", "CHEM 1081"],
@@ -303,16 +305,29 @@ function splitTopLevel(str, regexSep) {
   return parts.filter(Boolean);
 }
 
+const NON_DEPT_WORDS = new Set([
+  "IN", "OR", "OF", "AND", "FOR", "TO", "BY", "AT", "ON", "AS", "IS", "BE",
+  "FROM", "WITH", "INTO", "THE", "ANY", "ALL", "ONE", "TWO", "SIX", "BOTH",
+  "MIN", "MAX", "GPA", "ONLY", "TAKE", "PASS", "PRE", "REQ", "SEM", "PER",
+  "MAY", "NOT", "THAN", "MORE", "LESS", "EQUIV", "GRADE", "LEVEL", "UNITS",
+]);
+
 function extractCodesFromFragment(fragment, defaultDept) {
   const codes = [];
   let lastDept = defaultDept;
-  const tokens = fragment.match(/\b(?:[A-Z]{2,5}\s*)?\d{4}[A-Z]?\b/gi) || [];
+  const tokens = fragment.match(/\b(?:[A-Za-z]{2,5}\s*)?\d{4}[A-Za-z]?\b/g) || [];
   for (const tok of tokens) {
-    const full = tok.match(/^([A-Z]{2,5})\s*(\d{4}[A-Z]?)$/i);
+    const full = tok.match(/^([A-Za-z]{2,5})\s*(\d{4}[A-Za-z]?)$/);
     if (full) {
-      lastDept = full[1].toUpperCase();
-      codes.push(`${lastDept} ${full[2].toUpperCase()}`);
-    } else if (/^\d{4}[A-Z]?$/i.test(tok) && lastDept) {
+      const candidateDept = full[1].toUpperCase();
+      if (NON_DEPT_WORDS.has(candidateDept)) {
+        // English preposition/word like "in 3401" or "or 2373": inherit department context!
+        if (lastDept) codes.push(`${lastDept} ${full[2].toUpperCase()}`);
+      } else {
+        lastDept = candidateDept;
+        codes.push(`${lastDept} ${full[2].toUpperCase()}`);
+      }
+    } else if (/^\d{4}[A-Za-z]?$/.test(tok) && lastDept) {
       codes.push(`${lastDept} ${tok.toUpperCase()}`);
     }
   }

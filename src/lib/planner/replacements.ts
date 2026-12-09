@@ -64,31 +64,12 @@ const NON_STANDARD_EXCLUDE = new Set([
 function buildNonEnrolledCourseInputs(
   semesters: PlannedSemester[],
   skip?: { term: string; courseCode: string },
-  replacement?: { term: string; replaceCode: string; withCode: string; credits: number; reqs: string[] },
 ): StudentCourseInput[] {
   const out: StudentCourseInput[] = [];
   for (const sem of semesters) {
     for (const c of sem.courses) {
       if (c.alreadyEnrolled) continue;
       if (skip && sem.term === skip.term && c.courseCode === skip.courseCode) {
-        continue;
-      }
-      if (
-        replacement &&
-        sem.term === replacement.term &&
-        c.courseCode === replacement.replaceCode
-      ) {
-        const cat = getCatalogCourse(replacement.withCode);
-        out.push({
-          course_code: replacement.withCode,
-          title: cat?.title ?? replacement.withCode,
-          credits: replacement.credits,
-          grade: null,
-          term: sem.term,
-          status: "planned",
-          credit_source: "institutional",
-          applied_requirements: replacement.reqs,
-        });
         continue;
       }
       out.push({
@@ -185,6 +166,12 @@ export function getEligibleReplacementOptions({
     ...existingCourses,
     ...buildNonEnrolledCourseInputs(plan.semesters),
   ];
+  const replaceCombinedIdx = withTargetCombined.findIndex(
+    (c, idx) =>
+      idx >= existingCourses.length &&
+      c.term === targetTerm &&
+      normalizeCourseCode(c.course_code) === targetNorm,
+  );
   const withoutTargetCombined: StudentCourseInput[] = [
     ...existingCourses,
     ...buildNonEnrolledCourseInputs(plan.semesters, { term: targetTerm, courseCode: targetNorm }),
@@ -292,17 +279,22 @@ export function getEligibleReplacementOptions({
     if (tags.length === 0) continue;
 
     const tagLabels = tags.map((t) => t.label);
+    const candEntry: StudentCourseInput = {
+      course_code: cand.code,
+      title: cand.title,
+      credits,
+      grade: null,
+      term: targetTerm,
+      status: "planned",
+      credit_source: "institutional",
+      applied_requirements: tagLabels,
+    };
+    const nextCombined =
+      replaceCombinedIdx >= 0
+        ? withTargetCombined.map((item, idx) => (idx === replaceCombinedIdx ? candEntry : item))
+        : [...withoutTargetCombined, candEntry];
     const evalWithCand = evaluateDegreeProgress(
-      [
-        ...existingCourses,
-        ...buildNonEnrolledCourseInputs(plan.semesters, undefined, {
-          term: targetTerm,
-          replaceCode: targetNorm,
-          withCode: cand.code,
-          credits,
-          reqs: tagLabels,
-        }),
-      ],
+      nextCombined,
       plan.catalogYear,
       { studentIsTransfer, programCode, subplanId: resolvedSubplan },
     );
