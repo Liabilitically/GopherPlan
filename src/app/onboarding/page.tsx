@@ -23,6 +23,8 @@ async function OnboardingContent() {
         <OnboardingForm
           initialProgramCode={ctx.programCode}
           initialSubplanId={ctx.subplanId}
+          initialSecondaryProgramCode={ctx.secondaryProgramCode}
+          initialSecondarySubplanId={ctx.secondarySubplanId}
           initialCatalogYear={ctx.profile?.catalog_year ?? "Fall 2025"}
           initialGradTerm={ctx.profile?.expected_grad_term ?? "Spring 2029"}
           initialMaxCredits={ctx.profile?.max_credits_per_semester ?? 16}

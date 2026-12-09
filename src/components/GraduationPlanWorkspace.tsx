@@ -226,6 +226,8 @@ export function GraduationPlanWorkspace({
         body: JSON.stringify({
           programCode: plan.programCode,
           subplanId: plan.subplanId,
+          secondaryProgramCode: plan.secondaryProgramCode ?? null,
+          secondarySubplanId: plan.secondarySubplanId ?? null,
           strategy: "balanced",
           targetGradTerm,
           maxCreditsPerSemester: resolvedMax,
@@ -613,19 +615,33 @@ export function GraduationPlanWorkspace({
             </p>
             <InfoTip label="Post-plan credit breakdown" title="Degree Totals After Plan">
               <p>
-                Major credits:{" "}
+                {plan.secondaryPostPlanEvaluation ? `${plan.postPlanEvaluation.programName} credits:` : "Major credits:"}{" "}
                 <strong className="font-code text-zinc-900">
                   {plan.postPlanEvaluation.majorCredits.earned +
                     plan.postPlanEvaluation.majorCredits.inProgress}
                   /{plan.postPlanEvaluation.majorCredits.required} cr
                 </strong>
               </p>
+              {plan.secondaryPostPlanEvaluation ? (
+                <p>
+                  {plan.secondaryPostPlanEvaluation.programName} credits:{" "}
+                  <strong className="font-code text-zinc-900">
+                    {plan.secondaryPostPlanEvaluation.majorCredits.earned +
+                      plan.secondaryPostPlanEvaluation.majorCredits.inProgress}
+                    /{plan.secondaryPostPlanEvaluation.majorCredits.required} cr
+                  </strong>
+                </p>
+              ) : null}
               <p>
                 Total degree credits:{" "}
                 <strong className="font-code text-zinc-900">
                   {plan.postPlanEvaluation.totalDegreeCredits.earned +
                     plan.postPlanEvaluation.totalDegreeCredits.inProgress}
-                  /{plan.postPlanEvaluation.totalDegreeCredits.required} cr
+                  /{Math.max(
+                    plan.postPlanEvaluation.totalDegreeCredits.required,
+                    plan.secondaryPostPlanEvaluation?.totalDegreeCredits.required ?? 0,
+                  )}{" "}
+                  cr
                 </strong>
               </p>
             </InfoTip>

@@ -2,9 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
   DEFAULT_PROGRAM_CODE,
-  formatProgramSelectionKey,
+  formatDualProgramSelectionKey,
   getCseMajorSummary,
-  parseProgramSelectionKey,
+  parseDualProgramSelectionKey,
 } from "@/data/cse-majors";
 import { getCseProgramSpec } from "@/data/cse-program-specs";
 import { getDegreeProgramSpec } from "@/data/umn-ee-catalog-rules";
@@ -18,14 +18,33 @@ export async function ensureProgramRecordId(
   programId: string | null;
   programCode: string;
   subplanId: string | null;
+  secondaryProgramCode: string | null;
+  secondarySubplanId: string | null;
 }> {
-  const { programCode, subplanId } = parseProgramSelectionKey(rawProgramKey);
-  const storedKey = formatProgramSelectionKey(programCode, subplanId);
+  const {
+    programCode,
+    subplanId,
+    secondaryProgramCode,
+    secondarySubplanId,
+  } = parseDualProgramSelectionKey(rawProgramKey);
+  const storedKey = formatDualProgramSelectionKey(
+    programCode,
+    subplanId,
+    secondaryProgramCode,
+    secondarySubplanId,
+  );
   const admin = createAdminSupabaseClient();
   const db = admin ?? fallbackClient;
 
   if (!db) {
-    return { universityId: null, programId: null, programCode, subplanId };
+    return {
+      universityId: null,
+      programId: null,
+      programCode,
+      subplanId,
+      secondaryProgramCode,
+      secondarySubplanId,
+    };
   }
 
   let { data: uni } = await db
@@ -53,7 +72,14 @@ export async function ensureProgramRecordId(
   }
 
   if (!uni?.id) {
-    return { universityId: null, programId: null, programCode, subplanId };
+    return {
+      universityId: null,
+      programId: null,
+      programCode,
+      subplanId,
+      secondaryProgramCode,
+      secondarySubplanId,
+    };
   }
 
   const { data: existingProg } = await db
@@ -70,11 +96,20 @@ export async function ensureProgramRecordId(
       programId: existingProg.id,
       programCode,
       subplanId,
+      secondaryProgramCode,
+      secondarySubplanId,
     };
   }
 
   if (!admin) {
-    return { universityId: uni.id, programId: null, programCode, subplanId };
+    return {
+      universityId: uni.id,
+      programId: null,
+      programCode,
+      subplanId,
+      secondaryProgramCode,
+      secondarySubplanId,
+    };
   }
 
   const summary = getCseMajorSummary(programCode);
@@ -83,7 +118,36 @@ export async function ensureProgramRecordId(
   const subLabel = subplanId
     ? summary.subplans.find((s) => s.id === subplanId)?.label
     : null;
-  const displayName = subLabel ? `${summary.displayName} — ${subLabel}` : summary.displayName;
+  const primaryDisplayName = subLabel ? `${summary.displayName} — ${subLabel}` : summary.displayName;
+
+  const secSummary = secondaryProgramCode ? getCseMajorSummary(secondaryProgramCode) : null;
+  const secEeSpec =
+    secondaryProgramCode === DEFAULT_PROGRAM_CODE ? getDegreeProgramSpec(catalogYear) : null;
+  const secCseSpec =
+    secondaryProgramCode && secondaryProgramCode !== DEFAULT_PROGRAM_CODE
+      ? getCseProgramSpec(secondaryProgramCode)
+      : null;
+  const secSubLabel =
+    secSummary && secondarySubplanId
+      ? secSummary.subplans.find((s) => s.id === secondarySubplanId)?.label
+      : null;
+  const secDisplayName = secSummary
+    ? secSubLabel
+      ? `${secSummary.displayName} — ${secSubLabel}`
+      : secSummary.displayName
+    : null;
+
+  const displayName = secDisplayName
+    ? `${primaryDisplayName} + ${secDisplayName}`
+    : primaryDisplayName;
+
+  const primaryTotal =
+    eeSpec?.thresholds.totalDegreeCredits ?? cseSpec?.thresholds.totalDegreeCredits ?? 120;
+  const secTotal =
+    secEeSpec?.thresholds.totalDegreeCredits ?? secCseSpec?.thresholds.totalDegreeCredits ?? 0;
+  const primaryMajorCr = eeSpec?.thresholds.majorCredits ?? cseSpec?.thresholds.majorCredits ?? 80;
+  const secMajorCr =
+    secEeSpec?.thresholds.majorCredits ?? secCseSpec?.thresholds.majorCredits ?? 0;
 
   const { data: createdProg } = await admin
     .from("degree_programs")
@@ -93,12 +157,12 @@ export async function ensureProgramRecordId(
         program_code: storedKey,
         college: "College of Science and Engineering",
         name: displayName,
-        degree_type: summary.degreeType,
+        degree_type: secSummary
+          ? `${summary.degreeType} + ${secSummary.degreeType}`
+          : summary.degreeType,
         catalog_year: catalogYear,
-        total_credits_required:
-          eeSpec?.thresholds.totalDegreeCredits ?? cseSpec?.thresholds.totalDegreeCredits ?? 120,
-        major_credits_required:
-          eeSpec?.thresholds.majorCredits ?? cseSpec?.thresholds.majorCredits ?? 80,
+        total_credits_required: Math.max(primaryTotal, secTotal),
+        major_credits_required: Math.max(primaryMajorCr, secMajorCr),
         min_umn_credits: 30,
         min_upper_division_major_credits:
           eeSpec?.thresholds.minUpperDivisionMajorCredits ??
@@ -107,7 +171,17 @@ export async function ensureProgramRecordId(
         min_tech_gpa: 2.0,
         min_overall_gpa: 2.0,
         source_url: summary.sourceUrl,
-        rules_json: eeSpec ?? { programCode, subplanId, sourceUrl: summary.sourceUrl },
+        rules_json: secSummary
+          ? {
+              dualMajor: true,
+              programCode,
+              subplanId,
+              secondaryProgramCode,
+              secondarySubplanId,
+              sourceUrl: summary.sourceUrl,
+              secondarySourceUrl: secSummary.sourceUrl,
+            }
+          : eeSpec ?? { programCode, subplanId, sourceUrl: summary.sourceUrl },
         is_active: true,
       },
       { onConflict: "university_id,program_code,catalog_year" },
@@ -120,5 +194,7 @@ export async function ensureProgramRecordId(
     programId: createdProg?.id ?? null,
     programCode,
     subplanId,
+    secondaryProgramCode,
+    secondarySubplanId,
   };
 }

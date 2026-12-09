@@ -4,6 +4,7 @@ import { ApasUploadWorkspace } from "@/components/ApasUploadWorkspace";
 import { PortalNav } from "@/components/PortalNav";
 import { PortalFooter } from "@/components/PortalFooter";
 import { SetupNoticeBanner } from "@/components/SetupNoticeBanner";
+import { getCseMajorSummary } from "@/data/cse-majors";
 import { getStudentPortalContext } from "@/lib/student/session";
 
 async function UploadContent() {
@@ -12,14 +13,41 @@ async function UploadContent() {
     redirect("/auth?next=/upload");
   }
 
+  const primaryMajor = getCseMajorSummary(ctx.programCode);
+  const secondaryMajor = ctx.secondaryProgramCode
+    ? getCseMajorSummary(ctx.secondaryProgramCode)
+    : null;
+
   return (
     <>
       <SetupNoticeBanner
         supabaseConfigured={ctx.env.isSupabaseConfigured}
       />
       <PortalNav userEmail={ctx.user?.email} />
-      <main id="main-content" className="mx-auto w-full max-w-[64rem] flex-1 px-5 py-8">
-        <ApasUploadWorkspace supabaseConfigured={ctx.env.isSupabaseConfigured} />
+      <main id="main-content" className="mx-auto w-full max-w-[74rem] flex-1 px-5 py-8">
+        <ApasUploadWorkspace
+          supabaseConfigured={ctx.env.isSupabaseConfigured}
+          primaryProgramName={primaryMajor.displayName}
+          secondaryProgramName={secondaryMajor?.displayName ?? null}
+          initialPrimaryReport={
+            ctx.primaryReport
+              ? {
+                  fileName: ctx.primaryReport.file_name,
+                  uploadedAt: ctx.primaryReport.uploaded_at,
+                  parsedProgram: ctx.primaryReport.parsed_program,
+                }
+              : null
+          }
+          initialSecondaryReport={
+            ctx.secondaryReport
+              ? {
+                  fileName: ctx.secondaryReport.file_name,
+                  uploadedAt: ctx.secondaryReport.uploaded_at,
+                  parsedProgram: ctx.secondaryReport.parsed_program,
+                }
+              : null
+          }
+        />
       </main>
     </>
   );

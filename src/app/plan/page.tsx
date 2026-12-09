@@ -8,7 +8,7 @@ import { getStudentPortalContext } from "@/lib/student/session";
 import { getAllCatalogCourses, getApprovedRequirementTagsForCourse, normalizeCourseCode } from "@/lib/catalog";
 import { getDegreeProgramSpec } from "@/data/umn-ee-catalog-rules";
 import { DEFAULT_PROGRAM_CODE } from "@/data/cse-majors";
-import { getApprovedRequirementTagsForProgram } from "@/data/cse-program-specs";
+import { getApprovedRequirementTagsForProgram, getCombinedRequirementTagsForPrograms } from "@/data/cse-program-specs";
 import { getUpcomingGraduationTerms, resolveStudentPlan } from "@/lib/planner/solver";
 
 async function PlanContent() {
@@ -49,6 +49,8 @@ async function PlanContent() {
   const generatedPlan = resolveStudentPlan(courseInputs, matchingActivePlan, {
     programCode: ctx.programCode,
     subplanId: ctx.subplanId,
+    secondaryProgramCode: ctx.secondaryProgramCode,
+    secondarySubplanId: ctx.secondarySubplanId,
     catalogYear,
     targetGradTerm,
     maxCreditsPerSemester,
@@ -62,11 +64,18 @@ async function PlanContent() {
 
   const spec = getDegreeProgramSpec(catalogYear);
   const takenCodes = new Set(courseInputs.map((c) => normalizeCourseCode(c.course_code)));
+  const activePrograms = ctx.secondaryProgramCode
+    ? [
+        { programCode: ctx.programCode, subplanId: ctx.subplanId },
+        { programCode: ctx.secondaryProgramCode, subplanId: ctx.secondarySubplanId },
+      ]
+    : [{ programCode: ctx.programCode, subplanId: ctx.subplanId }];
   const availableCatalogOptions = getAllCatalogCourses()
     .filter((c) => {
       if (takenCodes.has(c.code)) return false;
-      const tags =
-        ctx.programCode !== DEFAULT_PROGRAM_CODE
+      const tags = ctx.secondaryProgramCode
+        ? getCombinedRequirementTagsForPrograms(c.code, activePrograms, catalogYear)
+        : ctx.programCode !== DEFAULT_PROGRAM_CODE
           ? getApprovedRequirementTagsForProgram(c.code, ctx.programCode, catalogYear, ctx.subplanId)
           : getApprovedRequirementTagsForCourse(c.code, spec);
       return tags.length > 0;

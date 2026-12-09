@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, RefreshCw, AlertCircle, CheckCircle2, AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { Save, RefreshCw, AlertCircle, CheckCircle2, AlertTriangle, Upload } from "lucide-react";
 import { getUpcomingGraduationTerms } from "@/lib/planner/terms";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,9 @@ const GENERAL_CSE_TRACKS = [
 export function PreferencesForm({
   initialProgramCode = DEFAULT_PROGRAM_CODE,
   initialSubplanId = null,
+  initialSecondaryProgramCode = null,
+  initialSecondarySubplanId = null,
+  hasSecondaryReport = false,
   initialCatalogYear,
   initialGradTerm,
   initialMaxCredits,
@@ -52,6 +56,9 @@ export function PreferencesForm({
 }: {
   initialProgramCode?: string;
   initialSubplanId?: string | null;
+  initialSecondaryProgramCode?: string | null;
+  initialSecondarySubplanId?: string | null;
+  hasSecondaryReport?: boolean;
   initialCatalogYear: string;
   initialGradTerm: string;
   initialMaxCredits: number;
@@ -66,9 +73,29 @@ export function PreferencesForm({
   const router = useRouter();
   const [programCode, setProgramCode] = useState(initialProgramCode);
   const [subplanId, setSubplanId] = useState<string | null>(initialSubplanId);
+  const [isDoubleMajor, setIsDoubleMajor] = useState(
+    Boolean(initialSecondaryProgramCode && initialSecondaryProgramCode !== initialProgramCode),
+  );
+  const defaultAltMajor =
+    CSE_MAJORS.find((m) => m.programCode !== initialProgramCode) ?? CSE_MAJORS[0];
+  const [secondaryProgramCode, setSecondaryProgramCode] = useState(
+    initialSecondaryProgramCode && initialSecondaryProgramCode !== initialProgramCode
+      ? initialSecondaryProgramCode
+      : defaultAltMajor.programCode,
+  );
+  const [secondarySubplanId, setSecondarySubplanId] = useState<string | null>(
+    initialSecondaryProgramCode && initialSecondaryProgramCode !== initialProgramCode
+      ? initialSecondarySubplanId ??
+          getCseMajorSummary(initialSecondaryProgramCode).defaultSubplanId
+      : defaultAltMajor.defaultSubplanId,
+  );
   const selectedMajor = getCseMajorSummary(programCode);
+  const selectedSecondaryMajor = getCseMajorSummary(secondaryProgramCode);
   const careerTrackOptions =
-    programCode === DEFAULT_PROGRAM_CODE ? EE_CAREER_TRACKS : GENERAL_CSE_TRACKS;
+    programCode === DEFAULT_PROGRAM_CODE ||
+    (isDoubleMajor && secondaryProgramCode === DEFAULT_PROGRAM_CODE)
+      ? EE_CAREER_TRACKS
+      : GENERAL_CSE_TRACKS;
   const [catalogYear, setCatalogYear] = useState(initialCatalogYear);
   const [expectedGradTerm, setExpectedGradTerm] = useState(initialGradTerm);
   const termOptions =
@@ -126,6 +153,8 @@ export function PreferencesForm({
         body: JSON.stringify({
           programCode,
           subplanId,
+          secondaryProgramCode: isDoubleMajor ? secondaryProgramCode : null,
+          secondarySubplanId: isDoubleMajor ? secondarySubplanId : null,
           catalogYear,
           expectedGradTerm,
           maxCreditsPerSemester: resolvedMaxCredits,
@@ -151,6 +180,8 @@ export function PreferencesForm({
           body: JSON.stringify({
             programCode,
             subplanId,
+            secondaryProgramCode: isDoubleMajor ? secondaryProgramCode : null,
+            secondarySubplanId: isDoubleMajor ? secondarySubplanId : null,
             strategy: "balanced",
             targetGradTerm: expectedGradTerm,
             maxCreditsPerSemester: resolvedMaxCredits,
@@ -187,7 +218,9 @@ export function PreferencesForm({
         <CardContent className="space-y-6 pt-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="pref-major">Major / Degree Program (CSE)</Label>
+              <Label htmlFor="pref-major">
+                {isDoubleMajor ? "Primary Major / Degree Program (CSE)" : "Major / Degree Program (CSE)"}
+              </Label>
               <Select
                 id="pref-major"
                 value={programCode}
@@ -196,6 +229,12 @@ export function PreferencesForm({
                   setProgramCode(nextCode);
                   const nextMajor = getCseMajorSummary(nextCode);
                   setSubplanId(nextMajor.defaultSubplanId);
+                  if (nextCode === secondaryProgramCode) {
+                    const nextAlt =
+                      CSE_MAJORS.find((m) => m.programCode !== nextCode) ?? CSE_MAJORS[0];
+                    setSecondaryProgramCode(nextAlt.programCode);
+                    setSecondarySubplanId(nextAlt.defaultSubplanId);
+                  }
                 }}
               >
                 {CSE_MAJORS.map((m) => (
@@ -208,7 +247,9 @@ export function PreferencesForm({
 
             {selectedMajor.subplans.length > 0 ? (
               <div className="space-y-1.5">
-                <Label htmlFor="pref-subplan">Sub-Plan / Track</Label>
+                <Label htmlFor="pref-subplan">
+                  {isDoubleMajor ? "Primary Sub-Plan / Track" : "Sub-Plan / Track"}
+                </Label>
                 <Select
                   id="pref-subplan"
                   value={subplanId ?? selectedMajor.defaultSubplanId ?? ""}
@@ -222,6 +263,78 @@ export function PreferencesForm({
                 </Select>
               </div>
             ) : null}
+
+            <div className="sm:col-span-2 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={isDoubleMajor}
+                    onChange={(e) => setIsDoubleMajor(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[#6d001f]"
+                  />
+                  <span>
+                    <strong className="font-semibold text-zinc-950">
+                      Plan for a Double Major (CSE)
+                    </strong>
+                    <span className="block text-xs text-zinc-500 mt-0.5">
+                      Combines both majors in your graduation plan while showing two separate degree requirement tables and separate APAS upload slots.
+                    </span>
+                  </span>
+                </label>
+
+                {isDoubleMajor && !hasSecondaryReport ? (
+                  <Link
+                    href="/upload"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#6d001f]/25 bg-[#6d001f]/8 px-2.5 py-1 text-xs font-medium text-[#6d001f] hover:bg-[#6d001f]/15 no-underline shrink-0"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    Upload Second APAS PDF
+                  </Link>
+                ) : null}
+              </div>
+
+              {isDoubleMajor ? (
+                <div className="grid gap-4 sm:grid-cols-2 pt-1 border-t border-zinc-200/80">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pref-second-major">Second Major / Degree Program (CSE)</Label>
+                    <Select
+                      id="pref-second-major"
+                      value={secondaryProgramCode}
+                      onChange={(e) => {
+                        const nextCode = e.target.value;
+                        setSecondaryProgramCode(nextCode);
+                        const nextMajor = getCseMajorSummary(nextCode);
+                        setSecondarySubplanId(nextMajor.defaultSubplanId);
+                      }}
+                    >
+                      {CSE_MAJORS.filter((m) => m.programCode !== programCode).map((m) => (
+                        <option key={m.programCode} value={m.programCode}>
+                          {m.displayName} ({m.programCode})
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  {selectedSecondaryMajor.subplans.length > 0 ? (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="pref-second-subplan">Second Major Sub-Plan / Track</Label>
+                      <Select
+                        id="pref-second-subplan"
+                        value={secondarySubplanId ?? selectedSecondaryMajor.defaultSubplanId ?? ""}
+                        onChange={(e) => setSecondarySubplanId(e.target.value || null)}
+                      >
+                        {selectedSecondaryMajor.subplans.map((sp) => (
+                          <option key={sp.id} value={sp.id}>
+                            {sp.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">

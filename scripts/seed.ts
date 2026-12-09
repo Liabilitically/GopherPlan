@@ -223,7 +223,9 @@ async function main() {
           typical_offerings: c.typical_offerings,
           offering_confidence: c.offering_confidence,
           is_writing_intensive: c.is_writing_intensive,
-          lib_ed_tags: c.lib_ed_tags,
+          lib_ed_tags: (c.lib_ed_tags ?? []).filter(
+            (t): t is string => typeof t === "string" && Boolean(t.trim()),
+          ),
           career_tags: c.career_tags,
           source: c.source,
           coursedog_url: c.coursedog_url,

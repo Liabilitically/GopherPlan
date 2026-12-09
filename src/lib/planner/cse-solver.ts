@@ -33,7 +33,7 @@ import {
 } from "@/lib/planner/solver";
 import { parseTermOrdinal } from "@/lib/planner/terms";
 
-function isSummerOnlyCourse(cat: CatalogCourse | undefined): boolean {
+export function isSummerOnlyCourse(cat: CatalogCourse | undefined): boolean {
   if (!cat || cat.offering_confidence === "unverified" || cat.typical_offerings.length === 0) {
     return false;
   }
@@ -44,7 +44,7 @@ function isSummerOnlyCourse(cat: CatalogCourse | undefined): boolean {
   );
 }
 
-function isOfferedInSeason(
+export function isOfferedInSeason(
   course: CatalogCourse | undefined,
   season: "Fall" | "Spring" | "Summer",
 ): boolean {
@@ -54,7 +54,7 @@ function isOfferedInSeason(
   return course.typical_offerings.includes(season);
 }
 
-function getCourseCredits(code: string): number {
+export function getCourseCredits(code: string): number {
   const cat = getCatalogCourse(code);
   return cat && cat.credits_min > 0 ? cat.credits_min : 3;
 }
@@ -62,7 +62,7 @@ function getCourseCredits(code: string): number {
 const STUDY_ABROAD_PREFIX_RE =
   /^(MADR|FLOR|TOLE|MONT|SIDN|SENE|DUBN|ROME|LOND|PARI|GLAS|COPEN|VIEN|SANT|AMST|BERL|PRAG|SEOU|SHAN|SYDN|TOKY)\b/;
 
-function isResearchOrHonorsSpecial(cat: CatalogCourse | undefined, code: string): boolean {
+export function isResearchOrHonorsSpecial(cat: CatalogCourse | undefined, code: string): boolean {
   if (/H$|V$/.test(code)) return true;
   if (!cat) return false;
   return /\b(directed study|directed research|honors thesis|honors seminar|cooperative industrial|industrial assignment|co-?op|internship|readings|special topics)\b/i.test(
@@ -70,7 +70,7 @@ function isResearchOrHonorsSpecial(cat: CatalogCourse | undefined, code: string)
   );
 }
 
-function pickBestClauseOption(
+export function pickBestClauseOption(
   anyOf: string[],
   alreadyTakenOrPlanned: Set<string>,
   excludedSet: Set<string>,
