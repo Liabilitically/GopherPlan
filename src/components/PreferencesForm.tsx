@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Save, RefreshCw, AlertCircle, CheckCircle2, AlertTriangle, Upload } from "lucide-react";
 import { getUpcomingGraduationTerms } from "@/lib/planner/terms";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -133,7 +132,7 @@ export function PreferencesForm({
     );
   };
 
-  const handleSave = async (regenerateAfter: boolean) => {
+  const saveProfileOnly = async (): Promise<boolean> => {
     const resolvedMaxCredits = commitMaxCredits();
     setSaving(true);
     setError(null);
@@ -169,11 +168,29 @@ export function PreferencesForm({
       const json = await res.json();
       if (!res.ok) {
         setError(json.error ?? "Failed to update preferences.");
-        setSaving(false);
-        return;
+        return false;
       }
+      return true;
+    } catch {
+      setError("Network error while saving your preferences.");
+      return false;
+    }
+  };
+
+  const handleSave = async (regenerateAfter: boolean) => {
+    try {
+      const savedOk = await saveProfileOnly();
+      if (!savedOk) return;
 
       if (regenerateAfter) {
+        const parseTags = (s: string) =>
+          s
+            .split(",")
+            .map((x) => x.trim())
+            .filter(Boolean);
+        const excludedList = parseTags(dislikedCoursesText).map((c) => c.toUpperCase());
+        const resolvedMaxCredits = commitMaxCredits();
+
         const planRes = await fetch("/api/plan", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -192,7 +209,6 @@ export function PreferencesForm({
         if (!planRes.ok) {
           const pj = await planRes.json();
           setError(pj.error ?? "Preferences saved, but plan regeneration failed.");
-          setSaving(false);
           return;
         }
         router.push("/plan");
@@ -201,6 +217,17 @@ export function PreferencesForm({
       }
 
       setStatus("Preferences saved to your profile.");
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleUploadSecondApas = async () => {
+    try {
+      const savedOk = await saveProfileOnly();
+      if (!savedOk) return;
+      router.push("/upload?slot=secondary");
       router.refresh();
     } finally {
       setSaving(false);
@@ -283,14 +310,20 @@ export function PreferencesForm({
                   </span>
                 </label>
 
-                {isDoubleMajor && !hasSecondaryReport ? (
-                  <Link
-                    href="/upload"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#6d001f]/25 bg-[#6d001f]/8 px-2.5 py-1 text-xs font-medium text-[#6d001f] hover:bg-[#6d001f]/15 no-underline shrink-0"
+                {isDoubleMajor &&
+                (!hasSecondaryReport ||
+                  secondaryProgramCode !== initialSecondaryProgramCode) ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={saving || !supabaseConfigured}
+                    onClick={handleUploadSecondApas}
+                    className="border-[#6d001f]/25 bg-[#6d001f]/8 text-[#6d001f] hover:bg-[#6d001f]/15 shrink-0"
                   >
                     <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                    Upload Second APAS PDF
-                  </Link>
+                    <span>{saving ? "Saving..." : "Upload Second APAS PDF"}</span>
+                  </Button>
                 ) : null}
               </div>
 

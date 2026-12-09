@@ -7,8 +7,12 @@ import { SetupNoticeBanner } from "@/components/SetupNoticeBanner";
 import { getCseMajorSummary } from "@/data/cse-majors";
 import { getStudentPortalContext } from "@/lib/student/session";
 
-async function UploadContent() {
-  const ctx = await getStudentPortalContext();
+async function UploadContent({
+  searchParamsPromise,
+}: {
+  searchParamsPromise: Promise<{ slot?: string }>;
+}) {
+  const [ctx, params] = await Promise.all([getStudentPortalContext(), searchParamsPromise]);
   if (ctx.env.isSupabaseConfigured && !ctx.user) {
     redirect("/auth?next=/upload");
   }
@@ -17,6 +21,12 @@ async function UploadContent() {
   const secondaryMajor = ctx.secondaryProgramCode
     ? getCseMajorSummary(ctx.secondaryProgramCode)
     : null;
+  const focusedSlot =
+    params.slot === "secondary"
+      ? "secondary"
+      : params.slot === "primary"
+        ? "primary"
+        : null;
 
   return (
     <>
@@ -29,6 +39,7 @@ async function UploadContent() {
           supabaseConfigured={ctx.env.isSupabaseConfigured}
           primaryProgramName={primaryMajor.displayName}
           secondaryProgramName={secondaryMajor?.displayName ?? null}
+          focusedSlot={focusedSlot}
           initialPrimaryReport={
             ctx.primaryReport
               ? {
@@ -53,11 +64,15 @@ async function UploadContent() {
   );
 }
 
-export default function UploadPage() {
+export default function UploadPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ slot?: string }>;
+}) {
   return (
     <div className="flex min-h-dvh flex-col">
       <Suspense fallback={<div className="p-8 text-sm text-zinc-500">Loading APAS upload workspace...</div>}>
-        <UploadContent />
+        <UploadContent searchParamsPromise={searchParams} />
       </Suspense>
       <PortalFooter />
     </div>

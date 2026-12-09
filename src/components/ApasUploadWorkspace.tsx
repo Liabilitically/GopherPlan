@@ -31,6 +31,8 @@ function ApasUploadSlotCard({
   supabaseConfigured,
   existingSummary,
   autoRedirectOnClean,
+  isFocused = false,
+  className,
   onUploaded,
 }: {
   slot: "primary" | "secondary";
@@ -39,6 +41,8 @@ function ApasUploadSlotCard({
   supabaseConfigured: boolean;
   existingSummary?: UploadedReportSummary | null;
   autoRedirectOnClean: boolean;
+  isFocused?: boolean;
+  className?: string;
   onUploaded: (slot: "primary" | "secondary", summary: UploadedReportSummary, audit: ParsedApasAudit) => void;
 }) {
   const router = useRouter();
@@ -122,8 +126,13 @@ function ApasUploadSlotCard({
   };
 
   return (
-    <div className="space-y-4">
-      <Card className="overflow-hidden">
+    <div className={cn("space-y-4", className)}>
+      <Card
+        className={cn(
+          "overflow-hidden transition-shadow",
+          isFocused && "border-[#6d001f] ring-2 ring-[#6d001f]/20",
+        )}
+      >
         <CardHeader className="flex flex-row items-start justify-between gap-3 border-b border-zinc-200 bg-zinc-50/50">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -135,6 +144,8 @@ function ApasUploadSlotCard({
                   <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                   Uploaded
                 </Badge>
+              ) : isFocused ? (
+                <Badge variant="brand">Needed Next</Badge>
               ) : null}
             </div>
             {subtitle ? <CardDescription>{subtitle}</CardDescription> : null}
@@ -262,12 +273,14 @@ export function ApasUploadWorkspace({
   supabaseConfigured,
   primaryProgramName,
   secondaryProgramName = null,
+  focusedSlot = null,
   initialPrimaryReport = null,
   initialSecondaryReport = null,
 }: {
   supabaseConfigured: boolean;
   primaryProgramName?: string;
   secondaryProgramName?: string | null;
+  focusedSlot?: "primary" | "secondary" | null;
   initialPrimaryReport?: UploadedReportSummary | null;
   initialSecondaryReport?: UploadedReportSummary | null;
 }) {
@@ -336,6 +349,7 @@ export function ApasUploadWorkspace({
           supabaseConfigured={supabaseConfigured}
           existingSummary={primarySummary}
           autoRedirectOnClean={false}
+          isFocused={focusedSlot === "primary" || (!primarySummary && focusedSlot !== "secondary")}
           onUploaded={(_slot, summary) => setPrimarySummary(summary)}
         />
 
@@ -346,6 +360,12 @@ export function ApasUploadWorkspace({
           supabaseConfigured={supabaseConfigured}
           existingSummary={secondarySummary}
           autoRedirectOnClean={false}
+          isFocused={focusedSlot === "secondary" || (Boolean(primarySummary) && !secondarySummary)}
+          className={
+            focusedSlot === "secondary" || (Boolean(primarySummary) && !secondarySummary)
+              ? "order-first lg:order-none"
+              : undefined
+          }
           onUploaded={(_slot, summary) => setSecondarySummary(summary)}
         />
       </div>

@@ -179,7 +179,7 @@ export async function POST(request: Request) {
   const { data: priorReports } = secondaryProgramCode
     ? await supabase
         .from("apas_reports")
-        .select("id, parsed_audit_json, uploaded_at")
+        .select("id, parsed_program, parsed_audit_json, uploaded_at")
         .eq("user_id", user.id)
         .order("uploaded_at", { ascending: false })
         .limit(20)
@@ -270,23 +270,31 @@ export async function POST(request: Request) {
   if (secondaryProgramCode && Array.isArray(priorReports)) {
     const otherSlot = resolvedSlot === "primary" ? "secondary" : "primary";
     const otherCode = otherSlot === "secondary" ? secondaryProgramCode : programCode;
-    const otherReport = (
-      priorReports as Array<{
-        id: string;
-        parsed_audit_json?: Partial<ParsedApasAudit> & {
-          program_slot?: string;
-          target_program_code?: string;
-        };
-      }>
-    ).find((r) => {
+    type PriorReportRow = {
+      id: string;
+      parsed_program?: string | null;
+      parsed_audit_json?: Partial<ParsedApasAudit> & {
+        program_slot?: string;
+        target_program_code?: string;
+      };
+    };
+    const priorList = priorReports as PriorReportRow[];
+    let otherReport = priorList.find((r) => {
       const aj = r.parsed_audit_json;
       return (
         (aj?.program_slot === otherSlot &&
           (!aj.target_program_code || aj.target_program_code === otherCode)) ||
         (!aj?.program_slot && aj?.target_program_code === otherCode) ||
-        (!aj?.program_slot && aj?.program_code === otherCode)
+        (!aj?.program_slot && aj?.program_code === otherCode) ||
+        (!aj?.program_slot &&
+          detectProgramCodeFromApasHeader(r.parsed_program) === otherCode)
       );
     });
+    if (!otherReport && otherSlot === "primary") {
+      otherReport = priorList.find(
+        (r) => r.parsed_audit_json?.program_slot !== "secondary",
+      );
+    }
     const otherAudit = otherReport?.parsed_audit_json;
     if (otherAudit) {
       addParsedBatch([
