@@ -66,6 +66,7 @@ export interface PlannerPreferences {
   startAfterTerm?: string | null;
   referenceDate?: Date;
   generatedAt?: string;
+  skipInterestCheck?: boolean;
 }
 
 export interface PlannedCourseItem {
@@ -108,6 +109,10 @@ export interface GeneratedGraduationPlan {
   prePlanEvaluation: DegreeEvaluationResult;
   postPlanEvaluation: DegreeEvaluationResult;
   secondaryPostPlanEvaluation?: DegreeEvaluationResult | null;
+  interestConflict?: {
+    message: string;
+    activeInterests: string[];
+  };
   generatedAt: string;
 }
 
@@ -290,7 +295,61 @@ function buildCourseMeta(
  * offering semesters, respects credit caps and locks, and verifies the resulting plan
  * with the Degree Requirement Engine.
  */
-export function generateGraduationPlan(
+function collectActiveInterestLabels(prefs: PlannerPreferences): string[] {
+  const labels: string[] = [];
+  if (prefs.careerInterests.length > 0) {
+    labels.push(`Career interests: ${prefs.careerInterests.join(", ")}`);
+  }
+  if (prefs.favoriteSubjects.length > 0) {
+    labels.push(`Preferred topics: ${prefs.favoriteSubjects.join(", ")}`);
+  }
+  if (prefs.dislikedSubjects.length > 0) {
+    labels.push(`Areas to avoid: ${prefs.dislikedSubjects.join(", ")}`);
+  }
+  return labels;
+}
+
+function applyInterestConflictCheck(
+  existingCourses: StudentCourseInput[],
+  plan: GeneratedGraduationPlan,
+  prefs: PlannerPreferences,
+): GeneratedGraduationPlan {
+  if (plan.isFeasible || prefs.skipInterestCheck) {
+    return plan;
+  }
+  const activeInterests = collectActiveInterestLabels(prefs);
+  if (activeInterests.length === 0) {
+    return plan;
+  }
+
+  const baseline = generateRawGraduationPlan(existingCourses, {
+    ...prefs,
+    careerInterests: [],
+    favoriteSubjects: [],
+    dislikedSubjects: [],
+    skipInterestCheck: true,
+  });
+
+  if (
+    baseline.isFeasible ||
+    baseline.feasibilityNotes.length < plan.feasibilityNotes.length
+  ) {
+    const message =
+      "We are not able to generate a valid graduation plan that matches your selected interests. Please remove those interests from your profile to create a successful graduation plan.";
+    return {
+      ...plan,
+      interestConflict: {
+        message,
+        activeInterests,
+      },
+      feasibilityNotes: Array.from(new Set([message, ...plan.feasibilityNotes])),
+    };
+  }
+
+  return plan;
+}
+
+function generateRawGraduationPlan(
   existingCourses: StudentCourseInput[],
   prefs: PlannerPreferences,
 ): GeneratedGraduationPlan {
@@ -298,7 +357,7 @@ export function generateGraduationPlan(
     const { programCode: primaryCode } = parseProgramSelectionKey(prefs.programCode);
     const { programCode: secCode } = parseProgramSelectionKey(prefs.secondaryProgramCode);
     if (secCode && secCode !== primaryCode) {
-      return generateDoubleMajorPlan(existingCourses, prefs, generateGraduationPlan);
+      return generateDoubleMajorPlan(existingCourses, prefs, generateRawGraduationPlan);
     }
   }
   if (prefs.programCode) {
@@ -1129,6 +1188,20 @@ export function generateGraduationPlan(
   };
 }
 
+/**
+ * Generates a deterministic, constraint-verified semester-by-semester graduation plan.
+ * Evaluates hard requirements first, orders prerequisites topologically across valid
+ * offering semesters, respects credit caps and locks, and verifies the resulting plan
+ * with the Degree Requirement Engine.
+ */
+export function generateGraduationPlan(
+  existingCourses: StudentCourseInput[],
+  prefs: PlannerPreferences,
+): GeneratedGraduationPlan {
+  const plan = generateRawGraduationPlan(existingCourses, prefs);
+  return applyInterestConflictCheck(existingCourses, plan, prefs);
+}
+
 function collectFeasibilityNotes(
   postEval: DegreeEvaluationResult,
   initialNotes: string[],
@@ -1459,7 +1532,7 @@ export function recomputePlanWithSemesters(
     semesters.reduce((sum, s) => sum + s.totalCredits, 0).toFixed(2),
   );
 
-  return {
+  const resultPlan: GeneratedGraduationPlan = {
     programCode,
     subplanId: resolvedSubplan,
     ...(secondaryProgramCode
@@ -1481,6 +1554,7 @@ export function recomputePlanWithSemesters(
     ...(secondaryPostEval ? { secondaryPostPlanEvaluation: secondaryPostEval } : {}),
     generatedAt: prefs.generatedAt ?? "deterministic",
   };
+  return applyInterestConflictCheck(existingCourses, resultPlan, prefs);
 }
 
 /**
@@ -1705,28 +1779,38 @@ export function setPlanCoursesLockState(
   currentSemesters: MinimalPlanSemesterInput[],
   lockAll: boolean,
   prefs: PlannerPreferences,
+  targetTerm?: string,
 ): {
   plan: GeneratedGraduationPlan;
   lockedAssignments: Record<string, string>;
 } {
   const lockedAssignments: Record<string, string> = {};
-  const updatedSemesters: MinimalPlanSemesterInput[] = currentSemesters.map((sem) => ({
-    ...sem,
-    courses: sem.courses.map((c) => {
-      if (c.alreadyEnrolled) return c;
-      const norm = normalizeCourseCode(c.courseCode);
-      if (lockAll) {
-        lockedAssignments[norm] = sem.term;
-      }
-      return {
-        ...c,
-        locked: lockAll,
-        whyRecommended: lockAll
-          ? `Locked into ${sem.term} by your plan edit.`
-          : c.whyRecommended,
-      };
-    }),
-  }));
+  const updatedSemesters: MinimalPlanSemesterInput[] = currentSemesters.map((sem) => {
+    const applyToThisSemester = !targetTerm || sem.term === targetTerm;
+    return {
+      ...sem,
+      courses: sem.courses.map((c) => {
+        if (c.alreadyEnrolled) return c;
+        const norm = normalizeCourseCode(c.courseCode);
+        if (!applyToThisSemester) {
+          if (c.locked) {
+            lockedAssignments[norm] = sem.term;
+          }
+          return c;
+        }
+        if (lockAll) {
+          lockedAssignments[norm] = sem.term;
+        }
+        return {
+          ...c,
+          locked: lockAll,
+          whyRecommended: lockAll
+            ? `Locked into ${sem.term} by your plan edit.`
+            : c.whyRecommended,
+        };
+      }),
+    };
+  });
 
   const plan = recomputePlanWithSemesters(existingCourses, updatedSemesters, {
     ...prefs,

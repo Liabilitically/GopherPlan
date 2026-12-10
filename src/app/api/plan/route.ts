@@ -220,6 +220,7 @@ export async function POST(request: Request) {
       baseSemesters,
       mode === "lock_all",
       prefs,
+      v.term,
     );
     generated = res.plan;
     resolvedLocked = res.lockedAssignments;

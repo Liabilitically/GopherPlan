@@ -28,8 +28,8 @@ import type {
 import type { StudentCourseInput } from "@/lib/degree-engine/evaluator";
 import { getUpcomingGraduationTerms, parseTermOrdinal } from "@/lib/planner/terms";
 import {
-  getAddableCourseOptions,
-  getEligibleReplacementOptions,
+  getAddableCourseOptionsAsync,
+  getEligibleReplacementOptionsAsync,
   type ReplacementCandidateOption,
 } from "@/lib/planner/replacements";
 import { getSummerOfferingStatus } from "@/lib/catalog";
@@ -113,6 +113,7 @@ export function GraduationPlanWorkspace({
   const [pickerOptions, setPickerOptions] = useState<ReplacementCandidateOption[]>([]);
   const [pickerLoading, setPickerLoading] = useState(false);
   const pickerDialogRef = useRef<HTMLDialogElement>(null);
+  const pickerSearchInputRef = useRef<HTMLInputElement>(null);
 
   const parsedCreditsNum = Number(maxCreditsInput);
   const showInputCounselorNote =
@@ -138,37 +139,43 @@ export function GraduationPlanWorkspace({
   useEffect(() => {
     if (!coursePicker) return;
     let cancelled = false;
-    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const isCancelled = () => cancelled;
 
-    const rafId = requestAnimationFrame(() => {
-      timerId = setTimeout(() => {
-        if (cancelled) return;
-        const computed =
-          coursePicker.mode === "replace"
-            ? getEligibleReplacementOptions({
+    const loadOptions = async () => {
+      const computed =
+        coursePicker.mode === "replace"
+          ? await getEligibleReplacementOptionsAsync(
+              {
                 targetCourseCode: coursePicker.course.courseCode,
                 targetTerm: coursePicker.term,
                 plan,
                 existingCourses: initialCourses,
                 careerInterests: initialCareerInterests,
-              })
-            : getAddableCourseOptions({
+              },
+              isCancelled,
+            )
+          : await getAddableCourseOptionsAsync(
+              {
                 targetTerm: coursePicker.term,
                 plan,
                 existingCourses: initialCourses,
                 careerInterests: initialCareerInterests,
-              });
-        if (!cancelled) {
-          setPickerOptions(computed);
-          setPickerLoading(false);
-        }
-      }, 0);
-    });
+              },
+              isCancelled,
+            );
+      if (!cancelled) {
+        setPickerOptions(computed);
+        setPickerLoading(false);
+        requestAnimationFrame(() => {
+          pickerSearchInputRef.current?.focus();
+        });
+      }
+    };
+
+    void loadOptions();
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(rafId);
-      if (timerId !== null) clearTimeout(timerId);
     };
   }, [coursePicker, plan, initialCourses, initialCareerInterests]);
 
@@ -297,6 +304,19 @@ export function GraduationPlanWorkspace({
       lockAll
         ? "Locked all planned courses into their current semesters."
         : "Unlocked all planned courses.",
+    );
+  };
+
+  const handleSetSemesterLocked = async (term: string, lockTerm: boolean) => {
+    await mutatePlanApi(
+      {
+        mode: lockTerm ? "lock_all" : "unlock_all",
+        term,
+        currentSemesters: serializeSemesters(),
+      },
+      lockTerm
+        ? `Locked all planned courses in ${term}.`
+        : `Unlocked all planned courses in ${term}.`,
     );
   };
 
@@ -649,13 +669,34 @@ export function GraduationPlanWorkspace({
           <StatusBadge status="complete" customLabel="All Rules Satisfied" />
         </Alert>
       ) : (
-        <Alert variant="destructive" role="alert" className="p-4 space-y-2">
-          <div className="flex items-center gap-2 text-[#872429]">
-            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <h2 className="font-editorial text-base font-semibold">
-              Plan does not yet satisfy all graduation requirements
-            </h2>
+        <Alert variant="destructive" role="alert" className="p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[#872429]">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <h2 className="font-editorial text-base font-semibold">
+                {plan.interestConflict
+                  ? "Could not generate a valid plan matching your profile interests"
+                  : "Plan does not yet satisfy all graduation requirements"}
+              </h2>
+            </div>
+            {plan.interestConflict ? (
+              <Link
+                href="/settings#preferences"
+                className={buttonVariants({
+                  variant: "outline-destructive",
+                  size: "xs",
+                })}
+              >
+                Edit Profile Interests &rarr;
+              </Link>
+            ) : null}
           </div>
+          {plan.interestConflict && plan.interestConflict.activeInterests.length > 0 ? (
+            <p className="text-xs font-medium text-[#721f24]">
+              Active profile preferences:{" "}
+              {plan.interestConflict.activeInterests.join(" · ")}
+            </p>
+          ) : null}
           <ul className="space-y-1 text-xs text-[#721f24] list-disc ps-5">
             {plan.feasibilityNotes.map((note, idx) => (
               <li key={idx}>{note}</li>
@@ -734,16 +775,51 @@ export function GraduationPlanWorkspace({
                   ) : null}
                 </div>
 
-                <Badge
-                  variant={sem.totalCredits > plan.maxCreditsPerSemester ? "outstanding" : "outline"}
-                  className={
-                    sem.totalCredits > plan.maxCreditsPerSemester
-                      ? "font-code text-xs font-semibold px-2.5 py-0.5"
-                      : "font-code text-xs font-medium bg-white text-zinc-700 px-2.5 py-0.5"
-                  }
-                >
-                  {sem.totalCredits} / {plan.maxCreditsPerSemester} cr
-                </Badge>
+                <div className="flex items-center gap-2">
+                  {(() => {
+                    const lockableInSem = sem.courses.filter((c) => !c.alreadyEnrolled);
+                    const allSemLocked =
+                      lockableInSem.length > 0 && lockableInSem.every((c) => c.locked);
+                    if (lockableInSem.length === 0) return null;
+                    return (
+                      <Button
+                        type="button"
+                        variant={allSemLocked ? "outline-locked" : "outline"}
+                        size="xs"
+                        disabled={busy || !supabaseConfigured}
+                        aria-label={
+                          allSemLocked
+                            ? `Unlock all planned courses in ${sem.term}`
+                            : `Lock all planned courses in ${sem.term}`
+                        }
+                        onClick={() => handleSetSemesterLocked(sem.term, !allSemLocked)}
+                      >
+                        {allSemLocked ? (
+                          <>
+                            <Unlock className="h-3 w-3" aria-hidden="true" />
+                            <span>Unlock Term</span>
+                          </>
+                        ) : (
+                          <>
+                            <Lock className="h-3 w-3" aria-hidden="true" />
+                            <span>Lock Term</span>
+                          </>
+                        )}
+                      </Button>
+                    );
+                  })()}
+
+                  <Badge
+                    variant={sem.totalCredits > plan.maxCreditsPerSemester ? "outstanding" : "outline"}
+                    className={
+                      sem.totalCredits > plan.maxCreditsPerSemester
+                        ? "font-code text-xs font-semibold px-2.5 py-0.5"
+                        : "font-code text-xs font-medium bg-white text-zinc-700 px-2.5 py-0.5"
+                    }
+                  >
+                    {sem.totalCredits} / {plan.maxCreditsPerSemester} cr
+                  </Badge>
+                </div>
               </CardHeader>
 
               {sem.courses.length === 0 ? (
@@ -1071,13 +1147,21 @@ export function GraduationPlanWorkspace({
                     aria-hidden="true"
                   />
                   <Input
+                    ref={pickerSearchInputRef}
                     id="course-picker-search"
                     type="search"
-                    autoFocus
+                    disabled={pickerLoading}
+                    readOnly={pickerLoading}
                     value={pickerQuery}
-                    onChange={(e) => setPickerQuery(e.target.value)}
-                    placeholder="Search by code, title, description, or requirement..."
-                    className="ps-9"
+                    onChange={(e) => {
+                      if (!pickerLoading) setPickerQuery(e.target.value);
+                    }}
+                    placeholder={
+                      pickerLoading
+                        ? "Loading courses..."
+                        : "Search by code, title, description, or requirement..."
+                    }
+                    className="ps-9 disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400"
                   />
                 </form>
               </search>
@@ -1134,7 +1218,7 @@ export function GraduationPlanWorkspace({
                 <span className="text-xs text-zinc-500">
                   {pickerLoading ? (
                     <span className="inline-flex items-center gap-1.5 text-zinc-600">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6d001f]" aria-hidden="true" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin gp-spin text-[#6d001f]" aria-hidden="true" />
                       Loading options...
                     </span>
                   ) : (
@@ -1158,7 +1242,7 @@ export function GraduationPlanWorkspace({
                     className="flex flex-col items-center justify-center gap-3 p-10 text-center"
                   >
                     <Loader2
-                      className="h-6 w-6 animate-spin text-[#6d001f]"
+                      className="h-6 w-6 animate-spin gp-spin text-[#6d001f]"
                       aria-hidden="true"
                     />
                     <div className="space-y-1">

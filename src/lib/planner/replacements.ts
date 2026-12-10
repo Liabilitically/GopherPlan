@@ -10,6 +10,7 @@ import {
   getSummerOfferingStatus,
   LIB_ED_TAG_TO_META,
   normalizeCourseCode,
+  type CatalogCourse,
   type GradeStats,
   type OfferingConfidence,
 } from "@/lib/catalog";
@@ -259,7 +260,61 @@ function collectEvalDeficitNotes(
  * Computes all catalog courses that can legitimately replace `targetCourseCode`
  * inside `targetTerm` while granting valid degree/major/LibEd credit across single or double majors.
  */
-export function getEligibleReplacementOptions({
+function collectCatalogOptionsSync(
+  evaluateCandidate: (cand: CatalogCourse) => ReplacementCandidateOption | null,
+): ReplacementCandidateOption[] {
+  const results: ReplacementCandidateOption[] = [];
+  for (const cand of getAllCatalogCourses()) {
+    const opt = evaluateCandidate(cand);
+    if (opt) results.push(opt);
+  }
+  results.sort(
+    (a, b) => b.sortScore - a.sortScore || a.courseCode.localeCompare(b.courseCode),
+  );
+  return results;
+}
+
+function yieldToMainThread(ms = 0): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function collectCatalogOptionsAsync(
+  buildEvaluator: () => ((cand: CatalogCourse) => ReplacementCandidateOption | null) | null,
+  isCancelled?: () => boolean,
+): Promise<ReplacementCandidateOption[]> {
+  // Yield an initial paint frame so UI spinner animates smoothly before scanning catalog
+  await yieldToMainThread(16);
+  if (isCancelled?.()) return [];
+
+  const evaluateCandidate = buildEvaluator();
+  if (!evaluateCandidate || isCancelled?.()) return [];
+
+  const allCourses = getAllCatalogCourses();
+  const results: ReplacementCandidateOption[] = [];
+  const SLICE_BUDGET_MS = 28;
+  let sliceStart = Date.now();
+
+  for (let i = 0; i < allCourses.length; i++) {
+    if (isCancelled?.()) return [];
+    const opt = evaluateCandidate(allCourses[i]);
+    if (opt) results.push(opt);
+
+    if ((i + 1) % 50 === 0 && i + 1 < allCourses.length) {
+      if (Date.now() - sliceStart >= SLICE_BUDGET_MS) {
+        await yieldToMainThread(0);
+        sliceStart = Date.now();
+      }
+    }
+  }
+
+  if (isCancelled?.()) return [];
+  results.sort(
+    (a, b) => b.sortScore - a.sortScore || a.courseCode.localeCompare(b.courseCode),
+  );
+  return results;
+}
+
+function buildReplacementCandidateEvaluator({
   targetCourseCode,
   targetTerm,
   plan,
@@ -273,7 +328,7 @@ export function getEligibleReplacementOptions({
   existingCourses: StudentCourseInput[];
   careerInterests?: string[];
   studentIsTransfer?: boolean;
-}): ReplacementCandidateOption[] {
+}): ((cand: CatalogCourse) => ReplacementCandidateOption | null) | null {
   const targetNorm = normalizeCourseCode(targetCourseCode);
   const spec = getDegreeProgramSpec(plan.catalogYear);
   const { programCode, subplanId } = parseProgramSelectionKey(plan.programCode);
@@ -304,7 +359,7 @@ export function getEligibleReplacementOptions({
   }));
 
   const targetSemIndex = plan.semesters.findIndex((s) => s.term === targetTerm);
-  if (targetSemIndex < 0) return [];
+  if (targetSemIndex < 0) return null;
 
   const targetSem = plan.semesters[targetSemIndex];
   const targetItem = targetSem.courses.find((c) => c.courseCode === targetNorm);
@@ -500,22 +555,21 @@ export function getEligibleReplacementOptions({
   }
 
   const targetSeason = targetSem.season;
-  const results: ReplacementCandidateOption[] = [];
 
-  for (const cand of getAllCatalogCourses()) {
-    if (cand.code === targetNorm) continue;
-    if (occupiedCodes.has(cand.code)) continue;
-    if (NON_STANDARD_EXCLUDE.has(cand.code)) continue;
-    if (cand.description.includes("(Inactive)")) continue;
+  return (cand: CatalogCourse): ReplacementCandidateOption | null => {
+    if (cand.code === targetNorm) return null;
+    if (occupiedCodes.has(cand.code)) return null;
+    if (NON_STANDARD_EXCLUDE.has(cand.code)) return null;
+    if (cand.description.includes("(Inactive)")) return null;
     const credits = cand.credits_min > 0 ? cand.credits_min : 0;
-    if (credits <= 0) continue;
+    if (credits <= 0) return null;
 
     const tags = secondaryProgramCode
       ? getCombinedRequirementTagsForPrograms(cand.code, activePrograms, plan.catalogYear)
       : programCode !== DEFAULT_PROGRAM_CODE
         ? getApprovedRequirementTagsForProgram(cand.code, programCode, plan.catalogYear, resolvedSubplan)
         : getApprovedRequirementTagsForCourse(cand.code, spec);
-    if (tags.length === 0) continue;
+    if (tags.length === 0) return null;
 
     const tagLabels = tags.map((t) => t.label);
     const candTagIds = new Set(tags.map((t) => t.id));
@@ -564,7 +618,7 @@ export function getEligibleReplacementOptions({
         improvesTotal1 ||
         improvesTotal2;
 
-      if (!earnsDegreeCredit) continue;
+      if (!earnsDegreeCredit) return null;
 
       advisoryNotes.push(...pureLibEdBaselineNotes);
       const lostLibEd1 = withoutOut1.missingLibEdAreas.filter(
@@ -638,7 +692,7 @@ export function getEligibleReplacementOptions({
       }
 
       earnsDegreeCredit = improves1 || improves2 || matchesTargetCle;
-      if (!earnsDegreeCredit) continue;
+      if (!earnsDegreeCredit) return null;
 
       advisoryNotes.push(
         ...collectEvalDeficitNotes(
@@ -733,7 +787,7 @@ export function getEligibleReplacementOptions({
       undergradBonus +
       gpaScore;
 
-    results.push({
+    return {
       courseCode: cand.code,
       title: cand.title,
       description: cand.description,
@@ -754,21 +808,49 @@ export function getEligibleReplacementOptions({
       advisoryNotes: Array.from(new Set(advisoryNotes)),
       careerTags: cand.career_tags,
       sortScore,
-    });
-  }
-
-  results.sort(
-    (a, b) => b.sortScore - a.sortScore || a.courseCode.localeCompare(b.courseCode),
-  );
-
-  return results;
+    };
+  };
 }
 
 /**
- * Computes all catalog courses that a user can manually add to `targetTerm`
- * (including Fall, Spring, or Summer), showing requirement fit across single or double majors.
+ * Computes all catalog courses that can legitimately replace `targetCourseCode`
+ * inside `targetTerm` while granting valid degree/major/LibEd credit across single or double majors.
  */
-export function getAddableCourseOptions({
+export function getEligibleReplacementOptions(params: {
+  targetCourseCode: string;
+  targetTerm: string;
+  plan: GeneratedGraduationPlan;
+  existingCourses: StudentCourseInput[];
+  careerInterests?: string[];
+  studentIsTransfer?: boolean;
+}): ReplacementCandidateOption[] {
+  const evaluator = buildReplacementCandidateEvaluator(params);
+  if (!evaluator) return [];
+  return collectCatalogOptionsSync(evaluator);
+}
+
+/**
+ * Chunked async variant of `getEligibleReplacementOptions` so client modals yield frames
+ * smoothly for spinner animation while evaluating the full 3,293-course catalog.
+ */
+export async function getEligibleReplacementOptionsAsync(
+  params: {
+    targetCourseCode: string;
+    targetTerm: string;
+    plan: GeneratedGraduationPlan;
+    existingCourses: StudentCourseInput[];
+    careerInterests?: string[];
+    studentIsTransfer?: boolean;
+  },
+  isCancelled?: () => boolean,
+): Promise<ReplacementCandidateOption[]> {
+  return collectCatalogOptionsAsync(
+    () => buildReplacementCandidateEvaluator(params),
+    isCancelled,
+  );
+}
+
+function buildAddableCandidateEvaluator({
   targetTerm,
   plan,
   existingCourses,
@@ -780,7 +862,7 @@ export function getAddableCourseOptions({
   existingCourses: StudentCourseInput[];
   careerInterests?: string[];
   studentIsTransfer?: boolean;
-}): ReplacementCandidateOption[] {
+}): (cand: CatalogCourse) => ReplacementCandidateOption | null {
   const spec = getDegreeProgramSpec(plan.catalogYear);
   const { programCode, subplanId } = parseProgramSelectionKey(plan.programCode);
   const resolvedSubplan = plan.subplanId ?? subplanId;
@@ -864,15 +946,13 @@ export function getAddableCourseOptions({
     : null;
   const baseOut2 = baseEval2?.outstandingSummary ?? null;
 
-  const results: ReplacementCandidateOption[] = [];
-
-  for (const cand of getAllCatalogCourses()) {
-    if (existingUsed.has(cand.code)) continue;
-    if (currentTermSet.has(cand.code)) continue;
-    if (NON_STANDARD_EXCLUDE.has(cand.code)) continue;
-    if (cand.description.includes("(Inactive)")) continue;
+  return (cand: CatalogCourse): ReplacementCandidateOption | null => {
+    if (existingUsed.has(cand.code)) return null;
+    if (currentTermSet.has(cand.code)) return null;
+    if (NON_STANDARD_EXCLUDE.has(cand.code)) return null;
+    if (cand.description.includes("(Inactive)")) return null;
     const credits = cand.credits_min > 0 ? cand.credits_min : 0;
-    if (credits <= 0) continue;
+    if (credits <= 0) return null;
 
     const tags = secondaryProgramCode
       ? getCombinedRequirementTagsForPrograms(cand.code, activePrograms, plan.catalogYear)
@@ -988,7 +1068,7 @@ export function getAddableCourseOptions({
       undergradBonus +
       gpaScore;
 
-    results.push({
+    return {
       courseCode: cand.code,
       title: cand.title,
       description: cand.description,
@@ -1010,12 +1090,39 @@ export function getAddableCourseOptions({
       careerTags: cand.career_tags,
       currentlyInPlanTerm,
       sortScore,
-    });
-  }
+    };
+  };
+}
 
-  results.sort(
-    (a, b) => b.sortScore - a.sortScore || a.courseCode.localeCompare(b.courseCode),
+/**
+ * Computes all catalog courses that a user can manually add to `targetTerm`
+ * (including Fall, Spring, or Summer), showing requirement fit across single or double majors.
+ */
+export function getAddableCourseOptions(params: {
+  targetTerm: string;
+  plan: GeneratedGraduationPlan;
+  existingCourses: StudentCourseInput[];
+  careerInterests?: string[];
+  studentIsTransfer?: boolean;
+}): ReplacementCandidateOption[] {
+  return collectCatalogOptionsSync(buildAddableCandidateEvaluator(params));
+}
+
+/**
+ * Chunked async variant of `getAddableCourseOptions` so UI spinners remain animated.
+ */
+export async function getAddableCourseOptionsAsync(
+  params: {
+    targetTerm: string;
+    plan: GeneratedGraduationPlan;
+    existingCourses: StudentCourseInput[];
+    careerInterests?: string[];
+    studentIsTransfer?: boolean;
+  },
+  isCancelled?: () => boolean,
+): Promise<ReplacementCandidateOption[]> {
+  return collectCatalogOptionsAsync(
+    () => buildAddableCandidateEvaluator(params),
+    isCancelled,
   );
-
-  return results;
 }

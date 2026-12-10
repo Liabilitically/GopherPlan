@@ -312,3 +312,13 @@ dialog.gp-dialog::backdrop {
     color: #000000;
   }
 }
+
+@keyframes gp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gp-spin {
+  animation: gp-spin 0.85s linear infinite;
+}

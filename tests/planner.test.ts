@@ -12,7 +12,12 @@ import {
   setPlanCoursesLockState,
 } from "@/lib/planner/solver";
 import { evaluateDegreeProgress } from "@/lib/degree-engine/evaluator";
-import { getAddableCourseOptions, getEligibleReplacementOptions } from "@/lib/planner/replacements";
+import {
+  getAddableCourseOptions,
+  getAddableCourseOptionsAsync,
+  getEligibleReplacementOptions,
+  getEligibleReplacementOptionsAsync,
+} from "@/lib/planner/replacements";
 import { arePrerequisitesMet, getSummerOfferingStatus } from "@/lib/catalog";
 import type { StudentCourseInput } from "@/lib/degree-engine/evaluator";
 import { SANITIZED_UMN_EE_APAS_PAGES } from "./fixtures/sanitized-umn-ee-apas";
@@ -675,5 +680,172 @@ describe("Deterministic Graduation Plan Solver", () => {
     // CHEM 2301 + 2302 + 4501 (9 earned) + CHEM 2311 (3/4 IP) must fill the 12-credit additional cap
     expect(plan.prePlanEvaluation.outstandingSummary.remainingTechElectiveCreditsNeeded).toBe(22);
     expect(plan.prePlanEvaluation.outstandingSummary.remainingAdditionalTechElectiveCap).toBe(0);
+  });
+
+  it("supports async option loading cleanly for Replace and Add popups matching sync output", async () => {
+    const plan = generateGraduationPlan(realCourses, {
+      catalogYear: "Fall 2025",
+      targetGradTerm: "Spring 2029",
+      maxCreditsPerSemester: 16,
+      strategy: "balanced",
+      careerInterests: [],
+      favoriteSubjects: [],
+      dislikedSubjects: [],
+      excludedCourses: [],
+      lockedAssignments: {},
+      referenceDate: new Date("2026-12-09T12:00:00Z"),
+    });
+
+    const targetSem = plan.semesters.find((s) =>
+      s.courses.some((c) => !c.alreadyEnrolled && !c.isPlaceholder),
+    )!;
+    const targetCourse = targetSem.courses.find((c) => !c.alreadyEnrolled && !c.isPlaceholder)!;
+
+    const syncReplace = getEligibleReplacementOptions({
+      targetCourseCode: targetCourse.courseCode,
+      targetTerm: targetSem.term,
+      plan,
+      existingCourses: realCourses,
+    });
+    const asyncReplace = await getEligibleReplacementOptionsAsync({
+      targetCourseCode: targetCourse.courseCode,
+      targetTerm: targetSem.term,
+      plan,
+      existingCourses: realCourses,
+    });
+    expect(asyncReplace.map((o) => o.courseCode)).toEqual(
+      syncReplace.map((o) => o.courseCode),
+    );
+
+    const syncAdd = getAddableCourseOptions({
+      targetTerm: targetSem.term,
+      plan,
+      existingCourses: realCourses,
+    });
+    const asyncAdd = await getAddableCourseOptionsAsync({
+      targetTerm: targetSem.term,
+      plan,
+      existingCourses: realCourses,
+    });
+    expect(asyncAdd.slice(0, 40).map((o) => o.courseCode)).toEqual(
+      syncAdd.slice(0, 40).map((o) => o.courseCode),
+    );
+  });
+
+  it("locks and unlocks all planned courses within a single target semester without affecting other terms", () => {
+    const prefs = {
+      catalogYear: "Fall 2025",
+      targetGradTerm: "Spring 2029",
+      maxCreditsPerSemester: 16,
+      strategy: "balanced" as const,
+      careerInterests: [],
+      favoriteSubjects: [],
+      dislikedSubjects: [],
+      excludedCourses: [],
+      lockedAssignments: {},
+      referenceDate: new Date("2026-12-09T12:00:00Z"),
+    };
+    const plan = generateGraduationPlan(realCourses, prefs);
+    const lockableTerms = plan.semesters.filter((s) =>
+      s.courses.some((c) => !c.alreadyEnrolled),
+    );
+    expect(lockableTerms.length).toBeGreaterThanOrEqual(2);
+
+    const firstTerm = lockableTerms[0];
+    const secondTerm = lockableTerms[1];
+
+    const lockedFirst = setPlanCoursesLockState(
+      realCourses,
+      plan.semesters,
+      true,
+      prefs,
+      firstTerm.term,
+    );
+    const lockedSem1 = lockedFirst.plan.semesters.find((s) => s.term === firstTerm.term)!;
+    const untouchSem2 = lockedFirst.plan.semesters.find((s) => s.term === secondTerm.term)!;
+    expect(lockedSem1.courses.filter((c) => !c.alreadyEnrolled).every((c) => c.locked)).toBe(true);
+    expect(untouchSem2.courses.filter((c) => !c.alreadyEnrolled).some((c) => c.locked)).toBe(false);
+
+    // Now lock second term too, then unlock ONLY the first term
+    const lockedBoth = setPlanCoursesLockState(
+      realCourses,
+      lockedFirst.plan.semesters,
+      true,
+      { ...prefs, lockedAssignments: lockedFirst.lockedAssignments },
+      secondTerm.term,
+    );
+    const unlockedFirstOnly = setPlanCoursesLockState(
+      realCourses,
+      lockedBoth.plan.semesters,
+      false,
+      { ...prefs, lockedAssignments: lockedBoth.lockedAssignments },
+      firstTerm.term,
+    );
+    const afterUnlockSem1 = unlockedFirstOnly.plan.semesters.find((s) => s.term === firstTerm.term)!;
+    const afterKeepSem2 = unlockedFirstOnly.plan.semesters.find((s) => s.term === secondTerm.term)!;
+    expect(afterUnlockSem1.courses.filter((c) => !c.alreadyEnrolled).some((c) => c.locked)).toBe(false);
+    expect(afterKeepSem2.courses.filter((c) => !c.alreadyEnrolled).every((c) => c.locked)).toBe(true);
+  });
+
+  it("notifies when user profile interests cause an invalid graduation plan and advises removing them", () => {
+    const csCourses: StudentCourseInput[] = [
+      "CSE 1001", "MATH 1271", "MATH 1272", "CSCI 1133", "CSCI 1933", "CSCI 2011",
+      "CSCI 2021", "CSCI 2033", "CSCI 2041", "CSCI 3081W", "CSCI 4041", "CSCI 4061",
+      "CSCI 4011", "CSCI 3923", "CHEM 1061", "CHEM 1065", "PHYS 1301W", "PHYS 1302W",
+      "STAT 3021", "ARTS 1001", "GEOG 1403", "ECON 1101", "ENGL 1001W", "BIOL 1009",
+      "BBE 1002", "HIST 1301", "WRIT 1301",
+    ].map((code) => ({
+      course_code: code,
+      credits:
+        code === "CSE 1001" || code === "CHEM 1065"
+          ? 1
+          : code === "CHEM 1061" ||
+              code === "ARTS 1001" ||
+              code === "BBE 1002" ||
+              code === "HIST 1301" ||
+              code === "CSCI 3923" ||
+              code === "STAT 3021"
+            ? 3
+            : 4,
+      grade: "A",
+      term: "Fall 2025",
+      status: "completed" as const,
+      credit_source: "institutional" as const,
+    }));
+
+    const withoutInterests = generateGraduationPlan(csCourses, {
+      programCode: "019627107",
+      catalogYear: "Fall 2025",
+      targetGradTerm: "Fall 2027",
+      maxCreditsPerSemester: 12,
+      strategy: "balanced",
+      careerInterests: [],
+      favoriteSubjects: [],
+      dislikedSubjects: [],
+      excludedCourses: [],
+      lockedAssignments: {},
+      referenceDate: new Date("2026-12-09T12:00:00Z"),
+    });
+    expect(withoutInterests.interestConflict).toBeUndefined();
+
+    const withInterests = generateGraduationPlan(csCourses, {
+      programCode: "019627107",
+      catalogYear: "Fall 2025",
+      targetGradTerm: "Fall 2027",
+      maxCreditsPerSemester: 12,
+      strategy: "balanced",
+      careerInterests: ["energy-sustainability"],
+      favoriteSubjects: ["Wind", "Solar", "Biomass", "BBE"],
+      dislikedSubjects: ["Algorithms", "Machine", "Systems", "Computer"],
+      excludedCourses: [],
+      lockedAssignments: {},
+      referenceDate: new Date("2026-12-09T12:00:00Z"),
+    });
+
+    expect(withInterests.isFeasible).toBe(false);
+    expect(withInterests.interestConflict).toBeDefined();
+    expect(withInterests.interestConflict?.message).toMatch(/interests/i);
+    expect(withInterests.interestConflict?.message).toMatch(/remove/i);
+    expect(withInterests.feasibilityNotes[0]).toBe(withInterests.interestConflict?.message);
   });
 });
