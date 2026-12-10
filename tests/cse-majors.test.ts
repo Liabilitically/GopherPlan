@@ -379,4 +379,64 @@ describe("Multi-Major UMN CSE Catalog, Evaluator & Planner", () => {
       ?.children?.find((n) => n.id === "DoHVBYZJ");
     expect(breadthNode?.status).toBe("complete");
   });
+
+  it("enforces 4 of 5 Designated Themes (RPJ required) for ALL CSE majors across evaluator and planner", () => {
+    const fourThemesInclRpj: StudentCourseInput[] = [
+      { course_code: "ARTS 1001", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // Arts + RPJ
+      { course_code: "PHIL 1003W", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // CLE
+      { course_code: "BBE 1002", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // TS
+      { course_code: "ECON 1101", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Soc + GP
+      { course_code: "BIOL 1009", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Bio
+      { course_code: "CHEM 1061", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // Phys
+      { course_code: "HIST 1301W", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // Hist
+      { course_code: "ENGL 1001W", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Lit
+      { course_code: "MATH 1271", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Math
+    ];
+
+    const fourWithoutRpj: StudentCourseInput[] = [
+      { course_code: "GEOG 1403", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Env
+      { course_code: "PHIL 1003W", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // CLE
+      { course_code: "BBE 1002", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // TS
+      { course_code: "ECON 1101", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // GP
+    ];
+
+    for (const major of CSE_MAJORS) {
+      const ev4 = evaluateDegreeProgress(fourThemesInclRpj, "Fall 2026", {
+        programCode: major.programCode,
+      });
+      expect(ev4.outstandingSummary.missingLibEdAreas, `${major.name} missing LibEd`).toHaveLength(0);
+      const envNode = ev4.categories
+        .find((c) => c.id === "lib-ed-writing")
+        ?.children?.find((n) => n.id === "le-env");
+      expect(envNode?.isOptional, `${major.name} ENV should be optional`).toBe(true);
+      expect(envNode?.status, `${major.name} ENV should be complete/waived`).toBe("complete");
+
+      const evNoRpj = evaluateDegreeProgress(fourWithoutRpj, "Fall 2026", {
+        programCode: major.programCode,
+      });
+      expect(
+        evNoRpj.outstandingSummary.missingLibEdAreas.some((a) => a.id === "le-rpj"),
+        `${major.name} must require RPJ`,
+      ).toBe(true);
+    }
+
+    // Also verify planner across multiple non-EE majors does not add or flag The Environment when RPJ + CLE + TS + GP are completed
+    for (const code of ["019627107", "018021607", "052527107"]) {
+      const plan = generateGraduationPlan(fourThemesInclRpj, {
+        programCode: code,
+        catalogYear: "Fall 2026",
+        targetGradTerm: "Spring 2030",
+        maxCreditsPerSemester: 18,
+        strategy: "balanced",
+        careerInterests: [],
+        favoriteSubjects: [],
+        dislikedSubjects: [],
+        excludedCourses: [],
+        lockedAssignments: {},
+        referenceDate: new Date("2026-12-09T12:00:00Z"),
+      });
+      expect(plan.postPlanEvaluation.outstandingSummary.missingLibEdAreas).toHaveLength(0);
+      expect(plan.feasibilityNotes.some((n) => /Environment/i.test(n))).toBe(false);
+    }
+  });
 });

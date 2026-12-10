@@ -144,6 +144,32 @@ const COURSDOG_PROGRAM_URL =
 const LIB_ED_URL =
   "https://onestop.umn.edu/academics/undergraduate/lib-ed-requirements-overview/liberal-education-requirements";
 
+export const UMN_TC_LIBERAL_EDUCATION_SPEC: DegreeProgramCatalogSpec["liberalEducation"] = {
+  diversifiedCore: [
+    { id: "le-bio", name: "Biological Sciences with Lab", defaultPlaceholderCode: "BIOL 1009" },
+    { id: "le-phys", name: "Physical Sciences with Lab", defaultPlaceholderCode: "CHEM 1061" },
+    { id: "le-hist", name: "Historical Perspectives", defaultPlaceholderCode: "HIST 1301" },
+    { id: "le-soc", name: "Social Sciences", defaultPlaceholderCode: "ECON 1101" },
+    { id: "le-arts", name: "Arts/Humanities", defaultPlaceholderCode: "ARTS 1001" },
+    { id: "le-lit", name: "Literature", defaultPlaceholderCode: "ENGL 1001W" },
+    { id: "le-math", name: "Mathematical Thinking", defaultPlaceholderCode: "MATH 1271" },
+  ],
+  designatedThemes: [
+    {
+      id: "le-rpj",
+      name: "Race, Power, and Justice in the United States",
+      defaultPlaceholderCode: "ARTS 1001",
+      required: true,
+    },
+    { id: "le-env", name: "The Environment", defaultPlaceholderCode: "GEOG 1403" },
+    { id: "le-gp", name: "Global Perspectives", defaultPlaceholderCode: "ECON 1101" },
+    { id: "le-ts", name: "Technology and Society", defaultPlaceholderCode: "BBE 1002" },
+    { id: "le-cle", name: "Civic Life and Ethics", defaultPlaceholderCode: "PHIL 1003W" },
+  ],
+  designatedThemesRequiredCount: 4,
+  sourceUrl: LIB_ED_URL,
+};
+
 function buildUmnEeSpec(catalogYear: "Fall 2024" | "Fall 2025" | "Fall 2026"): DegreeProgramCatalogSpec {
   const isLegacy2024 = catalogYear === "Fall 2024";
 
@@ -576,31 +602,7 @@ function buildUmnEeSpec(catalogYear: "Fall 2024" | "Fall 2025" | "Fall 2026"): D
       },
       sourceUrl: LIB_ED_URL,
     },
-    liberalEducation: {
-      diversifiedCore: [
-        { id: "le-bio", name: "Biological Sciences with Lab", defaultPlaceholderCode: "BIOL 1009" },
-        { id: "le-phys", name: "Physical Sciences with Lab", defaultPlaceholderCode: "CHEM 1061" },
-        { id: "le-hist", name: "Historical Perspectives", defaultPlaceholderCode: "HIST 1301" },
-        { id: "le-soc", name: "Social Sciences", defaultPlaceholderCode: "ECON 1101" },
-        { id: "le-arts", name: "Arts/Humanities", defaultPlaceholderCode: "ARTS 1001" },
-        { id: "le-lit", name: "Literature", defaultPlaceholderCode: "ENGL 1001W" },
-        { id: "le-math", name: "Mathematical Thinking", defaultPlaceholderCode: "MATH 1271" },
-      ],
-      designatedThemes: [
-        {
-          id: "le-rpj",
-          name: "Race, Power, and Justice in the United States",
-          defaultPlaceholderCode: "ARTS 1001",
-          required: true,
-        },
-        { id: "le-env", name: "The Environment", defaultPlaceholderCode: "GEOG 1403" },
-        { id: "le-gp", name: "Global Perspectives", defaultPlaceholderCode: "ECON 1101" },
-        { id: "le-ts", name: "Technology and Society", defaultPlaceholderCode: "BBE 1002" },
-        { id: "le-cle", name: "Civic Life and Ethics", defaultPlaceholderCode: "PHIL 1003W" },
-      ],
-      designatedThemesRequiredCount: 4,
-      sourceUrl: LIB_ED_URL,
-    },
+    liberalEducation: UMN_TC_LIBERAL_EDUCATION_SPEC,
   };
 }
 

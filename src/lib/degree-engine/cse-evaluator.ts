@@ -5,7 +5,10 @@ import {
   getCatalogCourse,
   normalizeCourseCode,
 } from "@/lib/catalog";
-import { getDegreeProgramSpec } from "@/data/umn-ee-catalog-rules";
+import {
+  getDegreeProgramSpec,
+  UMN_TC_LIBERAL_EDUCATION_SPEC,
+} from "@/data/umn-ee-catalog-rules";
 import { parseProgramSelectionKey, DEFAULT_PROGRAM_CODE } from "@/data/cse-majors";
 import {
   getActiveGroupsForSubplan,
@@ -1025,7 +1028,7 @@ export function evaluateCseProgramProgress(
     inProgressAreaCount,
     requiredAreaCount,
     designatedThemesNote,
-  } = evaluateLiberalEducationAreas(activeList, genEdSpec.liberalEducation, toNodeItem, {
+  } = evaluateLiberalEducationAreas(activeList, UMN_TC_LIBERAL_EDUCATION_SPEC, toNodeItem, {
     titlePrefix: true,
     matchHistPrefix: true,
     getEligibleOptions: (area) =>
@@ -1169,7 +1172,7 @@ export function evaluateCseProgramProgress(
         `Writing Intensive: ${totalWiCounted}/4 total (${upperDivWiCount}/2 upper-division).`,
         designatedThemesNote,
       ],
-      sourceUrl: genEdSpec.liberalEducation.sourceUrl,
+      sourceUrl: UMN_TC_LIBERAL_EDUCATION_SPEC.sourceUrl,
       children: [
         {
           id: "first-year-writing",
