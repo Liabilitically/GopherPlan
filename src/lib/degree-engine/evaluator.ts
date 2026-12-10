@@ -1,4 +1,5 @@
 import {
+  doesCourseMatchLibEdArea,
   extractCourseLevel,
   getCatalogCourse,
   normalizeCourseCode,
@@ -59,6 +60,175 @@ export interface EvaluatedRequirementNode {
   children?: EvaluatedRequirementNode[];
 }
 
+export interface MissingLibEdArea {
+  id: string;
+  name: string;
+  defaultPlaceholderCode: string;
+  acceptedAreaIds?: string[];
+}
+
+export function evaluateLiberalEducationAreas(
+  activeList: StudentCourseInput[],
+  liberalEducation: DegreeProgramCatalogSpec["liberalEducation"],
+  toItem: (c: StudentCourseInput) => EvaluatedRequirementNode["satisfiedBy"][number],
+  options: {
+    titlePrefix?: boolean;
+    matchHistPrefix?: boolean;
+    getEligibleOptions?: (area: {
+      id: string;
+      name: string;
+      defaultPlaceholderCode: string;
+    }) => string[];
+  } = {},
+): {
+  libEdChildren: EvaluatedRequirementNode[];
+  missingLibEdAreas: MissingLibEdArea[];
+  satisfiedAreaCount: number;
+  inProgressAreaCount: number;
+  requiredAreaCount: number;
+  designatedThemesNote: string;
+} {
+  const libEdChildren: EvaluatedRequirementNode[] = [];
+  const missingLibEdAreas: MissingLibEdArea[] = [];
+
+  for (const area of liberalEducation.diversifiedCore) {
+    const matched = activeList.filter((c) =>
+      doesCourseMatchLibEdArea(area.id, c, { matchHistPrefix: options.matchHistPrefix }),
+    );
+    if (matched.length === 0) {
+      missingLibEdAreas.push({
+        id: area.id,
+        name: area.name,
+        defaultPlaceholderCode: area.defaultPlaceholderCode,
+        acceptedAreaIds: [area.id],
+      });
+    }
+    libEdChildren.push({
+      id: area.id,
+      title: options.titlePrefix ? `Core: ${area.name}` : area.name,
+      category: "liberal_education",
+      status:
+        matched.length === 0
+          ? "incomplete"
+          : matched.some((m) => m.status === "completed")
+            ? "complete"
+            : "in_progress",
+      earnedCredits: matched.filter((m) => m.status === "completed").reduce((s, m) => s + m.credits, 0),
+      inProgressCredits: matched.filter((m) => m.status !== "completed").reduce((s, m) => s + m.credits, 0),
+      requiredCredits: null,
+      remainingCredits: 0,
+      earnedCount: matched.filter((m) => m.status === "completed").length,
+      inProgressCount: matched.filter((m) => m.status !== "completed").length,
+      requiredCount: 1,
+      remainingCount: matched.length === 0 ? 1 : 0,
+      satisfiedBy: matched.map(toItem),
+      eligibleOptions: options.getEligibleOptions
+        ? options.getEligibleOptions(area)
+        : [area.defaultPlaceholderCode],
+      notes: [],
+      sourceUrl: liberalEducation.sourceUrl,
+    });
+  }
+
+  const themeMatches = liberalEducation.designatedThemes.map((area) => ({
+    area,
+    matched: activeList.filter((c) =>
+      doesCourseMatchLibEdArea(area.id, c, { matchHistPrefix: options.matchHistPrefix }),
+    ),
+  }));
+
+  const themesRequiredTotal =
+    liberalEducation.designatedThemesRequiredCount ?? liberalEducation.designatedThemes.length;
+  const requiredThemes = themeMatches.filter((t) => t.area.required);
+  const electiveThemes = themeMatches.filter((t) => !t.area.required);
+  const electivesRequiredCount = Math.max(0, themesRequiredTotal - requiredThemes.length);
+  const uncoveredElectives = electiveThemes.filter((t) => t.matched.length === 0);
+  const coveredElectiveCount = electiveThemes.length - uncoveredElectives.length;
+  const neededElectiveCount = Math.max(0, electivesRequiredCount - coveredElectiveCount);
+
+  for (const reqTheme of requiredThemes) {
+    if (reqTheme.matched.length === 0) {
+      missingLibEdAreas.push({
+        id: reqTheme.area.id,
+        name: reqTheme.area.name,
+        defaultPlaceholderCode: reqTheme.area.defaultPlaceholderCode,
+        acceptedAreaIds: [reqTheme.area.id],
+      });
+    }
+  }
+
+  for (let i = 0; i < neededElectiveCount && i < uncoveredElectives.length; i++) {
+    const slot = uncoveredElectives[i].area;
+    missingLibEdAreas.push({
+      id: slot.id,
+      name:
+        neededElectiveCount === 1
+          ? `Designated Theme (${uncoveredElectives.map((t) => t.area.name).join(" or ")})`
+          : slot.name,
+      defaultPlaceholderCode: slot.defaultPlaceholderCode,
+      acceptedAreaIds: uncoveredElectives.map((t) => t.area.id),
+    });
+  }
+
+  for (const { area, matched } of themeMatches) {
+    const waived = !area.required && matched.length === 0 && neededElectiveCount === 0;
+    libEdChildren.push({
+      id: area.id,
+      title: options.titlePrefix ? `Theme: ${area.name}` : area.name,
+      category: "liberal_education",
+      status:
+        matched.length > 0
+          ? matched.some((m) => m.status === "completed")
+            ? "complete"
+            : "in_progress"
+          : waived
+            ? "complete"
+            : "incomplete",
+      earnedCredits: matched.filter((m) => m.status === "completed").reduce((s, m) => s + m.credits, 0),
+      inProgressCredits: matched.filter((m) => m.status !== "completed").reduce((s, m) => s + m.credits, 0),
+      requiredCredits: null,
+      remainingCredits: 0,
+      earnedCount: matched.filter((m) => m.status === "completed").length,
+      inProgressCount: matched.filter((m) => m.status !== "completed").length,
+      requiredCount: waived ? null : 1,
+      remainingCount: matched.length > 0 || waived ? 0 : 1,
+      satisfiedBy: matched.map(toItem),
+      eligibleOptions: options.getEligibleOptions
+        ? options.getEligibleOptions(area)
+        : [area.defaultPlaceholderCode],
+      notes: waived
+        ? [
+            "Waived: 4 of 5 Designated Themes (including Race, Power, and Justice) are already satisfied.",
+          ]
+        : [],
+      sourceUrl: liberalEducation.sourceUrl,
+      isOptional: waived,
+    });
+  }
+
+  const coveredThemeTotal = themeMatches.filter((t) => t.matched.length > 0).length;
+  const satisfiedAreaCount = libEdChildren.filter(
+    (c) => c.satisfiedBy.length > 0 && c.status === "complete",
+  ).length;
+  const inProgressAreaCount = libEdChildren.filter(
+    (c) => c.satisfiedBy.length > 0 && c.status === "in_progress",
+  ).length;
+  const requiredAreaCount = liberalEducation.diversifiedCore.length + themesRequiredTotal;
+  const designatedThemesNote =
+    requiredThemes.length > 0
+      ? `Designated Themes: ${Math.min(themesRequiredTotal, coveredThemeTotal)}/${themesRequiredTotal} covered (Race, Power, and Justice required + any ${electivesRequiredCount} of ${electiveThemes.length} other themes).`
+      : `Designated Themes: ${Math.min(themesRequiredTotal, coveredThemeTotal)}/${themesRequiredTotal} covered.`;
+
+  return {
+    libEdChildren,
+    missingLibEdAreas,
+    satisfiedAreaCount,
+    inProgressAreaCount,
+    requiredAreaCount,
+    designatedThemesNote,
+  };
+}
+
 export interface DegreeEvaluationResult {
   programCode: string;
   programName: string;
@@ -113,7 +283,7 @@ export interface DegreeEvaluationResult {
     missingUpperDivMajorWi: boolean;
     remainingUpperDivWiCount: number;
     remainingTotalWiCount: number;
-    missingLibEdAreas: Array<{ id: string; name: string; defaultPlaceholderCode: string }>;
+    missingLibEdAreas: MissingLibEdArea[];
   };
   ambiguousCourses: StudentCourseInput[];
   unappliedMajorElectives: Record<string, string>;
@@ -721,77 +891,15 @@ export function evaluateDegreeProgress(
     spec.writingIntensive.totalWiCoursesRequired - totalWiCounted,
   );
 
-  // Match LibEd areas via APAS applied_requirements OR GopherGrades lib_ed_tags OR known STEM equivalents
-  const libEdMatcher = (areaId: string, areaName: string): StudentCourseInput[] => {
-    const matches: StudentCourseInput[] = [];
-    for (const c of activeList) {
-      const cat = getCatalogCourse(c.course_code);
-      const reqText = (c.applied_requirements ?? []).join(" ").toLowerCase();
-      const leTags = (cat?.lib_ed_tags ?? [])
-        .filter((t): t is string => typeof t === "string")
-        .join(" ")
-        .toLowerCase();
-      const target = areaName.toLowerCase();
-
-      const isApCsp =
-        c.course_code === "CSCI 1001" ||
-        /computer science principles/i.test(c.title ?? "");
-
-      let hit = false;
-      if (areaId === "le-math" && (/^MATH 1[2345]71/.test(c.course_code) || isApCsp)) hit = true;
-      else if (areaId === "le-phys" && (/^(CHEM 1061|CHEM 1071|PHYS 1301|PHYS 1401)/.test(c.course_code))) hit = true;
-      else if (reqText.includes(target.split(" with ")[0])) hit = true;
-      else if (leTags.includes(target.split(" with ")[0])) hit = true;
-      else if (areaId === "le-rpj" && (reqText.includes("race, power") || leTags.includes("race"))) hit = true;
-      else if (areaId === "le-env" && (reqText.includes("environment") || leTags.includes("environment"))) hit = true;
-      else if (areaId === "le-gp" && (reqText.includes("global perspectives") || leTags.includes("global"))) hit = true;
-      else if (areaId === "le-ts" && (reqText.includes("technology and society") || leTags.includes("technology") || isApCsp)) hit = true;
-      else if (areaId === "le-bio" && (reqText.includes("biological sciences") || leTags.includes("biological"))) hit = true;
-      else if (areaId === "le-hist" && (reqText.includes("historical perspectives") || leTags.includes("historical"))) hit = true;
-      else if (areaId === "le-soc" && (reqText.includes("social sciences") || leTags.includes("social sciences"))) hit = true;
-      else if (areaId === "le-arts" && (reqText.includes("arts/humanities") || leTags.includes("arts/humanities"))) hit = true;
-      else if (areaId === "le-lit" && (reqText.includes("literature") || leTags.includes("literature"))) hit = true;
-
-      if (hit) matches.push(c);
-    }
-    return matches;
-  };
-
-  const libEdChildren: EvaluatedRequirementNode[] = [];
-  const missingLibEdAreas: Array<{ id: string; name: string; defaultPlaceholderCode: string }> = [];
-
-  for (const area of [
-    ...spec.liberalEducation.diversifiedCore,
-    ...spec.liberalEducation.designatedThemes,
-  ]) {
-    const matched = libEdMatcher(area.id, area.name);
-    if (matched.length === 0) {
-      missingLibEdAreas.push(area);
-    }
-    libEdChildren.push({
-      id: area.id,
-      title: area.name,
-      category: "liberal_education",
-      status:
-        matched.length === 0
-          ? "incomplete"
-          : matched.some((m) => m.status === "completed")
-            ? "complete"
-            : "in_progress",
-      earnedCredits: matched.filter((m) => m.status === "completed").reduce((s, m) => s + m.credits, 0),
-      inProgressCredits: matched.filter((m) => m.status !== "completed").reduce((s, m) => s + m.credits, 0),
-      requiredCredits: null,
-      remainingCredits: 0,
-      earnedCount: matched.filter((m) => m.status === "completed").length,
-      inProgressCount: matched.filter((m) => m.status !== "completed").length,
-      requiredCount: 1,
-      remainingCount: matched.length === 0 ? 1 : 0,
-      satisfiedBy: matched.map(toItem),
-      eligibleOptions: [area.defaultPlaceholderCode],
-      notes: [],
-      sourceUrl: spec.liberalEducation.sourceUrl,
-    });
-  }
+  // Match LibEd areas via shared evaluator (7 Diversified Core + 4 of 5 Designated Themes incl. RPJ)
+  const {
+    libEdChildren,
+    missingLibEdAreas,
+    satisfiedAreaCount,
+    inProgressAreaCount,
+    requiredAreaCount,
+    designatedThemesNote,
+  } = evaluateLiberalEducationAreas(activeList, spec.liberalEducation, toItem);
 
   // Assemble hierarchical category tree for UI & summary
   const breadthChildren: EvaluatedRequirementNode[] = specialtyAreas.map((area) => {
@@ -943,15 +1051,16 @@ export function evaluateDegreeProgress(
     inProgressCredits: 0,
     requiredCredits: null,
     remainingCredits: 0,
-    earnedCount: libEdChildren.filter((c) => c.status === "complete").length,
-    inProgressCount: libEdChildren.filter((c) => c.status === "in_progress").length,
-    requiredCount: libEdChildren.length + 2,
+    earnedCount: satisfiedAreaCount,
+    inProgressCount: inProgressAreaCount,
+    requiredCount: requiredAreaCount + 2,
     remainingCount:
       missingLibEdAreas.length + (hasFirstYearWriting ? 0 : 1) + (hasUpperDivMajorWi ? 0 : 1),
     satisfiedBy: [],
     eligibleOptions: [],
     notes: [
       `Writing Intensive: ${totalWiCounted}/4 total (${upperDivWiCount}/2 upper-division). Transfer AP 'W' courses do not satisfy UMN WI.`,
+      designatedThemesNote,
     ],
     sourceUrl: spec.liberalEducation.sourceUrl,
     children: [

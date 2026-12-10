@@ -5,6 +5,7 @@ import {
   getAllCatalogCourses,
   getCatalogCourse,
   getCourseBaseCode,
+  LIBED_AREA_BY_TAG_ID,
   normalizeCourseCode,
 } from "@/lib/catalog";
 import { getDegreeProgramSpec } from "@/data/umn-ee-catalog-rules";
@@ -23,6 +24,7 @@ import {
 import {
   evaluateDegreeProgress,
   type DegreeEvaluationResult,
+  type MissingLibEdArea,
   type StudentCourseInput,
 } from "@/lib/degree-engine/evaluator";
 import {
@@ -47,21 +49,6 @@ import {
 
 const STUDY_ABROAD_PREFIX_RE =
   /^(MADR|FLOR|TOLE|MONT|SIDN|SENE|DUBN|ROME|LOND|PARI|GLAS|COPEN|VIEN|SANT|AMST|BERL|PRAG|SEOU|SHAN|SYDN|TOKY)\b/;
-
-const LIBED_ID_TO_TAG_ID: Record<string, string> = {
-  "le-bio": "libed-bio",
-  "le-phys": "libed-phys",
-  "le-hist": "libed-hist",
-  "le-soc": "libed-soc",
-  "le-arts": "libed-ah",
-  "le-lit": "libed-lit",
-  "le-math": "libed-math",
-  "le-rpj": "libed-rpj",
-  "le-env": "libed-env",
-  "le-gp": "libed-gp",
-  "le-ts": "libed-ts",
-  "le-cle": "libed-cle",
-};
 
 const LIBED_PREFERRED_PAIRS = [
   "ARTS 1001",
@@ -672,7 +659,7 @@ export function generateDoubleMajorPlan(
 
   // Round 3: Shared Liberal Education + remaining WI + remaining total degree credits
   const refreshMissingLibEd = () => {
-    const map = new Map<string, { id: string; name: string; defaultPlaceholderCode: string }>();
+    const map = new Map<string, MissingLibEdArea>();
     for (const a of [
       ...curEval1.outstandingSummary.missingLibEdAreas,
       ...curEval2.outstandingSummary.missingLibEdAreas,
@@ -705,7 +692,6 @@ export function generateDoubleMajorPlan(
   );
 
   for (let guard = 0; guard < 15 && remainingLibEd.length > 0; guard++) {
-    const missingSet = new Set(remainingLibEd.map((a) => a.id));
     const needsUpperWi =
       curEval1.outstandingSummary.remainingUpperDivWiCount > 0 ||
       curEval2.outstandingSummary.remainingUpperDivWiCount > 0;
@@ -717,7 +703,14 @@ export function generateDoubleMajorPlan(
       const cat = getCatalogCourse(candCode);
       if (!cat) continue;
       const tags = getCombinedRequirementTagsForPrograms(candCode, validPrograms, prefs.catalogYear);
-      const hitCount = tags.filter((t) => missingSet.has(LIBED_ID_TO_TAG_ID[t.id] ?? "")).length;
+      const candAreas = new Set(
+        tags
+          .map((t) => LIBED_AREA_BY_TAG_ID[t.id])
+          .filter((id): id is string => Boolean(id)),
+      );
+      const hitCount = remainingLibEd.filter(
+        (a) => candAreas.has(a.id) || Boolean(a.acceptedAreaIds?.some((id) => candAreas.has(id))),
+      ).length;
       if (hitCount === 0) continue;
       let sc = hitCount * 40 + (cat.grade_stats?.avg_gpa ?? 3.0) * 5;
       if (needsUpperWi && cat.is_writing_intensive && extractCourseLevel(cat.code) >= 3000) {
@@ -899,13 +892,32 @@ export function generateDoubleMajorPlan(
     return maxD;
   };
 
+  const unplacedSet = new Set(unplacedCodes);
+  const downstreamCountMap = new Map<string, number>();
+  for (const code of unplacedCodes) {
+    const cat = getCatalogCourse(code);
+    for (const cl of cat?.prerequisites_ast ?? []) {
+      for (const opt of cl.anyOf) {
+        const normOpt = normalizeCourseCode(opt);
+        if (unplacedSet.has(normOpt)) {
+          downstreamCountMap.set(normOpt, (downstreamCountMap.get(normOpt) ?? 0) + 1);
+        }
+      }
+    }
+  }
+
   unplacedCodes.sort((a, b) => {
     const dDiff = getPrereqDepth(a) - getPrereqDepth(b);
     if (dDiff !== 0) return dDiff;
+    const depDiff = (downstreamCountMap.get(b) ?? 0) - (downstreamCountMap.get(a) ?? 0);
+    if (depDiff !== 0) return depDiff;
     const pA = plannedPool.get(a)?.isPlaceholder ? 1 : 0;
     const pB = plannedPool.get(b)?.isPlaceholder ? 1 : 0;
     if (pA !== pB) return pA - pB;
-    return extractCourseLevel(a) - extractCourseLevel(b) || a.localeCompare(b);
+    const offA = getCatalogCourse(a)?.typical_offerings?.length || 2;
+    const offB = getCatalogCourse(b)?.typical_offerings?.length || 2;
+    if (offA !== offB) return offA - offB;
+    return extractCourseLevel(b) - extractCourseLevel(a) || a.localeCompare(b);
   });
 
   const regularIndices = buckets

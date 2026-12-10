@@ -848,4 +848,53 @@ describe("Deterministic Graduation Plan Solver", () => {
     expect(withInterests.interestConflict?.message).toMatch(/remove/i);
     expect(withInterests.feasibilityNotes[0]).toBe(withInterests.interestConflict?.message);
   });
+
+  it("does not report The Environment as missing when RPJ, Civic Life & Ethics, Tech & Society, and Global Perspectives are all planned", () => {
+    const corePlanned = [
+      { courseCode: "ARTS 1001", credits: 3 },
+      { courseCode: "PHIL 1003W", credits: 4 },
+      { courseCode: "BBE 1002", credits: 3 },
+      { courseCode: "ECON 1101", credits: 4 },
+      { courseCode: "BIOL 1009", credits: 4 },
+      { courseCode: "CHEM 1061", credits: 3 },
+      { courseCode: "HIST 1301W", credits: 3 },
+      { courseCode: "ENGL 1001W", credits: 4 },
+      { courseCode: "MATH 1271", credits: 4 },
+    ];
+    const plan = generateGraduationPlan(
+      [],
+      {
+        catalogYear: "Fall 2025",
+        targetGradTerm: "Spring 2030",
+        maxCreditsPerSemester: 18,
+        strategy: "balanced",
+        careerInterests: [],
+        favoriteSubjects: [],
+        dislikedSubjects: [],
+        excludedCourses: [],
+        lockedAssignments: Object.fromEntries(corePlanned.map((c) => [c.courseCode, "Spring 2027"])),
+        referenceDate: new Date("2026-12-09T12:00:00Z"),
+      },
+    );
+
+    expect(
+      plan.feasibilityNotes.some((n) => /Environment/i.test(n)),
+    ).toBe(false);
+    expect(plan.postPlanEvaluation.outstandingSummary.missingLibEdAreas).toHaveLength(0);
+
+    // Replacing Civic Life & Ethics (PHIL 1003W) with either AFRO 3125W (CLE) or GEOG 1403 (Env) is valid without LibEd gaps
+    const termWithPhil =
+      plan.semesters.find((s) => s.courses.some((c) => c.courseCode === "PHIL 1003W"))?.term ??
+      "Spring 2027";
+    const swaps = getEligibleReplacementOptions({
+      targetCourseCode: "PHIL 1003W",
+      targetTerm: termWithPhil,
+      plan,
+      existingCourses: [],
+    });
+    const afro = swaps.find((s) => s.courseCode === "AFRO 3125W");
+    const geog = swaps.find((s) => s.courseCode === "GEOG 1403");
+    expect(afro?.advisoryNotes.some((n) => /Leaves LibEd open/i.test(n))).toBe(false);
+    expect(geog?.advisoryNotes.some((n) => /Leaves LibEd open/i.test(n))).toBe(false);
+  });
 });

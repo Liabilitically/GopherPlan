@@ -136,20 +136,165 @@ export function getSummerOfferingStatus(
   return "unverified_summer";
 }
 
-export const LIB_ED_TAG_TO_META: Array<{ match: string; id: string; label: string }> = [
-  { match: "arts/humanities", id: "libed-ah", label: "Diversified Core: Arts/Humanities" },
-  { match: "biological sciences", id: "libed-bio", label: "Diversified Core: Biological Sciences" },
-  { match: "physical sciences", id: "libed-phys", label: "Diversified Core: Physical Sciences" },
-  { match: "historical perspectives", id: "libed-hist", label: "Diversified Core: Historical Perspectives" },
-  { match: "social sciences", id: "libed-soc", label: "Diversified Core: Social Sciences" },
-  { match: "literature", id: "libed-lit", label: "Diversified Core: Literature" },
-  { match: "mathematical thinking", id: "libed-math", label: "Diversified Core: Mathematical Thinking" },
-  { match: "race, power, and justice", id: "libed-rpj", label: "Designated Theme: Race, Power, and Justice in the United States" },
-  { match: "the environment", id: "libed-env", label: "Designated Theme: The Environment" },
-  { match: "global perspectives", id: "libed-gp", label: "Designated Theme: Global Perspectives" },
-  { match: "technology and society", id: "libed-ts", label: "Designated Theme: Technology and Society" },
-  { match: "civic life and ethics", id: "libed-cle", label: "Designated Theme: Civic Life and Ethics" },
+export const LIB_ED_TAG_TO_META: Array<{
+  areaId: string;
+  match: string;
+  id: string;
+  label: string;
+  pattern: RegExp;
+}> = [
+  {
+    areaId: "le-arts",
+    match: "arts/humanities",
+    id: "libed-ah",
+    label: "Diversified Core: Arts/Humanities",
+    pattern: /arts\/humanities|other humanities/i,
+  },
+  {
+    areaId: "le-bio",
+    match: "biological sciences",
+    id: "libed-bio",
+    label: "Diversified Core: Biological Sciences",
+    pattern: /biological sciences?/i,
+  },
+  {
+    areaId: "le-phys",
+    match: "physical sciences",
+    id: "libed-phys",
+    label: "Diversified Core: Physical Sciences",
+    pattern: /physical sciences?/i,
+  },
+  {
+    areaId: "le-hist",
+    match: "historical perspectives",
+    id: "libed-hist",
+    label: "Diversified Core: Historical Perspectives",
+    pattern: /historical perspectives?/i,
+  },
+  {
+    areaId: "le-soc",
+    match: "social sciences",
+    id: "libed-soc",
+    label: "Diversified Core: Social Sciences",
+    pattern: /social sciences?/i,
+  },
+  {
+    areaId: "le-lit",
+    match: "literature",
+    id: "libed-lit",
+    label: "Diversified Core: Literature",
+    pattern: /\bliterature\b/i,
+  },
+  {
+    areaId: "le-math",
+    match: "mathematical thinking",
+    id: "libed-math",
+    label: "Diversified Core: Mathematical Thinking",
+    pattern: /mathematical thinking/i,
+  },
+  {
+    areaId: "le-rpj",
+    match: "race, power, and justice",
+    id: "libed-rpj",
+    label: "Designated Theme: Race, Power, and Justice in the United States",
+    pattern:
+      /race,?\s*power,?\s*(?:and|&)?\s*justice|diversity and soc(?:ial)? justice|cultural diversity/i,
+  },
+  {
+    areaId: "le-env",
+    match: "the environment",
+    id: "libed-env",
+    label: "Designated Theme: The Environment",
+    pattern:
+      /(?:^|[:\-–]\s*)(?:liberal education:\s*|designated theme:\s*)?(?:the\s+)?environment(?:\s+theme)?$/i,
+  },
+  {
+    areaId: "le-gp",
+    match: "global perspectives",
+    id: "libed-gp",
+    label: "Designated Theme: Global Perspectives",
+    pattern: /global perspectives?|international perspect(?:ive)?s?/i,
+  },
+  {
+    areaId: "le-ts",
+    match: "technology and society",
+    id: "libed-ts",
+    label: "Designated Theme: Technology and Society",
+    pattern: /technology\s*(?:and|&)\s*society/i,
+  },
+  {
+    areaId: "le-cle",
+    match: "civic life and ethics",
+    id: "libed-cle",
+    label: "Designated Theme: Civic Life and Ethics",
+    pattern:
+      /civic\s*life\s*(?:and|&)\s*ethics|citizenship\/publ(?:ic)?\s*ethics|\bc\/pe\b/i,
+  },
 ];
+
+export const LIBED_AREA_BY_TAG_ID: Record<string, string> = Object.fromEntries(
+  LIB_ED_TAG_TO_META.map((m) => [m.id, m.areaId]),
+);
+
+export const TAG_ID_BY_LIBED_AREA: Record<string, string> = Object.fromEntries(
+  LIB_ED_TAG_TO_META.map((m) => [m.areaId, m.id]),
+);
+
+const LIB_ED_META_BY_AREA_ID = new Map(LIB_ED_TAG_TO_META.map((m) => [m.areaId, m]));
+
+function getMergedCatalogLibEdTags(courseCode: string): string[] {
+  const norm = normalizeCourseCode(courseCode);
+  const exact = getCatalogCourse(norm);
+  const baseCode = getCourseBaseCode(norm);
+  const base = baseCode !== norm ? getCatalogCourse(baseCode) : undefined;
+  const rawTags = [...(exact?.lib_ed_tags ?? []), ...(base?.lib_ed_tags ?? [])];
+  return rawTags.filter((t): t is string => typeof t === "string" && t.trim().length > 0);
+}
+
+/**
+ * Checks whether a single catalog tag or APAS requirement label satisfies `areaId`,
+ * handling canonical CLE labels, ampersand forms, and historical APAS/GopherGrades names.
+ */
+export function doesTagMatchLibEdArea(areaId: string, rawLabel: string): boolean {
+  const meta = LIB_ED_META_BY_AREA_ID.get(areaId);
+  if (!meta) return false;
+  return meta.pattern.test(rawLabel.trim());
+}
+
+/**
+ * Evaluates whether a course satisfies a Liberal Education diversified core or
+ * designated theme area via APAS applied requirements, catalog CLE tags (including
+ * base-course fallback for W/H/V variants), or verified STEM course equivalents.
+ */
+export function doesCourseMatchLibEdArea(
+  areaId: string,
+  course: { course_code: string; title?: string; applied_requirements?: string[] },
+  options: { matchHistPrefix?: boolean } = {},
+): boolean {
+  const norm = normalizeCourseCode(course.course_code);
+  const isApCsp =
+    norm === "CSCI 1001" || /computer science principles/i.test(course.title ?? "");
+
+  if (areaId === "le-math" && (/^MATH 1[2345]71/.test(norm) || isApCsp)) return true;
+  if (
+    areaId === "le-phys" &&
+    /^(CHEM 1061|CHEM 1071|CHEM 1071H|PHYS 1301|PHYS 1401)/.test(norm)
+  ) {
+    return true;
+  }
+  if (areaId === "le-hist" && options.matchHistPrefix && /^HIST /.test(norm)) return true;
+  if (areaId === "le-soc" && /^(ECON 1101|ECON 1102|PSY 1001)/.test(norm)) return true;
+  if (areaId === "le-gp" && /^ECON 1101/.test(norm)) return true;
+  if (areaId === "le-ts" && isApCsp) return true;
+
+  for (const tag of getMergedCatalogLibEdTags(norm)) {
+    if (doesTagMatchLibEdArea(areaId, tag)) return true;
+  }
+  for (const req of course.applied_requirements ?? []) {
+    if (typeof req === "string" && doesTagMatchLibEdArea(areaId, req)) return true;
+  }
+  return false;
+}
 
 export function getApprovedRequirementTagsForCourse(
   code: string,
@@ -262,11 +407,9 @@ export function getApprovedRequirementTagsForCourse(
     });
   }
 
-  for (const rawTag of catalogCourse?.lib_ed_tags ?? []) {
-    if (typeof rawTag !== "string") continue;
-    const lower = rawTag.toLowerCase();
+  for (const rawTag of getMergedCatalogLibEdTags(norm)) {
     for (const meta of LIB_ED_TAG_TO_META) {
-      if (lower.includes(meta.match)) {
+      if (meta.pattern.test(rawTag.trim())) {
         pushTag({
           id: meta.id,
           label: meta.label,

@@ -3,6 +3,7 @@ import {
   getAllCatalogCourses,
   getApprovedRequirementTagsForCourse,
   getCatalogCourse,
+  LIBED_AREA_BY_TAG_ID,
   normalizeCourseCode,
   type CatalogCourse,
   type GradeStats,
@@ -932,20 +933,6 @@ function generateRawGraduationPlan(
     const missingAreas = curLeEval.outstandingSummary.missingLibEdAreas;
     if (missingAreas.length === 0) break;
 
-    const areaIdByTagId: Record<string, string> = {
-      "libed-bio": "le-bio",
-      "libed-phys": "le-phys",
-      "libed-hist": "le-hist",
-      "libed-soc": "le-soc",
-      "libed-ah": "le-arts",
-      "libed-lit": "le-lit",
-      "libed-math": "le-math",
-      "libed-rpj": "le-rpj",
-      "libed-env": "le-env",
-      "libed-gp": "le-gp",
-      "libed-ts": "le-ts",
-    };
-
     const candidateCodes = new Set<string>(missingAreas.map((a) => a.defaultPlaceholderCode));
     for (const c of allCatalog) {
       if (c.lib_ed_tags.length > 0 && !c.department.startsWith("EE")) {
@@ -961,7 +948,13 @@ function generateRawGraduationPlan(
         const coveredAreas = missingAreas.filter(
           (area) =>
             area.defaultPlaceholderCode === code ||
-            tags.some((t) => areaIdByTagId[t.id] === area.id),
+            tags.some((t) => {
+              const mappedAreaId = LIBED_AREA_BY_TAG_ID[t.id];
+              return (
+                mappedAreaId === area.id ||
+                Boolean(mappedAreaId && area.acceptedAreaIds?.includes(mappedAreaId))
+              );
+            }),
         );
         const coversWi =
           curLeEval.outstandingSummary.remainingTotalWiCount > 0 &&

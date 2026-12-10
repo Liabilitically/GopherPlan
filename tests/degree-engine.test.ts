@@ -232,4 +232,59 @@ describe("Deterministic UMN EE Degree Requirement Engine", () => {
     expect(evalResult.outstandingSummary.remainingTechElectiveCreditsNeeded).toBe(22);
     expect(evalResult.unappliedMajorElectives["CHEM 2311"]).toBeUndefined();
   });
+
+  it("satisfies Designated Themes with 4 of 5 incl. RPJ (e.g., RPJ + CLE + TS + GP without Environment) across EE and CSE", () => {
+    // User's exact scenario: RPJ, Civic Life & Ethics, Technology & Society, Global Perspectives
+    const themesCourses: StudentCourseInput[] = [
+      { course_code: "ARTS 1001", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // Arts + RPJ
+      { course_code: "PHIL 1003W", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // CLE
+      { course_code: "BBE 1002", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // TS
+      { course_code: "ECON 1101", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Soc + GP
+      { course_code: "BIOL 1009", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Bio
+      { course_code: "CHEM 1061", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // Phys
+      { course_code: "HIST 1301W", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // Hist
+      { course_code: "ENGL 1001W", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Lit
+      { course_code: "MATH 1271", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Math
+    ];
+
+    for (const prog of [undefined, "019627107"]) {
+      const ev = evaluateDegreeProgress(themesCourses, "Fall 2025", prog ? { programCode: prog } : {});
+      expect(ev.outstandingSummary.missingLibEdAreas).toHaveLength(0);
+      const libEdCat = ev.categories.find((c) => c.id === "lib-ed-writing");
+      const leEnv = libEdCat?.children?.find((n) => n.id === "le-env");
+      const leCle = libEdCat?.children?.find((n) => n.id === "le-cle");
+      expect(leCle?.status).toBe("complete");
+      expect(leEnv?.isOptional).toBe(true);
+      expect(leEnv?.status).toBe("complete");
+    }
+
+    // Conversely, 4 non-RPJ themes WITHOUT Race, Power, and Justice must still require RPJ
+    const withoutRpj: StudentCourseInput[] = [
+      { course_code: "GEOG 1403", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // Env
+      { course_code: "PHIL 1003W", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // CLE
+      { course_code: "BBE 1002", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // TS
+      { course_code: "ECON 1101", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // GP
+    ];
+    const missingRpjEval = evaluateDegreeProgress(withoutRpj, "Fall 2025");
+    expect(missingRpjEval.outstandingSummary.missingLibEdAreas.some((a) => a.id === "le-rpj")).toBe(
+      true,
+    );
+  });
+
+  it("recognizes legacy/alternate CLE tag variants and W/H/V suffix base-course LibEd tags", () => {
+    const legacyVariantCourses: StudentCourseInput[] = [
+      { course_code: "PLPA 1001", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // Environment Theme
+      { course_code: "WRIT 3266", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // CLE - C/PE
+      { course_code: "HIST 1462", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // International Perspect Theme
+      { course_code: "GEOG 1426", credits: 4, grade: "A", status: "completed", credit_source: "institutional" }, // CLE - PHYS SCI/L
+      { course_code: "IDSC 3001H", credits: 3, grade: "A", status: "completed", credit_source: "institutional" }, // Inherits TS from IDSC 3001
+    ];
+    const ev = evaluateDegreeProgress(legacyVariantCourses, "Fall 2025");
+    const children = ev.categories.find((c) => c.id === "lib-ed-writing")?.children ?? [];
+    expect(children.find((n) => n.id === "le-env")?.status).toBe("complete");
+    expect(children.find((n) => n.id === "le-cle")?.status).toBe("complete");
+    expect(children.find((n) => n.id === "le-gp")?.status).toBe("complete");
+    expect(children.find((n) => n.id === "le-phys")?.status).toBe("complete");
+    expect(children.find((n) => n.id === "le-ts")?.status).toBe("complete");
+  });
 });

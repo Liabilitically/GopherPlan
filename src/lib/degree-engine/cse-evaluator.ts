@@ -1,4 +1,5 @@
 import {
+  doesTagMatchLibEdArea,
   extractCourseLevel,
   getAllCatalogCourses,
   getCatalogCourse,
@@ -15,11 +16,12 @@ import {
   type CseRequirementGroup,
   type CseRequirementRule,
 } from "@/data/cse-program-specs";
-import type {
-  DegreeEvaluationResult,
-  EvalStatus,
-  EvaluatedRequirementNode,
-  StudentCourseInput,
+import {
+  evaluateLiberalEducationAreas,
+  type DegreeEvaluationResult,
+  type EvalStatus,
+  type EvaluatedRequirementNode,
+  type StudentCourseInput,
 } from "@/lib/degree-engine/evaluator";
 
 const PASSING_GRADES = new Set([
@@ -123,14 +125,13 @@ function getLibEdEligibleOptions(areaId: string, areaName: string, defaultCode: 
   const cached = LIB_ED_OPTIONS_CACHE.get(areaId);
   if (cached) return cached;
 
-  const target = areaName.replace(/\s+with\s+lab$/i, "").toLowerCase();
   const matches = getAllCatalogCourses()
     .filter(
       (cat) =>
         !cat.description.includes("(Inactive)") &&
         extractCourseLevel(cat.code) < 5000 &&
         (cat.lib_ed_tags ?? []).some(
-          (t) => typeof t === "string" && t.toLowerCase().includes(target),
+          (t) => typeof t === "string" && doesTagMatchLibEdArea(areaId, t),
         ),
     )
     .sort((a, b) => {
@@ -1016,104 +1017,20 @@ export function evaluateCseProgramProgress(
     genEdSpec.writingIntensive.minUpperDivisionWi - upperDivWiCount,
   );
 
-  // LibEd matching (same verified UMN TC rules)
-  const libEdMatcher: Record<string, (c: StudentCourseInput) => boolean> = {
-    "le-arts": (c) =>
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /arts\/humanities/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /arts\/humanities/i.test(r)),
-    "le-bio": (c) =>
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /biological sciences/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /biological sciences/i.test(r)),
-    "le-phys": (c) =>
-      /^(CHEM 1061|CHEM 1071|CHEM 1071H|PHYS 1301|PHYS 1401)/.test(c.course_code) ||
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /physical sciences/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /physical sciences/i.test(r)),
-    "le-hist": (c) =>
-      /^HIST /.test(c.course_code) ||
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /historical perspectives/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /historical perspectives/i.test(r)),
-    "le-soc": (c) =>
-      /^(ECON 1101|ECON 1102|PSY 1001)/.test(c.course_code) ||
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /social sciences/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /social sciences/i.test(r)),
-    "le-lit": (c) =>
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /literature/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /literature/i.test(r)),
-    "le-math": (c) =>
-      /^(MATH 1[235]71|CSCI 1001)/.test(c.course_code) ||
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /mathematical thinking/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /mathematical thinking/i.test(r)),
-    "le-rpj": (c) =>
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /race, power, and justice/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /race, power, and justice/i.test(r)),
-    "le-env": (c) =>
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /the environment/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /environment/i.test(r)),
-    "le-gp": (c) =>
-      /^ECON 1101/.test(c.course_code) ||
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /global perspectives/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /global perspectives/i.test(r)),
-    "le-ts": (c) =>
-      c.course_code === "CSCI 1001" ||
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /technology and society/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /technology and society/i.test(r)),
-    "le-cle": (c) =>
-      (getCatalogCourse(c.course_code)?.lib_ed_tags ?? []).some((t) =>
-        /civic life and ethics/i.test(t),
-      ) || (c.applied_requirements ?? []).some((r) => /civic life and ethics/i.test(r)),
-  };
-
-  const missingLibEdAreas: Array<{ id: string; name: string; defaultPlaceholderCode: string }> = [];
-  const libEdChildren: EvaluatedRequirementNode[] = [];
-  const allLibEdAreas = [
-    ...genEdSpec.liberalEducation.diversifiedCore.map((a) => ({ ...a, kind: "Core" })),
-    ...genEdSpec.liberalEducation.designatedThemes.map((a) => ({ ...a, kind: "Theme" })),
-  ];
-  for (const area of allLibEdAreas) {
-    const matcher = libEdMatcher[area.id];
-    const matched = matcher ? activeList.filter(matcher) : [];
-    if (matched.length === 0) {
-      missingLibEdAreas.push({
-        id: area.id,
-        name: area.name,
-        defaultPlaceholderCode: area.defaultPlaceholderCode,
-      });
-    }
-    libEdChildren.push({
-      id: area.id,
-      title: `${area.kind}: ${area.name}`,
-      category: "liberal_education",
-      status:
-        matched.length === 0
-          ? "incomplete"
-          : matched.some((m) => m.status === "completed")
-            ? "complete"
-            : "in_progress",
-      earnedCredits: matched.filter((m) => m.status === "completed").reduce((s, m) => s + m.credits, 0),
-      inProgressCredits: matched.filter((m) => m.status !== "completed").reduce((s, m) => s + m.credits, 0),
-      requiredCredits: null,
-      remainingCredits: 0,
-      earnedCount: matched.filter((m) => m.status === "completed").length,
-      inProgressCount: matched.filter((m) => m.status !== "completed").length,
-      requiredCount: 1,
-      remainingCount: matched.length === 0 ? 1 : 0,
-      satisfiedBy: matched.map(toNodeItem),
-      eligibleOptions: getLibEdEligibleOptions(area.id, area.name, area.defaultPlaceholderCode),
-      notes: [],
-      sourceUrl: genEdSpec.liberalEducation.sourceUrl,
-    });
-  }
+  // LibEd matching (same verified UMN TC 7 Core + 4 of 5 Designated Themes incl. RPJ rules)
+  const {
+    libEdChildren,
+    missingLibEdAreas,
+    satisfiedAreaCount,
+    inProgressAreaCount,
+    requiredAreaCount,
+    designatedThemesNote,
+  } = evaluateLiberalEducationAreas(activeList, genEdSpec.liberalEducation, toNodeItem, {
+    titlePrefix: true,
+    matchHistPrefix: true,
+    getEligibleOptions: (area) =>
+      getLibEdEligibleOptions(area.id, area.name, area.defaultPlaceholderCode),
+  });
 
   const uniCreditNodes: EvaluatedRequirementNode[] = [
     {
@@ -1241,15 +1158,16 @@ export function evaluateCseProgramProgress(
       inProgressCredits: 0,
       requiredCredits: null,
       remainingCredits: 0,
-      earnedCount: libEdChildren.filter((c) => c.status === "complete").length,
-      inProgressCount: libEdChildren.filter((c) => c.status === "in_progress").length,
-      requiredCount: libEdChildren.length + 2,
+      earnedCount: satisfiedAreaCount,
+      inProgressCount: inProgressAreaCount,
+      requiredCount: requiredAreaCount + 2,
       remainingCount:
         missingLibEdAreas.length + (hasFirstYearWriting ? 0 : 1) + (hasUpperDivMajorWi ? 0 : 1),
       satisfiedBy: [],
       eligibleOptions: [],
       notes: [
         `Writing Intensive: ${totalWiCounted}/4 total (${upperDivWiCount}/2 upper-division).`,
+        designatedThemesNote,
       ],
       sourceUrl: genEdSpec.liberalEducation.sourceUrl,
       children: [

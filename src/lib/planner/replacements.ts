@@ -1,6 +1,7 @@
 import {
   arePrerequisitesMet,
   doesCourseMatchPrereqCode,
+  doesTagMatchLibEdArea,
   expandCourseCodeVariants,
   extractCourseLevel,
   getAllCatalogCourses,
@@ -9,6 +10,7 @@ import {
   getCourseBaseCode,
   getSummerOfferingStatus,
   LIB_ED_TAG_TO_META,
+  LIBED_AREA_BY_TAG_ID,
   normalizeCourseCode,
   type CatalogCourse,
   type GradeStats,
@@ -71,20 +73,15 @@ const NON_STANDARD_EXCLUDE = new Set([
   "EE 5990",
 ]);
 
-const LIBED_TAG_TO_AREA_ID: Record<string, string> = {
-  "libed-bio": "le-bio",
-  "libed-phys": "le-phys",
-  "libed-hist": "le-hist",
-  "libed-soc": "le-soc",
-  "libed-ah": "le-arts",
-  "libed-lit": "le-lit",
-  "libed-math": "le-math",
-  "libed-rpj": "le-rpj",
-  "libed-env": "le-env",
-  "libed-gp": "le-gp",
-  "libed-ts": "le-ts",
-  "libed-cle": "le-cle",
-};
+function doesCandAreaMatchMissingArea(
+  candAreaIds: Set<string>,
+  area: { id: string; acceptedAreaIds?: string[] },
+): boolean {
+  return (
+    candAreaIds.has(area.id) ||
+    Boolean(area.acceptedAreaIds?.some((acceptedId) => candAreaIds.has(acceptedId)))
+  );
+}
 
 function buildNonEnrolledCourseInputs(
   semesters: PlannedSemester[],
@@ -110,30 +107,6 @@ function buildNonEnrolledCourseInputs(
     }
   }
   return out;
-}
-
-function getTargetLibEdTagIds(
-  targetCode: string,
-  targetRequirements: string[],
-): Set<string> {
-  const ids = new Set<string>();
-  const cat = getCatalogCourse(targetCode);
-  for (const rawTag of cat?.lib_ed_tags ?? []) {
-    if (typeof rawTag !== "string") continue;
-    const lower = rawTag.toLowerCase();
-    for (const meta of LIB_ED_TAG_TO_META) {
-      if (lower.includes(meta.match)) ids.add(meta.id);
-    }
-  }
-  for (const req of targetRequirements) {
-    const lower = req.toLowerCase();
-    for (const meta of LIB_ED_TAG_TO_META) {
-      if (lower.includes(meta.match) || lower.includes(meta.label.toLowerCase())) {
-        ids.add(meta.id);
-      }
-    }
-  }
-  return ids;
 }
 
 function isPureLibEdOrGeneralWi(
@@ -365,10 +338,23 @@ function buildReplacementCandidateEvaluator({
   const targetItem = targetSem.courses.find((c) => c.courseCode === targetNorm);
   const targetCredits = targetItem?.credits ?? getCatalogCourse(targetNorm)?.credits_min ?? 3;
   const remainingTermCreditsWithoutTarget = Math.max(0, targetSem.totalCredits - targetCredits);
-  const targetLibEdTagIds = getTargetLibEdTagIds(
-    targetNorm,
-    targetItem?.satisfiesRequirements ?? [],
-  );
+  const targetLibEdAreaIds = new Set<string>();
+  const targetTags = secondaryProgramCode
+    ? getCombinedRequirementTagsForPrograms(targetNorm, activePrograms, plan.catalogYear)
+    : programCode !== DEFAULT_PROGRAM_CODE
+      ? getApprovedRequirementTagsForProgram(targetNorm, programCode, plan.catalogYear, resolvedSubplan)
+      : getApprovedRequirementTagsForCourse(targetNorm, spec);
+  for (const t of targetTags) {
+    const aid = LIBED_AREA_BY_TAG_ID[t.id];
+    if (aid) targetLibEdAreaIds.add(aid);
+  }
+  for (const req of targetItem?.satisfiesRequirements ?? []) {
+    for (const meta of LIB_ED_TAG_TO_META) {
+      if (doesTagMatchLibEdArea(meta.areaId, req) || req.toLowerCase().includes(meta.label.toLowerCase())) {
+        targetLibEdAreaIds.add(meta.areaId);
+      }
+    }
+  }
 
   const equivPartner = new Map<string, string>();
   for (const [a, b] of spec.technicalElectives.equivalentCoursePairs) {
@@ -572,12 +558,9 @@ function buildReplacementCandidateEvaluator({
     if (tags.length === 0) return null;
 
     const tagLabels = tags.map((t) => t.label);
-    const candTagIds = new Set(tags.map((t) => t.id));
     const candAreaIds = new Set(
-      tags.map((t) => LIBED_TAG_TO_AREA_ID[t.id]).filter((id): id is string => Boolean(id)),
+      tags.map((t) => LIBED_AREA_BY_TAG_ID[t.id]).filter((id): id is string => Boolean(id)),
     );
-    const matchesTargetCle =
-      targetLibEdTagIds.has("libed-cle") && candTagIds.has("libed-cle");
 
     let earnsDegreeCredit = false;
     const advisoryNotes: string[] = [];
@@ -590,10 +573,15 @@ function buildReplacementCandidateEvaluator({
 
       const improvesLibEd1 =
         beforeOut1.missingLibEdAreas.length < withoutOut1.missingLibEdAreas.length &&
-        withoutOut1.missingLibEdAreas.some((a) => candAreaIds.has(a.id));
-      const improvesAnyLibEd1 = withoutOut1.missingLibEdAreas.some((a) => candAreaIds.has(a.id));
+        withoutOut1.missingLibEdAreas.some((a) => doesCandAreaMatchMissingArea(candAreaIds, a));
+      const improvesAnyLibEd1 = withoutOut1.missingLibEdAreas.some((a) =>
+        doesCandAreaMatchMissingArea(candAreaIds, a),
+      );
       const improvesLibEd2 = Boolean(
-        withoutOut2 && withoutOut2.missingLibEdAreas.some((a) => candAreaIds.has(a.id)),
+        withoutOut2 &&
+          withoutOut2.missingLibEdAreas.some((a) =>
+            doesCandAreaMatchMissingArea(candAreaIds, a),
+          ),
       );
       const improvesWi1 =
         (isWi && withoutOut1.remainingTotalWiCount > 0) ||
@@ -607,22 +595,25 @@ function buildReplacementCandidateEvaluator({
       const improvesTotal2 = Boolean(
         withoutOut2 && withoutOut2.remainingTotalDegreeCreditsNeeded > 0,
       );
+      const sharesTargetLibEd =
+        targetLibEdAreaIds.size > 0 &&
+        Array.from(targetLibEdAreaIds).some((id) => candAreaIds.has(id));
 
       earnsDegreeCredit =
         improvesLibEd1 ||
         improvesAnyLibEd1 ||
         improvesLibEd2 ||
-        matchesTargetCle ||
         improvesWi1 ||
         improvesWi2 ||
         improvesTotal1 ||
-        improvesTotal2;
+        improvesTotal2 ||
+        sharesTargetLibEd;
 
       if (!earnsDegreeCredit) return null;
 
       advisoryNotes.push(...pureLibEdBaselineNotes);
       const lostLibEd1 = withoutOut1.missingLibEdAreas.filter(
-        (a) => !missingLibEdIdsBefore1.has(a.id) && !candAreaIds.has(a.id),
+        (a) => !missingLibEdIdsBefore1.has(a.id) && !doesCandAreaMatchMissingArea(candAreaIds, a),
       );
       if (lostLibEd1.length > 0) {
         const tag = secondaryProgramCode ? `[${evalBefore1.programName}] ` : "";
@@ -630,7 +621,8 @@ function buildReplacementCandidateEvaluator({
       }
       if (evalBefore2 && withoutOut2) {
         const lostLibEd2 = withoutOut2.missingLibEdAreas.filter(
-          (a) => !missingLibEdIdsBefore2.has(a.id) && !candAreaIds.has(a.id),
+          (a) =>
+            !missingLibEdIdsBefore2.has(a.id) && !doesCandAreaMatchMissingArea(candAreaIds, a),
         );
         if (lostLibEd2.length > 0) {
           advisoryNotes.push(
@@ -638,18 +630,16 @@ function buildReplacementCandidateEvaluator({
           );
         }
       }
-      if (targetLibEdTagIds.has("libed-cle") && !candTagIds.has("libed-cle")) {
-        advisoryNotes.push("Leaves LibEd open: Designated Theme: Civic Life and Ethics");
-      }
 
       const closedSet = new Set<string>();
-      for (const id of missingLibEdIdsWithout1) {
-        if (candAreaIds.has(id)) closedSet.add(id);
+      for (const area of withoutOut1.missingLibEdAreas) {
+        if (doesCandAreaMatchMissingArea(candAreaIds, area)) closedSet.add(area.id);
       }
-      for (const id of missingLibEdIdsWithout2) {
-        if (candAreaIds.has(id)) closedSet.add(id);
+      if (withoutOut2) {
+        for (const area of withoutOut2.missingLibEdAreas) {
+          if (doesCandAreaMatchMissingArea(candAreaIds, area)) closedSet.add(area.id);
+        }
       }
-      if (matchesTargetCle) closedSet.add("le-cle");
       closedLibEdCount = closedSet.size;
     } else {
       const candEntry: StudentCourseInput = {
@@ -691,7 +681,7 @@ function buildReplacementCandidateEvaluator({
         );
       }
 
-      earnsDegreeCredit = improves1 || improves2 || matchesTargetCle;
+      earnsDegreeCredit = improves1 || improves2;
       if (!earnsDegreeCredit) return null;
 
       advisoryNotes.push(
@@ -718,9 +708,6 @@ function buildReplacementCandidateEvaluator({
           ),
         );
       }
-      if (targetLibEdTagIds.has("libed-cle") && !candTagIds.has("libed-cle")) {
-        advisoryNotes.push("Leaves LibEd open: Designated Theme: Civic Life and Ethics");
-      }
 
       const closedSet = new Set<string>();
       for (const id of missingLibEdIdsWithout1) {
@@ -733,7 +720,6 @@ function buildReplacementCandidateEvaluator({
           }
         }
       }
-      if (matchesTargetCle) closedSet.add("le-cle");
       closedLibEdCount = closedSet.size;
     }
 
@@ -968,20 +954,22 @@ function buildAddableCandidateEvaluator({
     if (tags.length > 0) {
       if (isPureLibEdOrGeneralWi(cand.code, tags, programSpecsMeta, spec)) {
         const candAreaIds = new Set(
-          tags.map((t) => LIBED_TAG_TO_AREA_ID[t.id]).filter((id): id is string => Boolean(id)),
+          tags.map((t) => LIBED_AREA_BY_TAG_ID[t.id]).filter((id): id is string => Boolean(id)),
         );
         const lvl = extractCourseLevel(cand.code);
         const isWi = cand.is_writing_intensive || /W$|V$/.test(cand.code);
         const isUpperWi = isWi && lvl >= 3000;
 
         helpsOpenRequirement =
-          baseOut1.missingLibEdAreas.some((a) => candAreaIds.has(a.id)) ||
+          baseOut1.missingLibEdAreas.some((a) => doesCandAreaMatchMissingArea(candAreaIds, a)) ||
           (isWi && baseOut1.remainingTotalWiCount > 0) ||
           (isUpperWi && baseOut1.remainingUpperDivWiCount > 0) ||
           baseOut1.remainingTotalDegreeCreditsNeeded > 0 ||
           Boolean(
             baseOut2 &&
-              (baseOut2.missingLibEdAreas.some((a) => candAreaIds.has(a.id)) ||
+              (baseOut2.missingLibEdAreas.some((a) =>
+                doesCandAreaMatchMissingArea(candAreaIds, a),
+              ) ||
                 (isWi && baseOut2.remainingTotalWiCount > 0) ||
                 (isUpperWi && baseOut2.remainingUpperDivWiCount > 0) ||
                 baseOut2.remainingTotalDegreeCreditsNeeded > 0),

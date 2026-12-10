@@ -5,6 +5,7 @@ import {
   getAllCatalogCourses,
   getCatalogCourse,
   getCourseBaseCode,
+  LIBED_AREA_BY_TAG_ID,
   normalizeCourseCode,
   type CatalogCourse,
 } from "@/lib/catalog";
@@ -848,19 +849,6 @@ export function generateCseProgramPlan(
 
   // Step 3: Remaining LibEds (multi-theme optimizer matching EE) + Remaining Degree/Major credits
   let midEval = needsMajorWi();
-  const areaIdByTagId: Record<string, string> = {
-    "libed-bio": "le-bio",
-    "libed-phys": "le-phys",
-    "libed-hist": "le-hist",
-    "libed-soc": "le-soc",
-    "libed-ah": "le-arts",
-    "libed-lit": "le-lit",
-    "libed-math": "le-math",
-    "libed-rpj": "le-rpj",
-    "libed-env": "le-env",
-    "libed-gp": "le-gp",
-    "libed-ts": "le-ts",
-  };
   const multiThemeHelpers = [
     "ARTS 1001",
     "GEOG 1403",
@@ -869,6 +857,7 @@ export function generateCseProgramPlan(
     "SOC 1001",
     "PSY 1001",
     "CSCI 1001",
+    "PHIL 1003W",
   ];
   for (const helper of multiThemeHelpers) {
     if (midEval.outstandingSummary.missingLibEdAreas.length === 0) break;
@@ -880,10 +869,13 @@ export function generateCseProgramPlan(
       prefs.catalogYear,
       resolvedSubplan,
     );
-    const missingIds = new Set(midEval.outstandingSummary.missingLibEdAreas.map((a) => a.id));
-    const matchedHelperTags = helperTags.filter((t) =>
-      missingIds.has(areaIdByTagId[t.id] ?? t.id),
-    );
+    const missingAreas = midEval.outstandingSummary.missingLibEdAreas;
+    const matchedHelperTags = helperTags.filter((t) => {
+      const areaId = LIBED_AREA_BY_TAG_ID[t.id] ?? t.id;
+      return missingAreas.some(
+        (a) => a.id === areaId || Boolean(a.acceptedAreaIds?.includes(areaId)),
+      );
+    });
     if (matchedHelperTags.length === 0) continue;
     if (
       placePoolLeastLoaded(
@@ -898,19 +890,23 @@ export function generateCseProgramPlan(
     }
   }
 
-  for (const area of midEval.outstandingSummary.missingLibEdAreas) {
+  for (let leGuard = 0; leGuard < 12; leGuard++) {
+    const area = midEval.outstandingSummary.missingLibEdAreas[0];
+    if (!area) break;
     const defaultNorm = normalizeCourseCode(area.defaultPlaceholderCode);
     const fallbackCode =
       !scheduledSet.has(defaultNorm) && !excludedSet.has(defaultNorm)
         ? defaultNorm
         : `LE-${area.id.replace(/^le-/, "").toUpperCase()}`;
-    placePoolLeastLoaded(
+    const placed = placePoolLeastLoaded(
       fallbackCode,
       `Satisfies Liberal Education (${area.name}).`,
       [`Liberal Education: ${area.name}`],
       0,
       true,
     );
+    if (!placed) break;
+    midEval = needsMajorWi();
   }
 
   // Fill any remaining Upper-Division Writing Intensive requirement in major
